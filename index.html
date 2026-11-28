@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#070d19" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="manifest" href="manifest.json" />
+<title>JLPT N5 Kanji Practice Hub</title>
+<style>
+  :root, [data-theme="light"] {
+    --primary: #1a73e8;
+    --primary-dark: #1557b0;
+    --primary-glow: rgba(26, 115, 232, 0.15);
+    --writing: #7b1fa2;
+    --writing-dark: #5c137a;
+    --bg: #f8f9fa;
+    --bg-gradient: #f8f9fa;
+    --card: #ffffff;
+    --tile-bg: #ffffff;
+    --tile-hover: #f8fbff;
+    --badge-bg: #f1f3f4;
+    --text: #202124;
+    --muted: #5f6368;
+    --border: #dadce0;
+    --success: #1e8e3e;
+    --success-bg: #f3fbf5;
+    --track-bg: #e8eaed;
+    --guide-line: #f1f3f4;
+    --stroke-ink: #202124;
+    --card-blur: none;
+    --card-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+
+  [data-theme="dark"] {
+    --primary: #60a5fa;
+    --primary-dark: #3b82f6;
+    --primary-glow: rgba(96, 165, 250, 0.2);
+    --writing: #c084fc;
+    --writing-dark: #a855f7;
+    --bg: #121418;
+    --bg-gradient: #121418;
+    --card: #1c1f26;
+    --tile-bg: #232730;
+    --tile-hover: #2a2f3a;
+    --badge-bg: #282c36;
+    --text: #f1f3f5;
+    --muted: #9aa0a6;
+    --border: #323744;
+    --success: #34d399;
+    --success-bg: rgba(52, 211, 153, 0.12);
+    --track-bg: #2e3340;
+    --guide-line: #2e3340;
+    --stroke-ink: #f1f3f5;
+    --card-blur: none;
+    --card-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+
+  [data-theme="futuristic"] {
+    --primary: #22d3ee;
+    --primary-dark: #06b6d4;
+    --primary-glow: rgba(34, 211, 238, 0.35);
+    --writing: #a855f7;
+    --writing-dark: #9333ea;
+    --bg: #070d19;
+    --bg-gradient: radial-gradient(circle at 50% 0%, #132544 0%, #091224 48%, #050914 100%);
+    --card: rgba(17, 29, 52, 0.78);
+    --tile-bg: rgba(23, 39, 68, 0.68);
+    --tile-hover: rgba(34, 211, 238, 0.12);
+    --badge-bg: rgba(30, 48, 82, 0.85);
+    --text: #f0f7ff;
+    --muted: #8da4c7;
+    --border: rgba(56, 189, 248, 0.24);
+    --success: #2dd4bf;
+    --success-bg: rgba(45, 212, 191, 0.14);
+    --track-bg: rgba(15, 23, 42, 0.9);
+    --guide-line: rgba(56, 189, 248, 0.14);
+    --stroke-ink: #f0f7ff;
+    --card-blur: blur(12px);
+    --card-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; min-height: 100%;
+    background: var(--bg); background-image: var(--bg-gradient); background-attachment: fixed;
+    color: var(--text); overflow-x: hidden; transition: background 0.25s ease, color 0.25s ease;
+  }
+  body { padding: 14px; }
+  .container { width: 100%; max-width: 860px; margin: 0 auto; }
+
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--card); backdrop-filter: var(--card-blur);
+    padding: 14px 16px; border-radius: 14px;
+    border: 1px solid var(--border); box-shadow: var(--card-shadow);
+    margin-bottom: 14px; flex-wrap: wrap; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--primary), var(--writing));
+    color: #fff; font-size: 20px; font-weight: bold; display: grid; place-items: center;
+    box-shadow: 0 0 14px var(--primary-glow);
+  }
+  .stats { display: flex; gap: 8px; font-weight: 600; font-size: 12.5px; align-items: center; flex-wrap: wrap; }
+  .badge {
+    background: var(--badge-bg); color: var(--text);
+    border: 1px solid var(--border); padding: 5px 10px; border-radius: 20px; white-space: nowrap;
+  }
+  .auth-btn {
+    background: var(--badge-bg); color: var(--text);
+    border: 1px solid var(--border); padding: 6px 12px;
+    border-radius: 20px; cursor: pointer; font-weight: 600; font-size: 12.5px;
+    display: flex; align-items: center; gap: 6px; transition: all 0.2s;
+  }
+  .auth-btn:hover { border-color: var(--primary); box-shadow: 0 0 10px var(--primary-glow); }
+  .install-btn {
+    background: linear-gradient(135deg, var(--primary), var(--writing));
+    color: #fff; border: none; padding: 6px 12px;
+    border-radius: 20px; cursor: pointer; font-weight: 700; font-size: 12.5px;
+    display: none; align-items: center; gap: 5px; box-shadow: 0 0 12px var(--primary-glow);
+  }
+  .sync-status { font-size: 11px; color: var(--success); font-weight: 600; }
+
+  .progress-card {
+    background: var(--card); backdrop-filter: var(--card-blur);
+    padding: 14px 16px; border-radius: 14px;
+    border: 1px solid var(--border); box-shadow: var(--card-shadow);
+    margin-bottom: 16px;
+  }
+  .progress-header { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; }
+  .bar-bg { height: 10px; background: var(--track-bg); border-radius: 999px; overflow: hidden; }
+  .bar-fill {
+    height: 100%; background: linear-gradient(90deg, var(--primary), var(--success));
+    width: 0%; transition: width 0.3s ease; box-shadow: 0 0 10px var(--primary-glow);
+  }
+  .controls {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 12px; flex-wrap: wrap; gap: 8px; font-size: 12.5px; color: var(--muted);
+  }
+  .control-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .btn-sm {
+    border: 1px solid var(--border); background: var(--badge-bg); color: var(--text);
+    padding: 5px 10px; border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 600;
+    transition: all 0.15s;
+  }
+  .btn-sm:hover { border-color: var(--primary); }
+  .btn-sm.active {
+    background: var(--primary); color: #06101f; border-color: var(--primary);
+    box-shadow: 0 0 10px var(--primary-glow);
+  }
+  [data-theme="light"] .btn-sm.active { color: #ffffff; }
+
+  .unit {
+    background: var(--card); backdrop-filter: var(--card-blur);
+    border: 1px solid var(--border); box-shadow: var(--card-shadow);
+    border-radius: 14px; padding: 16px; margin-bottom: 14px;
+  }
+  .unit-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .unit-tag { font-size: 11.5px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.4px; }
+  .unit-title { margin: 2px 0 0; font-size: 17px; color: var(--text); }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 10px; margin-bottom: 14px;
+  }
+  .tile {
+    border: 1px solid var(--border); border-radius: 11px; padding: 12px 6px 9px;
+    text-align: center; cursor: pointer; background: var(--tile-bg); position: relative;
+    transition: transform 0.14s, border-color 0.14s, background 0.14s, box-shadow 0.14s;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .tile:hover {
+    transform: translateY(-2px); border-color: var(--primary);
+    background: var(--tile-hover); box-shadow: 0 4px 14px var(--primary-glow);
+  }
+  .tile.mastered { border-color: var(--success); background: var(--success-bg); }
+  .tile .char { font-size: 32px; font-weight: 600; line-height: 1.2; color: var(--text); }
+  .tile .meaning { font-size: 12px; font-weight: 600; color: var(--text); margin-top: 4px; }
+  .tile .reading { font-size: 11px; color: var(--primary); margin-top: 2px; font-weight: 600; }
+  .tile .romaji { font-size: 10px; color: var(--muted); }
+
+  .tile-bar-bg {
+    width: 100%; height: 5px; background: var(--track-bg); border-radius: 999px;
+    overflow: hidden; margin-top: 8px;
+  }
+  .tile-bar-fill {
+    height: 100%; background: var(--primary); width: 0%;
+    border-radius: 999px; transition: width 0.3s ease, background-color 0.3s ease;
+  }
+  .tile.mastered .tile-bar-fill { background: var(--success); }
+
+  .speak-mini {
+    position: absolute; top: 5px; right: 5px; border: none; background: transparent;
+    cursor: pointer; font-size: 13px; opacity: 0.7; padding: 2px;
+  }
+  .speak-mini:hover { opacity: 1; }
+
+  .unit-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .practice-btn {
+    width: 100%; padding: 11px; background: var(--primary); color: #06101f;
+    border: none; border-radius: 9px; font-weight: 700; font-size: 13px; cursor: pointer;
+    box-shadow: 0 2px 10px var(--primary-glow); transition: opacity 0.15s;
+  }
+  [data-theme="light"] .practice-btn { color: #ffffff; }
+  .practice-btn:hover { opacity: 0.92; }
+
+  .write-btn {
+    width: 100%; padding: 11px;
+    background: linear-gradient(135deg, var(--writing), var(--writing-dark));
+    color: #fff; border: none; border-radius: 9px; font-weight: 700; font-size: 13px; cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .write-btn:hover { opacity: 0.92; }
+
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(4, 8, 18, 0.76);
+    backdrop-filter: blur(4px); place-items: center; padding: 10px; z-index: 100; overflow-y: auto;
+  }
+  .modal-backdrop.open { display: grid; }
+  .modal {
+    background: var(--card); backdrop-filter: var(--card-blur);
+    border: 1px solid var(--border); color: var(--text);
+    border-radius: 16px; max-width: 480px; width: 100%;
+    padding: 18px; box-shadow: 0 14px 36px rgba(0,0,0,0.45); margin: auto;
+  }
+  .modal-char { font-size: 54px; text-align: center; margin: 6px 0; color: var(--text); }
+  .stroke-studio {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    margin: 12px 0; background: var(--badge-bg); padding: 10px; border-radius: 11px;
+    border: 1px solid var(--border);
+  }
+  .stroke-box {
+    background: var(--tile-bg); border: 1px solid var(--border); border-radius: 8px;
+    aspect-ratio: 1 / 1; display: grid; place-items: center; position: relative; overflow: hidden;
+  }
+  .stroke-box::before, .stroke-box::after {
+    content: ""; position: absolute; background: var(--guide-line); pointer-events: none;
+  }
+  .stroke-box::before { width: 1px; height: 100%; left: 50%; top: 0; }
+  .stroke-box::after { height: 1px; width: 100%; top: 50%; left: 0; }
+
+  #strokeSvgHost svg { width: 100%; height: 100%; position: relative; z-index: 2; }
+  #drawCanvas, #quizWriteCanvas { width: 100%; height: 100%; position: relative; z-index: 2; cursor: crosshair; touch-action: none; }
+  .box-label {
+    position: absolute; top: 4px; left: 6px; font-size: 9.5px; font-weight: 700;
+    color: var(--muted); z-index: 3; text-transform: uppercase;
+  }
+  .stroke-controls {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 6px; margin-bottom: 10px; flex-wrap: wrap;
+  }
+  .stroke-counter { font-size: 12px; font-weight: 700; color: var(--primary); }
+  .info-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; gap: 8px; }
+  .info-row span { color: var(--muted); flex-shrink: 0; }
+  .info-row strong { text-align: right; }
+
+  .skill-bars {
+    background: var(--badge-bg); border: 1px solid var(--border); border-radius: 9px;
+    padding: 10px 12px; margin: 10px 0;
+  }
+  .skill-row { margin-bottom: 8px; }
+  .skill-row:last-child { margin-bottom: 0; }
+  .skill-label { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  .skill-track { height: 6px; background: var(--track-bg); border-radius: 999px; overflow: hidden; }
+  .skill-fill-read { height: 100%; background: var(--primary); transition: width 0.3s; }
+  .skill-fill-write { height: 100%; background: var(--writing); transition: width 0.3s; }
+
+  .q-type-pill {
+    display: inline-block; padding: 4px 12px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; margin-bottom: 4px;
+    background: var(--primary-glow); color: var(--primary); border: 1px solid var(--border);
+  }
+
+  .quiz-opt {
+    display: block; width: 100%; text-align: left; padding: 10px 12px; margin: 8px 0;
+    border: 1px solid var(--border); border-radius: 9px; background: var(--tile-bg);
+    color: var(--text); cursor: pointer; font-size: 13.5px; transition: background 0.15s, border-color 0.15s;
+  }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--primary); background: var(--tile-hover); }
+  .quiz-opt.correct { background: rgba(30, 142, 62, 0.18); border-color: var(--success); font-weight: 600; color: var(--success); }
+  .quiz-opt.wrong { background: rgba(217, 48, 37, 0.18); border-color: #f87171; font-weight: 600; color: #f87171; }
+  .quiz-summary { text-align: center; padding: 12px 0; }
+
+  .write-arena {
+    width: 230px; height: 230px; margin: 10px auto;
+    background: var(--tile-bg); border: 2px solid var(--border); border-radius: 12px;
+    position: relative; overflow: hidden;
+  }
+  .write-arena::before, .write-arena::after {
+    content: ""; position: absolute; background: var(--guide-line); pointer-events: none;
+  }
+  .write-arena::before { width: 1px; height: 100%; left: 50%; top: 0; }
+  .write-arena::after { height: 1px; width: 100%; top: 50%; left: 0; }
+  #writeGuideSvg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+  .write-feedback { text-align: center; font-size: 13px; font-weight: 700; min-height: 20px; margin: 6px 0; }
+
+  @media (max-width: 900px) {
+    body { padding: 10px; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 8px; }
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 6px; }
+    .container { width: 100%; max-width: 100%; }
+    .topbar, .progress-card, .unit { padding: 12px; border-radius: 11px; margin-bottom: 12px; }
+    .topbar { flex-direction: column; align-items: flex-start; }
+    .stats { width: 100%; justify-content: space-between; }
+    .auth-btn, .install-btn { width: 100%; justify-content: center; margin-top: 2px; }
+    .grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .tile { padding: 8px 4px 7px; border-radius: 9px; }
+    .tile .char { font-size: 26px; }
+    .tile .meaning { font-size: 11px; }
+    .tile .reading { font-size: 10px; }
+    .tile .romaji { font-size: 9.5px; }
+    .unit-actions { grid-template-columns: 1fr; gap: 8px; }
+    .modal { padding: 14px; width: 96%; border-radius: 14px; }
+    .modal-char { font-size: 46px; }
+    .stroke-studio { gap: 8px; padding: 8px; }
+    .write-arena { width: 200px; height: 200px; }
+    .btn-sm { padding: 5px 8px; font-size: 11.5px; }
+  }
+</style>
+</head>
+<body data-theme="futuristic">
+<div class="container">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">漢</div>
+      <div>
+        <div style="font-weight:700;">JLPT N5 Kanji</div>
+        <div class="sync-status" id="syncStatus">Saved locally (Sign in to sync across devices)</div>
+      </div>
+    </div>
+    <div class="stats">
+      <span class="badge">🏅 <span id="masteredCount">0</span>/<span id="totalCount">0</span></span>
+      <span class="badge">🔥 <span id="streakCount">1</span>d</span>
+      <span class="badge">⭐ <span id="xpCount">0</span> XP</span>
+      <button class="install-btn" id="installAppBtn">📲 Install App</button>
+      <button class="auth-btn" id="authBtn">Sign in with Google</button>
+    </div>
+  </div>
+
+  <div class="progress-card">
+    <div class="progress-header">
+      <span><strong>N5 KANJI MASTERY</strong></span>
+      <span><strong id="masteredPct">0%</strong></span>
+    </div>
+    <div class="bar-bg"><div class="bar-fill" id="progressBar"></div></div>
+    <div class="controls">
+      <div class="control-group">
+        <span>Theme:</span>
+        <button class="btn-sm theme-btn" data-theme-val="light">☀️ Light</button>
+        <button class="btn-sm theme-btn" data-theme-val="dark">🌙 Dark</button>
+        <button class="btn-sm theme-btn" data-theme-val="futuristic">🌌 Futuristic</button>
+      </div>
+      <div class="control-group">
+        <span>Round:</span>
+        <button class="btn-sm round-btn" data-q="5">5 Qs</button>
+        <button class="btn-sm round-btn" data-q="10">10 Qs</button>
+        <button class="btn-sm" id="resetBtn" style="color:#f87171;">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="unitsContainer"></div>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// Register Service Worker for PWA & Auto-Updates
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((err) => console.log('SW reg failed:', err));
+  });
+}
+
+// PWA Install Button Handler
+let deferredPrompt;
+const installBtn = document.getElementById('installAppBtn');
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBtn.style.display = 'flex';
+});
+installBtn.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  installBtn.style.display = 'none';
+});
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBbdHZCoElbnQWskSUMypSEHIAquGKnRE4",
+  authDomain: "jlpt-n5-hub.firebaseapp.com",
+  projectId: "jlpt-n5-hub",
+  storageBucket: "jlpt-n5-hub.firebasestorage.app",
+  messagingSenderId: "464919417926",
+  appId: "1:464919417926:web:e95c6cb3b8463cd966e647",
+  measurementId: "G-E4H31LKNEW"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const provider = new GoogleAuthProvider();
+
+const READ_TARGET = 50;
+const WRITE_TARGET = 50;
+const TOTAL_TARGET = READ_TARGET + WRITE_TARGET;
+
+const UNITS = [
+  {
+    id: "u1", title: "Numbers 1 to 10",
+    kanji: [
+      { c: "一", m: "One", on: "イチ (ichi)", kun: "ひと-つ (hito-tsu)", ex: "🧍 一人 (hitori) – one person" },
+      { c: "二", m: "Two", on: "ニ (ni)", kun: "ふた-つ (futa-tsu)", ex: "🗓️ 二月 (nigatsu) – February" },
+      { c: "三", m: "Three", on: "サン (san)", kun: "みっ-つ (mit-tsu)", ex: "📅 三日 (mikka) – 3rd day" },
+      { c: "四", m: "Four", on: "シ (shi)", kun: "よん / よっ-つ (yon)", ex: "🌸 四月 (shigatsu) – April" },
+      { c: "五", m: "Five", on: "ゴ (go)", kun: "いつ-つ (itsu-tsu)", ex: "🪙 五円 (goen) – 5 yen" },
+      { c: "六", m: "Six", on: "ロク (roku)", kun: "むっ-つ (mut-tsu)", ex: "🕕 六時 (rokuji) – 6 o'clock" },
+      { c: "七", m: "Seven", on: "シチ (shichi)", kun: "なな-つ (nana-tsu)", ex: "🎋 七月 (shichigatsu) – July" },
+      { c: "八", m: "Eight", on: "ハチ (hachi)", kun: "やっ-つ (yat-tsu)", ex: "🥬 八百屋 (yaoya) – greengrocer" },
+      { c: "九", m: "Nine", on: "キュウ / ク (kyū)", kun: "ここの-つ (kokono-tsu)", ex: "🍂 九月 (kugatsu) – September" },
+      { c: "十", m: "Ten", on: "ジュウ (jū)", kun: "とお (tō)", ex: "⏱️ 十分 (juppun) – 10 minutes" }
+    ]
+  },
+  {
+    id: "u2", title: "Nature & Days of the Week",
+    kanji: [
+      { c: "山", m: "Mountain", on: "サン (san)", kun: "やま (yama)", ex: "🗻 富士山 (Fujisan) – Mt. Fuji" },
+      { c: "川", m: "River", on: "セン (sen)", kun: "かわ (kawa)", ex: "🏞️ 川口 (kawaguchi) – river mouth" },
+      { c: "田", m: "Rice field", on: "デン (den)", kun: "た (ta)", ex: "🌾 田中 (Tanaka) – surname" },
+      { c: "日", m: "Sun / Day", on: "ニチ / ジツ (nichi)", kun: "ひ / -び (hi)", ex: "☀️ 日曜日 (nichiyōbi) – Sunday" },
+      { c: "月", m: "Moon / Month", on: "ゲツ / ガツ (getsu)", kun: "つき (tsuki)", ex: "🌙 月曜日 (getsuyōbi) – Monday" },
+      { c: "火", m: "Fire", on: "カ (ka)", kun: "ひ (hi)", ex: "🔥 火曜日 (kayōbi) – Tuesday" },
+      { c: "水", m: "Water", on: "スイ (sui)", kun: "みず (mizu)", ex: "💧 水曜日 (suiyōbi) – Wednesday" },
+      { c: "木", m: "Tree / Wood", on: "モク / ボク (moku)", kun: "き (ki)", ex: "🌳 木曜日 (mokuyōbi) – Thursday" },
+      { c: "金", m: "Gold / Money", on: "キン (kin)", kun: "かね (kane)", ex: "💰 金曜日 (kin'yōbi) – Friday" },
+      { c: "土", m: "Soil / Earth", on: "ド / ト (do)", kun: "つち (tsuchi)", ex: "🪴 土曜日 (doyōbi) – Saturday" }
+    ]
+  },
+  {
+    id: "u3", title: "Time & Calendar",
+    kanji: [
+      { c: "年", m: "Year", on: "ネン (nen)", kun: "とし (toshi)", ex: "🎊 今年 (kotoshi) – this year" },
+      { c: "時", m: "Time / Hour", on: "ジ (ji)", kun: "とき (toki)", ex: "🕐 一時 (ichiji) – 1 o'clock" },
+      { c: "分", m: "Minute / Divide", on: "フン / ブン (fun)", kun: "わ-ける (wa-keru)", ex: "⏲️ 五分 (gofun) – 5 minutes" },
+      { c: "半", m: "Half", on: "ハン (han)", kun: "なか-ば (naka-ba)", ex: "🕜 一時半 (ichijihan) – 1:30" },
+      { c: "今", m: "Now", on: "コン / キン (kon)", kun: "いま (ima)", ex: "📆 今日 (kyō) – today" },
+      { c: "先", m: "Previous / Ahead", on: "セン (sen)", kun: "さき (saki)", ex: "👩‍🏫 先生 (sensei) – teacher" },
+      { c: "来", m: "Next / Come", on: "ライ (rai)", kun: "く-る (ku-ru)", ex: "➡️ 来週 (raishū) – next week" },
+      { c: "週", m: "Week", on: "シュウ (shū)", kun: "—", ex: "🗓️ 今週 (konshū) – this week" },
+      { c: "毎", m: "Every", on: "マイ (mai)", kun: "—", ex: "🔄 毎日 (mainichi) – every day" },
+      { c: "何", m: "What", on: "カ (ka)", kun: "なに / なん (nani)", ex: "❓ 何時 (nanji) – what time" }
+    ]
+  },
+  {
+    id: "u4", title: "Directions & Positions",
+    kanji: [
+      { c: "上", m: "Up / Above", on: "ジョウ (jō)", kun: "うえ / あ-がる (ue)", ex: "⬆️ 上手 (jōzu) – skilled" },
+      { c: "下", m: "Down / Below", on: "カ / ゲ (ka)", kun: "した / さ-がる (shita)", ex: "🚇 地下鉄 (chikatetsu) – subway" },
+      { c: "左", m: "Left", on: "サ (sa)", kun: "ひだり (hidari)", ex: "⬅️ 左手 (hidarite) – left hand" },
+      { c: "右", m: "Right", on: "ウ / ユウ (u)", kun: "みぎ (migi)", ex: "➡️ 右側 (migigawa) – right side" },
+      { c: "中", m: "Inside / Middle", on: "チュウ (chū)", kun: "なか (naka)", ex: "🇨🇳 中国 (Chūgoku) – China" },
+      { c: "外", m: "Outside", on: "ガイ / ゲ (gai)", kun: "そと (soto)", ex: "🌍 外国人 (gaikokujin) – foreigner" },
+      { c: "前", m: "Before / Front", on: "ゼン (zen)", kun: "まえ (mae)", ex: "🌅 午前 (gozen) – morning / AM" },
+      { c: "後", m: "After / Behind", on: "ゴ / コウ (go)", kun: "あと / うし-ろ (ato)", ex: "🌇 午後 (gogo) – afternoon / PM" },
+      { c: "北", m: "North", on: "ホク (hoku)", kun: "きた (kita)", ex: "🧭 北海道 (Hokkaidō) – Hokkaido" },
+      { c: "南", m: "South", on: "ナン (nan)", kun: "みなみ (minami)", ex: "⬇️ 南口 (minamiguchi) – south exit" },
+      { c: "東", m: "East", on: "トウ (tō)", kun: "ひがし (higashi)", ex: "🗼 東京 (Tōkyō) – Tokyo" },
+      { c: "西", m: "West", on: "セイ / サイ (sei)", kun: "にし (nishi)", ex: "⬅️ 西口 (nishiguchi) – west exit" }
+    ]
+  },
+  {
+    id: "u5", title: "People & Family",
+    kanji: [
+      { c: "人", m: "Person", on: "ジン / ニン (jin)", kun: "ひと (hito)", ex: "🇯🇵 日本人 (Nihonjin) – Japanese person" },
+      { c: "男", m: "Man / Male", on: "ダン / ナン (dan)", kun: "おとこ (otoko)", ex: "👦 男の子 (otokonoko) – boy" },
+      { c: "女", m: "Woman / Female", on: "ジョ / ニョ (jo)", kun: "おんな (onna)", ex: "👧 女の子 (onnanoko) – girl" },
+      { c: "子", m: "Child", on: "シ / ス (shi)", kun: "こ (ko)", ex: "🧒 子ども (kodomo) – child" },
+      { c: "父", m: "Father", on: "フ (fu)", kun: "ちち (chichi)", ex: "👨 お父さん (otōsan) – father" },
+      { c: "母", m: "Mother", on: "ボ (bo)", kun: "はは (haha)", ex: "👩 お母さん (okāsan) – mother" },
+      { c: "友", m: "Friend", on: "ユウ (yū)", kun: "とも (tomo)", ex: "🤝 友達 (tomodachi) – friend" },
+      { c: "名", m: "Name", on: "メイ / ミョウ (mei)", kun: "な (na)", ex: "🪪 名前 (namae) – name" }
+    ]
+  },
+  {
+    id: "u6", title: "Body & Senses",
+    kanji: [
+      { c: "目", m: "Eye", on: "モク / ボク (moku)", kun: "め (me)", ex: "👁️ 一日目 (ichinichime) – first day" },
+      { c: "耳", m: "Ear", on: "ジ (ji)", kun: "みみ (mimi)", ex: "👂 耳鼻科 (jibika) – ENT clinic" },
+      { c: "口", m: "Mouth / Entrance", on: "コウ / ク (kō)", kun: "くち (kuchi)", ex: "🚪 入口 (iriguchi) – entrance" },
+      { c: "手", m: "Hand", on: "シュ (shu)", kun: "て (te)", ex: "✉️ 手紙 (tegami) – letter" },
+      { c: "足", m: "Foot / Leg / Suffice", on: "ソク (soku)", kun: "あし / た-りる (ashi)", ex: "🥾 遠足 (ensoku) – field trip" },
+      { c: "気", m: "Spirit / Air", on: "キ / ケ (ki)", kun: "—", ex: "🌤️ 天気 (tenki) – weather" }
+    ]
+  },
+  {
+    id: "u7", title: "Places, School & Travel",
+    kanji: [
+      { c: "国", m: "Country", on: "コク (koku)", kun: "くに (kuni)", ex: "🗺️ 外国 (gaikoku) – foreign country" },
+      { c: "学", m: "Study / Learning", on: "ガク (gaku)", kun: "まな-ぶ (mana-bu)", ex: "🎒 学生 (gakusei) – student" },
+      { c: "校", m: "School", on: "コウ (kō)", kun: "—", ex: "🏫 学校 (gakkō) – school" },
+      { c: "生", m: "Life / Birth", on: "セイ / ショウ (sei)", kun: "い-きる / う-まれる (i-kiru)", ex: "🎂 誕生日 (tanjōbi) – birthday" },
+      { c: "駅", m: "Station", on: "エキ (eki)", kun: "—", ex: "🚉 駅前 (ekimae) – in front of station" },
+      { c: "社", m: "Company / Shrine", on: "シャ (sha)", kun: "やしろ (yashiro)", ex: "🏢 会社 (kaisha) – company" },
+      { c: "店", m: "Shop / Store", on: "テン (ten)", kun: "みせ (mise)", ex: "☕ 喫茶店 (kissaten) – coffee shop" },
+      { c: "電", m: "Electricity", on: "デン (den)", kun: "—", ex: "🚃 電車 (densha) – train" },
+      { c: "車", m: "Car / Vehicle", on: "シャ (sha)", kun: "くるま (kuruma)", ex: "🚲 自転車 (jitensha) – bicycle" },
+      { c: "道", m: "Road / Way", on: "ドウ (dō)", kun: "みち (michi)", ex: "🛣️ 北海道 (Hokkaidō) – Hokkaido" }
+    ]
+  },
+  {
+    id: "u8", title: "Numbers 100+, Money & Nature",
+    kanji: [
+      { c: "百", m: "Hundred", on: "ヒャク (hyaku)", kun: "—", ex: "💯 三百 (sanbyaku) – 300" },
+      { c: "千", m: "Thousand", on: "セン (sen)", kun: "ち (chi)", ex: "🔢 三千 (sanzen) – 3,000" },
+      { c: "万", m: "Ten Thousand", on: "マン / バン (man)", kun: "—", ex: "💴 一万円 (ichiman'en) – 10,000 yen" },
+      { c: "円", m: "Yen / Circle", on: "エン (en)", kun: "まる-い (maru-i)", ex: "🪙 百円 (hyakuen) – 100 yen" },
+      { c: "天", m: "Heaven / Sky", on: "テン (ten)", kun: "あめ / あま (ame)", ex: "⛅ 天気 (tenki) – weather" },
+      { c: "雨", m: "Rain", on: "ウ (u)", kun: "あめ (ame)", ex: "🌧️ 大雨 (ōame) – heavy rain" },
+      { c: "花", m: "Flower", on: "カ (ka)", kun: "はな (hana)", ex: "🌸 花見 (hanami) – cherry blossom viewing" },
+      { c: "空", m: "Sky / Empty", on: "クウ (kū)", kun: "そら / あ-く (sora)", ex: "☁️ 空気 (kūki) – air / atmosphere" }
+    ]
+  },
+  {
+    id: "u9", title: "Basic Verbs — Movement & Daily Life",
+    kanji: [
+      { c: "行", m: "Go", on: "コウ / ギョウ (kō)", kun: "い-く (i-ku)", ex: "🏦 銀行 (ginkō) – bank" },
+      { c: "帰", m: "Return Home", on: "キ (ki)", kun: "かえ-る (kae-ru)", ex: "🏠 帰国 (kikoku) – return to one's country" },
+      { c: "入", m: "Enter", on: "ニュウ (nyū)", kun: "はい-る / い-れる (hai-ru)", ex: "📥 入学 (nyūgaku) – school enrollment" },
+      { c: "出", m: "Exit / Leave", on: "シュツ (shutsu)", kun: "で-る / だ-す (de-ru)", ex: "🚪 出口 (deguchi) – exit" },
+      { c: "見", m: "See / Look", on: "ケン (ken)", kun: "み-る (mi-ru)", ex: "👀 見学 (kengaku) – study visit" },
+      { c: "聞", m: "Hear / Ask", on: "ブン / モン (bun)", kun: "き-く (ki-ku)", ex: "📰 新聞 (shinbun) – newspaper" },
+      { c: "読", m: "Read", on: "ドク (doku)", kun: "よ-む (yo-mu)", ex: "📖 読書 (dokusho) – reading books" },
+      { c: "書", m: "Write", on: "ショ (sho)", kun: "か-く (ka-ku)", ex: "✍️ 辞書 (jisho) – dictionary" },
+      { c: "話", m: "Speak / Story", on: "ワ (wa)", kun: "はな-す / はなし (hana-su)", ex: "☎️ 電話 (denwa) – telephone" },
+      { c: "言", m: "Say / Word", on: "ゲン / ゴン (gen)", kun: "い-う / こと (i-u)", ex: "💬 言語 (gengo) – language" }
+    ]
+  },
+  {
+    id: "u10", title: "Basic Verbs — Actions & Consumption",
+    kanji: [
+      { c: "食", m: "Eat / Meal", on: "ショク (shoku)", kun: "た-べる (ta-beru)", ex: "🍱 食堂 (shokudō) – cafeteria" },
+      { c: "飲", m: "Drink", on: "イン (in)", kun: "の-む (no-mu)", ex: "🥤 飲み物 (nomimono) – beverage" },
+      { c: "買", m: "Buy", on: "バイ (bai)", kun: "か-う (ka-u)", ex: "🛍️ 買い物 (kaimono) – shopping" },
+      { c: "会", m: "Meet / Association", on: "カイ (kai)", kun: "あ-う (a-u)", ex: "🤝 会社 (kaisha) – company" },
+      { c: "立", m: "Stand", on: "リツ (ritsu)", kun: "た-つ (ta-tsu)", ex: "🧍 国立 (kokuritsu) – national" },
+      { c: "休", m: "Rest / Holiday", on: "キュウ (kyū)", kun: "やす-む (yasu-mu)", ex: "🏖️ 休日 (kyūjitsu) – holiday" },
+      { c: "魚", m: "Fish", on: "ギョ (gyo)", kun: "さかな (sakana)", ex: "🐟 金魚 (kingyo) – goldfish" },
+      { c: "本", m: "Book / Origin", on: "ホン (hon)", kun: "もと (moto)", ex: "📚 日本 (Nihon) – Japan" },
+      { c: "語", m: "Language / Word", on: "ゴ (go)", kun: "かた-る (kata-ru)", ex: "🗣️ 日本語 (Nihongo) – Japanese language" }
+    ]
+  },
+  {
+    id: "u11", title: "Adjectives & Colors",
+    kanji: [
+      { c: "大", m: "Big / Large", on: "ダイ / タイ (dai)", kun: "おお-きい (ō-kii)", ex: "🐘 大学 (daigaku) – university" },
+      { c: "小", m: "Small / Little", on: "ショウ (shō)", kun: "ちい-さい (chii-sai)", ex: "🐭 小学校 (shōgakkō) – elementary school" },
+      { c: "高", m: "High / Expensive", on: "コウ (kō)", kun: "たか-い (taka-i)", ex: "🏔️ 高校 (kōkō) – high school" },
+      { c: "安", m: "Cheap / Safe", on: "アン (an)", kun: "やす-い (yasu-i)", ex: "🏷️ 安全 (anzen) – safety" },
+      { c: "新", m: "New", on: "シン (shin)", kun: "あたら-しい (atara-shii)", ex: "✨ 新聞 (shinbun) – newspaper" },
+      { c: "古", m: "Old", on: "コ (ko)", kun: "ふる-い (furu-i)", ex: "🏺 中古 (chūko) – secondhand" },
+      { c: "長", m: "Long / Leader", on: "チョウ (chō)", kun: "なが-い (naga-i)", ex: "📏 社長 (shachō) – company president" },
+      { c: "多", m: "Many / Much", on: "タ (ta)", kun: "おお-い (ō-i)", ex: "📦 多分 (tabun) – probably" },
+      { c: "少", m: "Few / Little", on: "ショウ (shō)", kun: "すく-ない / すこ-し (suku-nai)", ex: "🤏 少し (sukoshi) – a little" },
+      { c: "白", m: "White", on: "ハク (haku)", kun: "しろ-い (shiro-i)", ex: "⬜ 面白い (omoshiroi) – interesting" }
+    ]
+  }
+];
+
+const STORAGE_KEY = "jlpt_n5_kanji_state_v3";
+let currentUser = null;
+let strokeTimer = null;
+
+function createDefaultState() {
+  return {
+    readCorrectCounts: {},
+    writeCorrectCounts: {},
+    readWrongCounts: {},
+    writeWrongCounts: {},
+    xp: 0,
+    streak: 1,
+    lastVisit: new Date().toDateString(),
+    roundSize: 5,
+    theme: "futuristic"
+  };
+}
+
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || createDefaultState();
+if (!state.readCorrectCounts) state.readCorrectCounts = {};
+if (!state.writeCorrectCounts) state.writeCorrectCounts = {};
+if (!state.readWrongCounts) state.readWrongCounts = {};
+if (!state.writeWrongCounts) state.writeWrongCounts = {};
+if (!state.theme) state.theme = "futuristic";
+
+function applyTheme(themeName) {
+  document.body.setAttribute("data-theme", themeName);
+  document.querySelectorAll(".theme-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.themeVal === themeName);
+  });
+}
+
+function getKanjiMasteryPct(char) {
+  const r = Math.min(state.readCorrectCounts[char] || 0, READ_TARGET);
+  const w = Math.min(state.writeCorrectCounts[char] || 0, WRITE_TARGET);
+  return Math.round(((r + w) / TOTAL_TARGET) * 100);
+}
+
+function getReadPct(char) {
+  const r = Math.min(state.readCorrectCounts[char] || 0, READ_TARGET);
+  return Math.round((r / READ_TARGET) * 100);
+}
+
+function getWritePct(char) {
+  const w = Math.min(state.writeCorrectCounts[char] || 0, WRITE_TARGET);
+  return Math.round((w / WRITE_TARGET) * 100);
+}
+
+function isKanjiMastered(char) {
+  return (state.readCorrectCounts[char] || 0) >= READ_TARGET &&
+         (state.writeCorrectCounts[char] || 0) >= WRITE_TARGET;
+}
+
+function updateStreak() {
+  const today = new Date().toDateString();
+  if (state.lastVisit !== today) {
+    const yesterday = new Date(Date.now() - 86400000).toDateString();
+    state.streak = (state.lastVisit === yesterday) ? state.streak + 1 : 1;
+    state.lastVisit = today;
+  }
+}
+
+async function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  if (currentUser) {
+    document.getElementById("syncStatus").textContent = "Saving to cloud...";
+    try {
+      await setDoc(doc(db, "users", currentUser.uid), state, { merge: true });
+      document.getElementById("syncStatus").textContent = `☁️ Synced (${currentUser.email})`;
+    } catch (err) {
+      console.error("Cloud save failed:", err);
+      document.getElementById("syncStatus").textContent = "⚠️ Cloud sync error (saved locally)";
+    }
+  }
+}
+
+onAuthStateChanged(auth, async (user) => {
+  currentUser = user;
+  const authBtn = document.getElementById("authBtn");
+  const syncStatus = document.getElementById("syncStatus");
+
+  if (user) {
+    authBtn.textContent = "Sign out";
+    syncStatus.textContent = "Loading cloud progress...";
+    const docRef = doc(db, "users", user.uid);
+    const snap = await getDoc(docRef);
+
+    if (snap.exists()) {
+      const cloudData = snap.data();
+      const mergeMap = (localMap, cloudMap) => {
+        const keys = new Set([...Object.keys(localMap || {}), ...Object.keys(cloudMap || {})]);
+        keys.forEach(k => {
+          localMap[k] = Math.max(localMap[k] || 0, (cloudMap && cloudMap[k]) || 0);
+        });
+      };
+
+      mergeMap(state.readCorrectCounts, cloudData.readCorrectCounts);
+      mergeMap(state.writeCorrectCounts, cloudData.writeCorrectCounts);
+      mergeMap(state.readWrongCounts, cloudData.readWrongCounts);
+      mergeMap(state.writeWrongCounts, cloudData.writeWrongCounts);
+
+      state.xp = Math.max(state.xp, cloudData.xp || 0);
+      state.streak = Math.max(state.streak, cloudData.streak || 1);
+      state.roundSize = cloudData.roundSize || state.roundSize;
+      state.lastVisit = cloudData.lastVisit || state.lastVisit;
+      if (cloudData.theme) state.theme = cloudData.theme;
+    }
+    updateStreak();
+    applyTheme(state.theme);
+    await saveState();
+    render();
+  } else {
+    authBtn.textContent = "Sign in with Google";
+    syncStatus.textContent = "Saved locally (Sign in to sync across devices)";
+    updateStreak();
+    applyTheme(state.theme);
+    render();
+  }
+});
+
+document.getElementById("authBtn").addEventListener("click", async () => {
+  if (currentUser) {
+    await signOut(auth);
+  } else {
+    try {
+      await signInWithPopup(auth, provider);
+    } catch (err) {
+      alert("Sign-in popup blocked or domain not authorized in Firebase Console: " + err.message);
+    }
+  }
+});
+
+function speakJapanese(text) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "ja-JP";
+  utter.rate = 0.85;
+  window.speechSynthesis.speak(utter);
+}
+
+function render() {
+  applyTheme(state.theme);
+  const allKanji = UNITS.flatMap(u => u.kanji);
+  const masteredCount = allKanji.filter(k => isKanjiMastered(k.c)).length;
+
+  const totalPointsEarned = allKanji.reduce((sum, k) => {
+    const r = Math.min(state.readCorrectCounts[k.c] || 0, READ_TARGET);
+    const w = Math.min(state.writeCorrectCounts[k.c] || 0, WRITE_TARGET);
+    return sum + r + w;
+  }, 0);
+  const maxPossiblePoints = allKanji.length * TOTAL_TARGET;
+  const overallPct = maxPossiblePoints ? Math.round((totalPointsEarned / maxPossiblePoints) * 100) : 0;
+
+  document.getElementById("masteredCount").textContent = masteredCount;
+  document.getElementById("totalCount").textContent = allKanji.length;
+  document.getElementById("masteredPct").textContent = overallPct + "%";
+  document.getElementById("progressBar").style.width = overallPct + "%";
+  document.getElementById("xpCount").textContent = state.xp;
+  document.getElementById("streakCount").textContent = state.streak;
+
+  document.querySelectorAll(".round-btn").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.dataset.q) === state.roundSize);
+  });
+
+  const container = document.getElementById("unitsContainer");
+  container.innerHTML = "";
+
+  UNITS.forEach((unit, idx) => {
+    const unitMastered = unit.kanji.filter(k => isKanjiMastered(k.c)).length;
+    const qCount = Math.min(state.roundSize, unit.kanji.length);
+    const unitEl = document.createElement("div");
+    unitEl.className = "unit";
+    unitEl.innerHTML = `
+      <div class="unit-head">
+        <div>
+          <div class="unit-tag">UNIT ${idx + 1} • ${unitMastered} / ${unit.kanji.length} Mastered</div>
+          <h3 class="unit-title">${unit.title}</h3>
+        </div>
+      </div>
+      <div class="grid"></div>
+      <div class="unit-actions">
+        <button class="practice-btn">📖 READING QUIZ (${qCount} Qs)</button>
+        <button class="write-btn">✍️ WRITING QUIZ (${qCount} Qs)</button>
+      </div>
+    `;
+
+    const grid = unitEl.querySelector(".grid");
+    unit.kanji.forEach(k => {
+      const kPct = getKanjiMasteryPct(k.c);
+      const mastered = isKanjiMastered(k.c);
+      const tile = document.createElement("div");
+      tile.className = "tile" + (mastered ? " mastered" : "");
+      tile.innerHTML = `
+        <button class="speak-mini" title="Listen">🔊</button>
+        <div>
+          <div class="char">${k.c}</div>
+          <div class="meaning">${k.m}</div>
+          <div class="reading">${k.on.split(" ")[0]}</div>
+          <div class="romaji">${k.kun.split(" ")[0]}</div>
+        </div>
+        <div class="tile-bar-bg" title="Mastery: ${kPct}%">
+          <div class="tile-bar-fill" style="width:${kPct}%;"></div>
+        </div>
+      `;
+      tile.querySelector(".speak-mini").addEventListener("click", (e) => {
+        e.stopPropagation();
+        speakJapanese(k.c);
+      });
+      tile.addEventListener("click", () => openInspector(k));
+      grid.appendChild(tile);
+    });
+
+    unitEl.querySelector(".practice-btn").addEventListener("click", () => startReadingQuiz(unit));
+    unitEl.querySelector(".write-btn").addEventListener("click", () => startWritingQuiz(unit));
+    container.appendChild(unitEl);
+  });
+}
+
+async function fetchKanjiSvg(char) {
+  const hex = char.codePointAt(0).toString(16).padStart(5, "0");
+  const url = `https://cdn.jsdelivr.net/gh/KanjiVG/kanjivg@master/kanji/${hex}.svg`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("SVG not found");
+  const svgText = await res.text();
+  const docSvg = new DOMParser().parseFromString(svgText, "image/svg+xml");
+  const svgEl = docSvg.querySelector("svg");
+  svgEl.removeAttribute("width");
+  svgEl.removeAttribute("height");
+  svgEl.setAttribute("viewBox", "0 0 109 109");
+  return svgEl;
+}
+
+function getCssVar(name) {
+  return getComputedStyle(document.body).getPropertyValue(name).trim();
+}
+
+async function initStrokeLesson(char) {
+  if (strokeTimer) clearInterval(strokeTimer);
+  const host = document.getElementById("strokeSvgHost");
+  const counterEl = document.getElementById("strokeCountLabel");
+  host.innerHTML = `<div style="font-size:12px;color:var(--muted);">Loading strokes...</div>`;
+
+  const baseInk = getCssVar("--stroke-ink") || "#202124";
+  const activeInk = getCssVar("--primary") || "#1a73e8";
+
+  try {
+    const svgEl = await fetchKanjiSvg(char);
+    const paths = Array.from(svgEl.querySelectorAll("path"));
+    const texts = Array.from(svgEl.querySelectorAll("text"));
+    paths.forEach(p => {
+      p.style.fill = "none";
+      p.style.stroke = baseInk;
+      p.style.strokeWidth = "4";
+      p.style.strokeLinecap = "round";
+      p.style.strokeLinejoin = "round";
+    });
+    texts.forEach(t => {
+      t.style.fill = "#f87171";
+      t.style.fontSize = "7px";
+      t.style.fontWeight = "bold";
+    });
+
+    host.innerHTML = "";
+    host.appendChild(svgEl);
+
+    let currentStep = paths.length;
+
+    function renderStep(step, animateLast = false) {
+      currentStep = Math.max(0, Math.min(paths.length, step));
+      counterEl.textContent = `Strokes: ${currentStep} / ${paths.length}`;
+
+      paths.forEach((p, idx) => {
+        const len = p.getTotalLength ? p.getTotalLength() : 120;
+        p.style.transition = "none";
+        if (idx < currentStep) {
+          p.style.opacity = "1";
+          p.style.stroke = (idx === currentStep - 1 && animateLast) ? activeInk : baseInk;
+          if (animateLast && idx === currentStep - 1) {
+            p.style.strokeDasharray = len;
+            p.style.strokeDashoffset = len;
+            p.getBoundingClientRect();
+            p.style.transition = "stroke-dashoffset 0.45s ease-out";
+            p.style.strokeDashoffset = "0";
+          } else {
+            p.style.strokeDasharray = "none";
+            p.style.strokeDashoffset = "0";
+          }
+        } else {
+          p.style.opacity = "0.14";
+          p.style.stroke = "#8da4c7";
+          p.style.strokeDasharray = "none";
+        }
+      });
+
+      texts.forEach((t, idx) => {
+        t.style.opacity = idx < currentStep ? "1" : "0.25";
+      });
+    }
+
+    function playAll() {
+      if (strokeTimer) clearInterval(strokeTimer);
+      let s = 1;
+      renderStep(1, true);
+      strokeTimer = setInterval(() => {
+        s++;
+        if (s > paths.length) {
+          clearInterval(strokeTimer);
+          renderStep(paths.length, false);
+        } else {
+          renderStep(s, true);
+        }
+      }, 550);
+    }
+
+    document.getElementById("replayStrokes").onclick = playAll;
+    document.getElementById("prevStroke").onclick = () => {
+      if (strokeTimer) clearInterval(strokeTimer);
+      renderStep(currentStep - 1, false);
+    };
+    document.getElementById("nextStroke").onclick = () => {
+      if (strokeTimer) clearInterval(strokeTimer);
+      renderStep(currentStep + 1, true);
+    };
+
+    playAll();
+  } catch (e) {
+    host.innerHTML = `<div style="font-size:64px;font-weight:600;">${char}</div>`;
+    counterEl.textContent = "Stroke diagram unavailable offline";
+  }
+}
+
+function initDrawingPad() {
+  const canvas = document.getElementById("drawCanvas");
+  const ctx = canvas.getContext("2d");
+  canvas.width = 240;
+  canvas.height = 240;
+  ctx.lineWidth = 7;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = getCssVar("--primary") || "#1a73e8";
+
+  let drawing = false;
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: ((clientX - rect.left) / rect.width) * canvas.width,
+      y: ((clientY - rect.top) / rect.height) * canvas.height
+    };
+  }
+
+  function start(e) {
+    e.preventDefault();
+    drawing = true;
+    const pos = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(pos.x, pos.y);
+  }
+  function move(e) {
+    if (!drawing) return;
+    e.preventDefault();
+    const pos = getPos(e);
+    ctx.lineTo(pos.x, pos.y);
+    ctx.stroke();
+  }
+  function end() { drawing = false; }
+
+  canvas.addEventListener("mousedown", start);
+  canvas.addEventListener("mousemove", move);
+  window.addEventListener("mouseup", end);
+  canvas.addEventListener("touchstart", start, { passive: false });
+  canvas.addEventListener("touchmove", move, { passive: false });
+  canvas.addEventListener("touchend", end);
+
+  document.getElementById("clearPad").onclick = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  };
+}
+
+function openInspector(k) {
+  speakJapanese(k.c);
+  const mastered = isKanjiMastered(k.c);
+  const rPct = getReadPct(k.c);
+  const wPct = getWritePct(k.c);
+  const totalPct = getKanjiMasteryPct(k.c);
+
+  const modal = document.getElementById("modalContent");
+  modal.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong>Stroke Order Lesson & Details</strong>
+      <button class="btn-sm" id="closeModal">✕</button>
+    </div>
+
+    <div class="stroke-studio">
+      <div class="stroke-box">
+        <span class="box-label">Stroke Order</span>
+        <div id="strokeSvgHost" style="width:100%;height:100%;display:grid;place-items:center;"></div>
+      </div>
+      <div class="stroke-box">
+        <span class="box-label">Practice Pad</span>
+        <canvas id="drawCanvas"></canvas>
+      </div>
+    </div>
+
+    <div class="stroke-controls">
+      <span class="stroke-counter" id="strokeCountLabel">Strokes: —</span>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;">
+        <button class="btn-sm" id="prevStroke">◀ Step</button>
+        <button class="btn-sm" id="nextStroke">Step ▶</button>
+        <button class="btn-sm" id="replayStrokes">↻ Replay</button>
+        <button class="btn-sm" id="clearPad">🧹 Clear Pad</button>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-bottom:8px;">
+      <button class="btn-sm" id="modalSpeak">🔊 Pronounce (${k.c})</button>
+      ${mastered ? '<span class="badge" style="background:var(--success-bg);color:var(--success);margin-left:6px;">🏅 Mastered (100%)</span>' : `<span class="badge" style="margin-left:6px;">Mastery: ${totalPct}%</span>`}
+    </div>
+
+    <div class="skill-bars">
+      <div class="skill-row">
+        <div class="skill-label"><span>📖 Reading Progress</span><span>${rPct}%</span></div>
+        <div class="skill-track"><div class="skill-fill-read" style="width:${rPct}%;"></div></div>
+      </div>
+      <div class="skill-row">
+        <div class="skill-label"><span>✍️ Writing Progress</span><span>${wPct}%</span></div>
+        <div class="skill-track"><div class="skill-fill-write" style="width:${wPct}%;"></div></div>
+      </div>
+    </div>
+
+    <div class="info-row"><span>Meaning</span><strong>${k.m}</strong></div>
+    <div class="info-row"><span>Onyomi</span><strong>${k.on}</strong></div>
+    <div class="info-row"><span>Kunyomi</span><strong>${k.kun}</strong></div>
+    <div class="info-row"><span>Example</span><strong>${k.ex}</strong></div>
+  `;
+  document.getElementById("modalBackdrop").classList.add("open");
+  document.getElementById("closeModal").onclick = closeModal;
+  document.getElementById("modalSpeak").onclick = () => speakJapanese(k.c);
+
+  initStrokeLesson(k.c);
+  initDrawingPad();
+}
+
+function startReadingQuiz(unit) {
+  const pool = [...unit.kanji].sort(() => Math.random() - 0.5).slice(0, state.roundSize);
+  const allKanji = UNITS.flatMap(u => u.kanji);
+  let qIdx = 0;
+  let roundCorrect = 0;
+  let roundWrong = 0;
+
+  function showQuestion() {
+    if (qIdx >= pool.length) {
+      showRoundSummary("Reading Practice Complete!", roundCorrect, roundWrong);
+      return;
+    }
+    const target = pool[qIdx];
+
+    const hasKun = target.kun && target.kun !== "—";
+    const modes = hasKun ? ["meaning", "on", "kun"] : ["meaning", "on"];
+    const qMode = modes[Math.floor(Math.random() * modes.length)];
+
+    let promptLabel = "Select the Meaning";
+    if (qMode === "on") promptLabel = "Select the Onyomi (音読み)";
+    if (qMode === "kun") promptLabel = "Select the Kunyomi (訓読み)";
+
+    if (qMode === "meaning") {
+      speakJapanese(target.c);
+    }
+
+    const getOptionText = (item) => {
+      if (qMode === "meaning") return item.m;
+      if (qMode === "on") return item.on;
+      return item.kun;
+    };
+
+    const targetText = getOptionText(target);
+    const sameUnitPool = unit.kanji.filter(x => x.c !== target.c && getOptionText(x) && getOptionText(x) !== "—");
+    const extraPool = allKanji.filter(x => x.c !== target.c && getOptionText(x) && getOptionText(x) !== "—" && !sameUnitPool.includes(x));
+    const candidates = [...sameUnitPool.sort(() => Math.random() - 0.5), ...extraPool.sort(() => Math.random() - 0.5)];
+
+    const distractors = [];
+    const seen = new Set([targetText]);
+    for (const item of candidates) {
+      const txt = getOptionText(item);
+      if (!seen.has(txt)) {
+        seen.add(txt);
+        distractors.push(item);
+      }
+      if (distractors.length === 3) break;
+    }
+
+    const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+
+    const modal = document.getElementById("modalContent");
+    modal.innerHTML = `
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);">
+        <span>📖 Reading ${qIdx + 1} / ${pool.length}</span>
+        <button class="btn-sm" id="closeModal">Exit</button>
+      </div>
+      <div style="text-align:center;margin-top:8px;">
+        <span class="q-type-pill">${promptLabel}</span>
+      </div>
+      <div class="modal-char">${target.c}</div>
+      ${qMode === "meaning" ? `
+        <div style="text-align:center;margin-bottom:10px;">
+          <button class="btn-sm" id="quizSpeak">🔊 Hear Pronunciation</button>
+        </div>
+      ` : `
+        <div style="text-align:center;font-size:13px;color:var(--muted);margin-bottom:10px;">
+          Meaning: <strong>${target.m}</strong>
+        </div>
+      `}
+      <div id="opts"></div>
+    `;
+    document.getElementById("modalBackdrop").classList.add("open");
+    document.getElementById("closeModal").onclick = () => { closeModal(); render(); };
+    if (qMode === "meaning") {
+      document.getElementById("quizSpeak").onclick = () => speakJapanese(target.c);
+    }
+
+    const optsDiv = document.getElementById("opts");
+    let answered = false;
+
+    options.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.className = "quiz-opt";
+      btn.dataset.char = opt.c;
+      btn.textContent = getOptionText(opt);
+      btn.onclick = () => {
+        if (answered) return;
+        answered = true;
+        Array.from(optsDiv.children).forEach(b => b.disabled = true);
+
+        if (qMode !== "meaning") {
+          speakJapanese(target.c);
+        }
+
+        if (opt.c === target.c) {
+          btn.classList.add("correct");
+          roundCorrect++;
+          state.readCorrectCounts[target.c] = (state.readCorrectCounts[target.c] || 0) + 1;
+          state.xp += 15;
+        } else {
+          btn.classList.add("wrong");
+          roundWrong++;
+          state.readWrongCounts[target.c] = (state.readWrongCounts[target.c] || 0) + 1;
+          Array.from(optsDiv.children).forEach(b => {
+            if (b.dataset.char === target.c) b.classList.add("correct");
+          });
+        }
+
+        saveState();
+        setTimeout(() => { qIdx++; showQuestion(); }, 950);
+      };
+      optsDiv.appendChild(btn);
+    });
+  }
+  showQuestion();
+}
+
+function startWritingQuiz(unit) {
+  const pool = [...unit.kanji].sort(() => Math.random() - 0.5).slice(0, state.roundSize);
+  let qIdx = 0;
+  let roundCorrect = 0;
+  let roundWrong = 0;
+
+  async function showWriteQuestion() {
+    if (qIdx >= pool.length) {
+      showRoundSummary("Writing Practice Complete!", roundCorrect, roundWrong);
+      return;
+    }
+    const target = pool[qIdx];
+    speakJapanese(target.c);
+
+    const modal = document.getElementById("modalContent");
+    modal.innerHTML = `
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);">
+        <span>✍️ Writing ${qIdx + 1} / ${pool.length}</span>
+        <button class="btn-sm" id="closeModal">Exit</button>
+      </div>
+      <div style="text-align:center;margin:8px 0;">
+        <div style="font-size:20px;font-weight:700;color:var(--writing);">${target.m}</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:2px;">${target.on} • ${target.kun}</div>
+        <button class="btn-sm" id="writeSpeak" style="margin-top:6px;">🔊 Hear Audio</button>
+      </div>
+      <div class="write-arena">
+        <svg id="writeGuideSvg" viewBox="0 0 109 109"></svg>
+        <canvas id="quizWriteCanvas"></canvas>
+      </div>
+      <div class="write-feedback" id="writeFeedback">Draw stroke 1...</div>
+      <div style="display:flex;justify-content:center;gap:8px;margin-top:6px;">
+        <button class="btn-sm" id="hintStrokeBtn">💡 Show Next Stroke Hint</button>
+        <button class="btn-sm" id="skipWriteBtn" style="color:#f87171;">Skip (Mark Wrong)</button>
+      </div>
+    `;
+    document.getElementById("modalBackdrop").classList.add("open");
+    document.getElementById("closeModal").onclick = () => { closeModal(); render(); };
+    document.getElementById("writeSpeak").onclick = () => speakJapanese(target.c);
+
+    const feedbackEl = document.getElementById("writeFeedback");
+    const guideSvg = document.getElementById("writeGuideSvg");
+    const canvas = document.getElementById("quizWriteCanvas");
+    const ctx = canvas.getContext("2d");
+    canvas.width = 230;
+    canvas.height = 230;
+
+    let refPaths = [];
+    try {
+      const svgEl = await fetchKanjiSvg(target.c);
+      refPaths = Array.from(svgEl.querySelectorAll("path"));
+    } catch (e) {
+      feedbackEl.textContent = "Stroke data unavailable offline.";
+      return;
+    }
+
+    let strokeIndex = 0;
+    let mistakesOnCard = 0;
+    let hintActive = false;
+    let cardFinished = false;
+    const scale = 230 / 109;
+    const doneColor = getCssVar("--success") || "#1e8e3e";
+    const hintColor = getCssVar("--writing") || "#a855f7";
+
+    function renderGuideSvg() {
+      guideSvg.innerHTML = "";
+      refPaths.forEach((p, idx) => {
+        const clone = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        clone.setAttribute("d", p.getAttribute("d"));
+        clone.style.fill = "none";
+        clone.style.strokeLinecap = "round";
+        clone.style.strokeLinejoin = "round";
+
+        if (idx < strokeIndex) {
+          clone.style.stroke = doneColor;
+          clone.style.strokeWidth = "5";
+          clone.style.opacity = "1";
+        } else if (idx === strokeIndex && hintActive) {
+          clone.style.stroke = hintColor;
+          clone.style.strokeWidth = "5";
+          clone.style.strokeDasharray = "4 4";
+          clone.style.opacity = "0.55";
+        } else {
+          clone.style.opacity = "0";
+        }
+        guideSvg.appendChild(clone);
+      });
+    }
+
+    renderGuideSvg();
+    feedbackEl.style.color = "var(--muted)";
+    feedbackEl.textContent = `Draw stroke 1 of ${refPaths.length}`;
+
+    document.getElementById("hintStrokeBtn").onclick = () => {
+      hintActive = true;
+      renderGuideSvg();
+    };
+
+    document.getElementById("skipWriteBtn").onclick = () => {
+      if (cardFinished) return;
+      cardFinished = true;
+      roundWrong++;
+      state.writeWrongCounts[target.c] = (state.writeWrongCounts[target.c] || 0) + 1;
+      saveState();
+
+      strokeIndex = refPaths.length;
+      guideSvg.innerHTML = "";
+      refPaths.forEach(p => {
+        const clone = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        clone.setAttribute("d", p.getAttribute("d"));
+        clone.style.fill = "none";
+        clone.style.stroke = "#f87171";
+        clone.style.strokeWidth = "5";
+        clone.style.strokeLinecap = "round";
+        guideSvg.appendChild(clone);
+      });
+      feedbackEl.style.color = "#f87171";
+      feedbackEl.textContent = `Skipped — Character was ${target.c}`;
+      setTimeout(() => { qIdx++; showWriteQuestion(); }, 1200);
+    };
+
+    let drawing = false;
+    let userPts = [];
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * canvas.width,
+        y: ((clientY - rect.top) / rect.height) * canvas.height
+      };
+    }
+
+    function startDraw(e) {
+      if (cardFinished) return;
+      e.preventDefault();
+      drawing = true;
+      const pos = getPos(e);
+      userPts = [pos];
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.lineWidth = 7;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = getCssVar("--primary") || "#22d3ee";
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    }
+
+    function moveDraw(e) {
+      if (!drawing || cardFinished) return;
+      e.preventDefault();
+      const pos = getPos(e);
+      userPts.push(pos);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    }
+
+    function endDraw() {
+      if (!drawing || cardFinished) return;
+      drawing = false;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (userPts.length < 2) return;
+
+      const refPath = refPaths[strokeIndex];
+      const totalLen = refPath.getTotalLength();
+      const refStart = refPath.getPointAtLength(0);
+      const refEnd = refPath.getPointAtLength(totalLen);
+      const refMid = refPath.getPointAtLength(totalLen * 0.5);
+
+      const uStart = userPts[0];
+      const uEnd = userPts[userPts.length - 1];
+      const uMid = userPts[Math.floor(userPts.length / 2)];
+
+      const dStart = Math.hypot(uStart.x - refStart.x * scale, uStart.y - refStart.y * scale);
+      const dEnd = Math.hypot(uEnd.x - refEnd.x * scale, uEnd.y - refEnd.y * scale);
+      const dMid = Math.hypot(uMid.x - refMid.x * scale, uMid.y - refMid.y * scale);
+
+      const isMatch = dStart < 46 && dEnd < 46 && dMid < 50;
+
+      if (isMatch) {
+        strokeIndex++;
+        hintActive = false;
+        renderGuideSvg();
+
+        if (strokeIndex >= refPaths.length) {
+          cardFinished = true;
+          roundCorrect++;
+          state.writeCorrectCounts[target.c] = (state.writeCorrectCounts[target.c] || 0) + 1;
+          state.xp += 20;
+          saveState();
+          feedbackEl.style.color = "var(--success)";
+          feedbackEl.textContent = `✓ Correct! (${target.c})`;
+          setTimeout(() => { qIdx++; showWriteQuestion(); }, 950);
+        } else {
+          feedbackEl.style.color = "var(--success)";
+          feedbackEl.textContent = `Good! Now draw stroke ${strokeIndex + 1} of ${refPaths.length}`;
+        }
+      } else {
+        mistakesOnCard++;
+        hintActive = true;
+        renderGuideSvg();
+
+        if (mistakesOnCard >= 3) {
+          cardFinished = true;
+          roundWrong++;
+          state.writeWrongCounts[target.c] = (state.writeWrongCounts[target.c] || 0) + 1;
+          saveState();
+          feedbackEl.style.color = "#f87171";
+          feedbackEl.textContent = `✗ Incorrect stroke order — Moving to next`;
+          setTimeout(() => { qIdx++; showWriteQuestion(); }, 1100);
+        } else {
+          feedbackEl.style.color = "#f87171";
+          feedbackEl.textContent = `✗ Try again (Follow the dashed hint • ${3 - mistakesOnCard} tries left)`;
+        }
+      }
+    }
+
+    canvas.addEventListener("mousedown", startDraw);
+    canvas.addEventListener("mousemove", moveDraw);
+    window.addEventListener("mouseup", endDraw);
+    canvas.addEventListener("touchstart", startDraw, { passive: false });
+    canvas.addEventListener("touchmove", moveDraw, { passive: false });
+    canvas.addEventListener("touchend", endDraw);
+  }
+
+  showWriteQuestion();
+}
+
+function showRoundSummary(title, roundCorrect, roundWrong) {
+  render();
+  const modal = document.getElementById("modalContent");
+  modal.innerHTML = `
+    <div class="quiz-summary">
+      <div style="font-size:42px;margin-bottom:6px;">🎯</div>
+      <h3 style="margin:0 0 8px;">${title}</h3>
+      <p style="color:var(--muted);font-size:14px;margin:0 0 16px;">Your answers and progress have been recorded.</p>
+      <div style="display:flex;justify-content:center;gap:12px;margin-bottom:18px;">
+        <span class="badge" style="background:rgba(30,142,62,0.18);color:var(--success);">✅ Correct: ${roundCorrect}</span>
+        <span class="badge" style="background:rgba(217,48,37,0.18);color:#f87171;">❌ Incorrect: ${roundWrong}</span>
+      </div>
+      <button class="practice-btn" id="doneSummary">Continue</button>
+    </div>
+  `;
+  document.getElementById("doneSummary").onclick = closeModal;
+}
+
+function closeModal() {
+  if (strokeTimer) clearInterval(strokeTimer);
+  document.getElementById("modalBackdrop").classList.remove("open");
+}
+
+document.querySelectorAll(".theme-btn").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    state.theme = btn.dataset.themeVal;
+    applyTheme(state.theme);
+    await saveState();
+  });
+});
+
+document.querySelectorAll(".round-btn").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    state.roundSize = Number(btn.dataset.q);
+    render();
+    await saveState();
+  });
+});
+
+document.getElementById("resetBtn").addEventListener("click", async () => {
+  if (confirm("Reset all saved Kanji progress and history?")) {
+    const keepTheme = state.theme;
+    localStorage.removeItem(STORAGE_KEY);
+    state = createDefaultState();
+    state.theme = keepTheme;
+    render();
+    if (currentUser) {
+      await setDoc(doc(db, "users", currentUser.uid), state);
+    }
+  }
+});
+
+applyTheme(state.theme);
+render();
+</script>
+</body>
+</html>
