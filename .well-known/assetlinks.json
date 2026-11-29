@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.shwemyokoaung_star.twa",
+        "sha256_cert_fingerprints": ["19:B1:39:81:A7:A6:0E:5E:CF:AF:AB:C0:D4:4C:6C:CA:79:71:17:2A:AE:08:10:F1:4C:47:85:48:5F:8A:31:0B"]
+      }
+    }]
