@@ -87,7 +87,7 @@
     background: var(--bg); background-image: var(--bg-gradient); background-attachment: fixed;
     color: var(--text); overflow-x: hidden; transition: background 0.25s ease, color 0.25s ease;
   }
-  body { padding: 14px; }
+  body { padding: 14px 14px 96px; }
   .container { width: 100%; max-width: 860px; margin: 0 auto; }
 
   .topbar {
@@ -99,11 +99,11 @@
   }
   .brand { display: flex; align-items: center; gap: 10px; }
   .logo {
-    width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+    width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0; overflow: hidden;
     background: linear-gradient(135deg, var(--primary), var(--writing));
-    color: #fff; font-size: 20px; font-weight: bold; display: grid; place-items: center;
-    box-shadow: 0 0 14px var(--primary-glow);
+    display: grid; place-items: center; box-shadow: 0 0 14px var(--primary-glow);
   }
+  .logo img { width: 100%; height: 100%; object-fit: cover; }
   .stats { display: flex; gap: 8px; font-weight: 600; font-size: 12.5px; align-items: center; flex-wrap: wrap; }
   .badge {
     background: var(--badge-bg); color: var(--text);
@@ -220,6 +220,38 @@
     font-size: 14px; font-weight: 600;
   }
 
+  /* Tanuki Mascot Companion */
+  .tanuki-buddy {
+    position: fixed; right: 14px; bottom: 14px; z-index: 95;
+    display: flex; align-items: flex-end; gap: 10px; max-width: calc(100vw - 28px);
+    pointer-events: none;
+  }
+  .tanuki-bubble {
+    background: var(--card); backdrop-filter: blur(12px);
+    border: 1.5px solid var(--primary); color: var(--text);
+    padding: 9px 13px; border-radius: 14px 14px 4px 14px;
+    font-size: 12.5px; line-height: 1.45; max-width: 265px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), 0 0 12px var(--primary-glow);
+    pointer-events: auto; cursor: pointer; transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .tanuki-bubble.hidden { opacity: 0; pointer-events: none; transform: translateY(6px); }
+  .tanuki-name {
+    font-size: 10.5px; font-weight: 700; color: var(--primary);
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;
+  }
+  .tanuki-avatar {
+    width: 56px; height: 56px; border-radius: 50%; flex-shrink: 0;
+    border: 2.5px solid var(--primary); background: var(--card);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 14px var(--primary-glow);
+    overflow: hidden; cursor: pointer; pointer-events: auto;
+    animation: tanukiBounce 2.8s ease-in-out infinite;
+  }
+  .tanuki-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  @keyframes tanukiBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+
   .modal-backdrop {
     display: none; position: fixed; inset: 0; background: rgba(4, 8, 18, 0.76);
     backdrop-filter: blur(4px); place-items: center; padding: 10px; z-index: 100; overflow-y: auto;
@@ -303,12 +335,12 @@
   .write-feedback { text-align: center; font-size: 13px; font-weight: 700; min-height: 20px; margin: 6px 0; }
 
   @media (max-width: 900px) {
-    body { padding: 10px; }
+    body { padding: 10px 10px 92px; }
     .grid { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 8px; }
   }
 
   @media (max-width: 600px) {
-    body { padding: 6px; }
+    body { padding: 6px 6px 88px; }
     .container { width: 100%; max-width: 100%; }
     .topbar, .progress-card, .unit { padding: 12px; border-radius: 11px; margin-bottom: 12px; }
     .topbar { flex-direction: column; align-items: flex-start; }
@@ -326,6 +358,8 @@
     .stroke-studio { gap: 8px; padding: 8px; }
     .write-arena { width: 200px; height: 200px; }
     .btn-sm { padding: 5px 8px; font-size: 11.5px; }
+    .tanuki-bubble { max-width: 225px; font-size: 12px; }
+    .tanuki-avatar { width: 50px; height: 50px; }
   }
 </style>
 </head>
@@ -333,7 +367,7 @@
 <div class="container">
   <div class="topbar">
     <div class="brand">
-      <div class="logo">漢</div>
+      <div class="logo"><img src="logo.png" alt="Tanuki Logo" /></div>
       <div>
         <div style="font-weight:700;">JLPT N5 Kanji</div>
         <div class="sync-status" id="syncStatus">Saved locally (Sign in to sync across devices)</div>
@@ -375,6 +409,20 @@
   </div>
 </div>
 
+<!-- Tanuki Mascot Companion -->
+<div class="tanuki-buddy">
+  <div class="tanuki-bubble" id="tanukiBubble" title="နောက်ထပ် အားပေးစကား ကြည့်ရန် နှိပ်ပါ">
+    <div class="tanuki-name">
+      <span>🍃 Tanuki Sensei</span>
+      <span style="font-size:10px;opacity:0.75;">tap</span>
+    </div>
+    <div id="tanukiMsg">こんにちは! ဒီနေ့လည်း ခန်းဂျိလေးတွေ အတူတူ ကျက်ကြရအောင်နော်! 💪</div>
+  </div>
+  <div class="tanuki-avatar" id="tanukiAvatar" title="Tanuki Sensei">
+    <img src="logo.png" alt="Tanuki Mascot" />
+  </div>
+</div>
+
 <div class="modal-backdrop" id="modalBackdrop">
   <div class="modal" id="modalContent"></div>
 </div>
@@ -384,14 +432,12 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// Register Service Worker for PWA & Auto-Updates
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch((err) => console.log('SW reg failed:', err));
   });
 }
 
-// PWA Install Button Handler
 let deferredPrompt;
 const installBtn = document.getElementById('installAppBtn');
 window.addEventListener('beforeinstallprompt', (e) => {
@@ -422,10 +468,60 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const provider = new GoogleAuthProvider();
 
+// Tanuki Mascot Helper
+const TANUKI_QUOTES = {
+  idle: [
+    "こんにちは! ဒီနေ့လည်း ခန်းဂျိလေးတွေ အတူတူ ကျက်ကြရအောင်နော်! 💪",
+    "တစ်နေ့ကို ၅ လုံးလောက် ပုံမှန်လေ့ကျင့်ရင် N5 အောင်ဖို့ အေးဆေးပဲ! ✨",
+    "ရေးနည်း (Stroke Order) ကို မှန်အောင် လေ့ကျင့်ထားရင် ဘယ်တော့မှ မမေ့တော့ဘူးနော်! ✍️",
+    "ကြိုးစားထား! မင်း လုပ်နိုင်ပါတယ် — がんばって (Ganbatte)! 🔥",
+    "ခန်းဂျိကတ်လေးတွေကို နှိပ်ပြီး အသံထွက်နဲ့ ရေးဆွဲနည်းတွေ စမ်းကြည့်လိုက်ပါဦး! 🍃"
+  ],
+  correct: [
+    "すごい! (Sugoi!) အရမ်းတော်တာပဲ! ဆက်လုပ်ထား! 🎉",
+    "ぴったり! (Pittari!) ကွက်တိ မှန်သွားပြီ! XP တွေ တိုးလာပြီနော်! ⭐",
+    "さすが! (Sasuga!) တကယ့် ခန်းဂျိဆရာကြီး ဖြစ်နေပြီ! 👏"
+  ],
+  wrong: [
+    "どんまい! (Donmai!) စိတ်မပျက်နဲ့နော်၊ မှားတာကနေ ပိုမှတ်မိသွားမှာပါ! 🍃",
+    "もう一回! (Mō ikkai!) နောက်တစ်ခါဆို သေချာပေါက် မှန်မှာပါ ကြိုးစားထား! 💪"
+  ]
+};
+
+function tanukiSay(categoryOrText) {
+  const msgEl = document.getElementById("tanukiMsg");
+  const bubble = document.getElementById("tanukiBubble");
+  if (!msgEl || !bubble) return;
+  bubble.classList.remove("hidden");
+
+  if (TANUKI_QUOTES[categoryOrText]) {
+    const list = TANUKI_QUOTES[categoryOrText];
+    msgEl.textContent = list[Math.floor(Math.random() * list.length)];
+  } else {
+    msgEl.textContent = categoryOrText;
+  }
+}
+
+document.getElementById("tanukiBubble").addEventListener("click", () => tanukiSay("idle"));
+document.getElementById("tanukiAvatar").addEventListener("click", () => {
+  const bubble = document.getElementById("tanukiBubble");
+  if (bubble.classList.contains("hidden")) {
+    tanukiSay("idle");
+  } else {
+    tanukiSay("idle");
+  }
+});
+
 const READ_TARGET = 50;
 const WRITE_TARGET = 50;
 const TOTAL_TARGET = READ_TARGET + WRITE_TARGET;
-const KANJI_CACHE_KEY = "jlpt_n5_firestore_kanji_v1";
+const KANJI_CACHE_KEY = "jlpt_n5_firestore_kanji_v2";
+
+// 二 (ni) နှင့် 三 (san) အသံထွက်များ အမြဲမှန်ကန်စေရန် Fix Map
+const KANJI_OVERRIDES = {
+  "二": { onyomi: "ニ (ni)", kunyomi: "ふた-つ (futatsu)", speech: "に" },
+  "三": { onyomi: "サン (san)", kunyomi: "みっ-つ (mittsu)", speech: "さん" }
+};
 
 const UNIT_TITLES = [
   "Numbers & Currency (၁ မှ ၁၀,၀၀၀ နှင့် ယန်းငွေ)",
@@ -443,7 +539,6 @@ const UNIT_TITLES = [
 let UNITS = [];
 
 function buildUnitsFromFirestoreDocs(rawDocs) {
-  // ID (001 -> 100) အစဉ်အတိုင်း စီမည်
   const sorted = [...rawDocs].sort((a, b) => Number(a.id) - Number(b.id));
   const chunked = [];
   for (let i = 0; i < sorted.length; i += 10) {
@@ -452,20 +547,22 @@ function buildUnitsFromFirestoreDocs(rawDocs) {
     chunked.push({
       id: `u${unitIndex + 1}`,
       title: UNIT_TITLES[unitIndex] || `JLPT N5 Kanji Set ${unitIndex + 1}`,
-      kanji: slice.map(item => ({
-        c: item.kanji,
-        m: item.meaning,
-        on: item.onyomi || "—",
-        kun: item.kunyomi || "—",
-        ex: item.example || "—"
-      }))
+      kanji: slice.map(item => {
+        const fix = KANJI_OVERRIDES[item.kanji];
+        return {
+          c: item.kanji,
+          m: item.meaning,
+          on: fix ? fix.onyomi : (item.onyomi || "—"),
+          kun: fix ? fix.kunyomi : (item.kunyomi || "—"),
+          ex: item.example || "—"
+        };
+      })
     });
   }
   return chunked;
 }
 
 async function loadKanjiFromFirestore() {
-  // ၁။ ဖုန်းထဲမှာ Cache ရှိနေရင် အရင်ဆုံး ချက်ချင်းပြပေးမည် (Offline အတွက်ပါ အဆင်ပြေစေရန်)
   const cachedRaw = localStorage.getItem(KANJI_CACHE_KEY);
   if (cachedRaw) {
     try {
@@ -479,7 +576,6 @@ async function loadKanjiFromFirestore() {
     }
   }
 
-  // ၂။ Firestore (kanji_n5) မှ နောက်ဆုံးရ ခန်းဂျိ ၁၀၀ လုံးကို လှမ်းဆွဲမည်
   try {
     const snap = await getDocs(collection(db, "kanji_n5"));
     const fetchedDocs = [];
@@ -639,7 +735,8 @@ document.getElementById("authBtn").addEventListener("click", async () => {
 function speakJapanese(text) {
   if (!("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
-  const utter = new SpeechSynthesisUtterance(text);
+  const spokenText = (KANJI_OVERRIDES[text] && KANJI_OVERRIDES[text].speech) ? KANJI_OVERRIDES[text].speech : text;
+  const utter = new SpeechSynthesisUtterance(spokenText);
   utter.lang = "ja-JP";
   utter.rate = 0.85;
   window.speechSynthesis.speak(utter);
@@ -889,6 +986,8 @@ function initDrawingPad() {
 
 function openInspector(k) {
   speakJapanese(k.c);
+  tanukiSay(`「${k.c}」ဆိုတာ "${k.m}" လို့ အဓိပ္ပာယ်ရတယ်နော်! ညာဘက်အကွက်မှာ လက်နဲ့ လိုက်ရေးကျင့်ကြည့်ပါဦး ✍️`);
+
   const mastered = isKanjiMastered(k.c);
   const rPct = getReadPct(k.c);
   const wPct = getWritePct(k.c);
@@ -952,6 +1051,7 @@ function openInspector(k) {
 }
 
 function startReadingQuiz(unit) {
+  tanukiSay("Reading Quiz စပြီနော်! သေချာစဉ်းစားပြီး ဖြေကြည့်ပါ — がんばって! 📖");
   const pool = [...unit.kanji].sort(() => Math.random() - 0.5).slice(0, state.roundSize);
   const allKanji = UNITS.flatMap(u => u.kanji);
   let qIdx = 0;
@@ -1050,10 +1150,12 @@ function startReadingQuiz(unit) {
           roundCorrect++;
           state.readCorrectCounts[target.c] = (state.readCorrectCounts[target.c] || 0) + 1;
           state.xp += 15;
+          tanukiSay("correct");
         } else {
           btn.classList.add("wrong");
           roundWrong++;
           state.readWrongCounts[target.c] = (state.readWrongCounts[target.c] || 0) + 1;
+          tanukiSay("wrong");
           Array.from(optsDiv.children).forEach(b => {
             if (b.dataset.char === target.c) b.classList.add("correct");
           });
@@ -1069,6 +1171,7 @@ function startReadingQuiz(unit) {
 }
 
 function startWritingQuiz(unit) {
+  tanukiSay("Writing Quiz စပြီနော်! မျဉ်းကြောင်းအစဉ်အတိုင်း သပ်သပ်ရပ်ရပ် ရေးဆွဲကြည့်ရအောင်! ✍️");
   const pool = [...unit.kanji].sort(() => Math.random() - 0.5).slice(0, state.roundSize);
   let qIdx = 0;
   let roundCorrect = 0;
@@ -1171,6 +1274,7 @@ function startWritingQuiz(unit) {
       roundWrong++;
       state.writeWrongCounts[target.c] = (state.writeWrongCounts[target.c] || 0) + 1;
       saveState();
+      tanukiSay("wrong");
 
       strokeIndex = refPaths.length;
       guideSvg.innerHTML = "";
@@ -1258,6 +1362,7 @@ function startWritingQuiz(unit) {
           state.writeCorrectCounts[target.c] = (state.writeCorrectCounts[target.c] || 0) + 1;
           state.xp += 20;
           saveState();
+          tanukiSay("correct");
           feedbackEl.style.color = "var(--success)";
           feedbackEl.textContent = `✓ Correct! (${target.c})`;
           setTimeout(() => { qIdx++; showWriteQuestion(); }, 950);
@@ -1275,6 +1380,7 @@ function startWritingQuiz(unit) {
           roundWrong++;
           state.writeWrongCounts[target.c] = (state.writeWrongCounts[target.c] || 0) + 1;
           saveState();
+          tanukiSay("wrong");
           feedbackEl.style.color = "#f87171";
           feedbackEl.textContent = `✗ Incorrect stroke order — Moving to next`;
           setTimeout(() => { qIdx++; showWriteQuestion(); }, 1100);
@@ -1298,6 +1404,7 @@ function startWritingQuiz(unit) {
 
 function showRoundSummary(title, roundCorrect, roundWrong) {
   render();
+  tanukiSay(`お疲れ様! (Otsukaresama!) အခုတစ်ကျော့မှာ ${roundCorrect} ခု မှန်သွားတယ်နော်! ဆက်ကြိုးစားကြစို့! 🎉`);
   const modal = document.getElementById("modalContent");
   modal.innerHTML = `
     <div class="quiz-summary">
