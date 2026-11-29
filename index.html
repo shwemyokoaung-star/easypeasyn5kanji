@@ -214,6 +214,12 @@
   }
   .write-btn:hover { opacity: 0.92; }
 
+  .loading-box {
+    text-align: center; padding: 40px 20px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 14px; color: var(--muted);
+    font-size: 14px; font-weight: 600;
+  }
+
   .modal-backdrop {
     display: none; position: fixed; inset: 0; background: rgba(4, 8, 18, 0.76);
     backdrop-filter: blur(4px); place-items: center; padding: 10px; z-index: 100; overflow-y: auto;
@@ -364,7 +370,9 @@
     </div>
   </div>
 
-  <div id="unitsContainer"></div>
+  <div id="unitsContainer">
+    <div class="loading-box">⏳ Firestore မှ ခန်းဂျိ ၁၀၀ လုံးကို ဆွဲယူနေပါသည်...</div>
+  </div>
 </div>
 
 <div class="modal-backdrop" id="modalBackdrop">
@@ -374,7 +382,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // Register Service Worker for PWA & Auto-Updates
 if ('serviceWorker' in navigator) {
@@ -417,167 +425,84 @@ const provider = new GoogleAuthProvider();
 const READ_TARGET = 50;
 const WRITE_TARGET = 50;
 const TOTAL_TARGET = READ_TARGET + WRITE_TARGET;
+const KANJI_CACHE_KEY = "jlpt_n5_firestore_kanji_v1";
 
-const UNITS = [
-  {
-    id: "u1", title: "Numbers 1 to 10",
-    kanji: [
-      { c: "一", m: "One", on: "イチ (ichi)", kun: "ひと-つ (hito-tsu)", ex: "🧍 一人 (hitori) – one person" },
-      { c: "二", m: "Two", on: "ニ (ni)", kun: "ふた-つ (futa-tsu)", ex: "🗓️ 二月 (nigatsu) – February" },
-      { c: "三", m: "Three", on: "サン (san)", kun: "みっ-つ (mit-tsu)", ex: "📅 三日 (mikka) – 3rd day" },
-      { c: "四", m: "Four", on: "シ (shi)", kun: "よん / よっ-つ (yon)", ex: "🌸 四月 (shigatsu) – April" },
-      { c: "五", m: "Five", on: "ゴ (go)", kun: "いつ-つ (itsu-tsu)", ex: "🪙 五円 (goen) – 5 yen" },
-      { c: "六", m: "Six", on: "ロク (roku)", kun: "むっ-つ (mut-tsu)", ex: "🕕 六時 (rokuji) – 6 o'clock" },
-      { c: "七", m: "Seven", on: "シチ (shichi)", kun: "なな-つ (nana-tsu)", ex: "🎋 七月 (shichigatsu) – July" },
-      { c: "八", m: "Eight", on: "ハチ (hachi)", kun: "やっ-つ (yat-tsu)", ex: "🥬 八百屋 (yaoya) – greengrocer" },
-      { c: "九", m: "Nine", on: "キュウ / ク (kyū)", kun: "ここの-つ (kokono-tsu)", ex: "🍂 九月 (kugatsu) – September" },
-      { c: "十", m: "Ten", on: "ジュウ (jū)", kun: "とお (tō)", ex: "⏱️ 十分 (juppun) – 10 minutes" }
-    ]
-  },
-  {
-    id: "u2", title: "Nature & Days of the Week",
-    kanji: [
-      { c: "山", m: "Mountain", on: "サン (san)", kun: "やま (yama)", ex: "🗻 富士山 (Fujisan) – Mt. Fuji" },
-      { c: "川", m: "River", on: "セン (sen)", kun: "かわ (kawa)", ex: "🏞️ 川口 (kawaguchi) – river mouth" },
-      { c: "田", m: "Rice field", on: "デン (den)", kun: "た (ta)", ex: "🌾 田中 (Tanaka) – surname" },
-      { c: "日", m: "Sun / Day", on: "ニチ / ジツ (nichi)", kun: "ひ / -び (hi)", ex: "☀️ 日曜日 (nichiyōbi) – Sunday" },
-      { c: "月", m: "Moon / Month", on: "ゲツ / ガツ (getsu)", kun: "つき (tsuki)", ex: "🌙 月曜日 (getsuyōbi) – Monday" },
-      { c: "火", m: "Fire", on: "カ (ka)", kun: "ひ (hi)", ex: "🔥 火曜日 (kayōbi) – Tuesday" },
-      { c: "水", m: "Water", on: "スイ (sui)", kun: "みず (mizu)", ex: "💧 水曜日 (suiyōbi) – Wednesday" },
-      { c: "木", m: "Tree / Wood", on: "モク / ボク (moku)", kun: "き (ki)", ex: "🌳 木曜日 (mokuyōbi) – Thursday" },
-      { c: "金", m: "Gold / Money", on: "キン (kin)", kun: "かね (kane)", ex: "💰 金曜日 (kin'yōbi) – Friday" },
-      { c: "土", m: "Soil / Earth", on: "ド / ト (do)", kun: "つち (tsuchi)", ex: "🪴 土曜日 (doyōbi) – Saturday" }
-    ]
-  },
-  {
-    id: "u3", title: "Time & Calendar",
-    kanji: [
-      { c: "年", m: "Year", on: "ネン (nen)", kun: "とし (toshi)", ex: "🎊 今年 (kotoshi) – this year" },
-      { c: "時", m: "Time / Hour", on: "ジ (ji)", kun: "とき (toki)", ex: "🕐 一時 (ichiji) – 1 o'clock" },
-      { c: "分", m: "Minute / Divide", on: "フン / ブン (fun)", kun: "わ-ける (wa-keru)", ex: "⏲️ 五分 (gofun) – 5 minutes" },
-      { c: "半", m: "Half", on: "ハン (han)", kun: "なか-ば (naka-ba)", ex: "🕜 一時半 (ichijihan) – 1:30" },
-      { c: "今", m: "Now", on: "コン / キン (kon)", kun: "いま (ima)", ex: "📆 今日 (kyō) – today" },
-      { c: "先", m: "Previous / Ahead", on: "セン (sen)", kun: "さき (saki)", ex: "👩‍🏫 先生 (sensei) – teacher" },
-      { c: "来", m: "Next / Come", on: "ライ (rai)", kun: "く-る (ku-ru)", ex: "➡️ 来週 (raishū) – next week" },
-      { c: "週", m: "Week", on: "シュウ (shū)", kun: "—", ex: "🗓️ 今週 (konshū) – this week" },
-      { c: "毎", m: "Every", on: "マイ (mai)", kun: "—", ex: "🔄 毎日 (mainichi) – every day" },
-      { c: "何", m: "What", on: "カ (ka)", kun: "なに / なん (nani)", ex: "❓ 何時 (nanji) – what time" }
-    ]
-  },
-  {
-    id: "u4", title: "Directions & Positions",
-    kanji: [
-      { c: "上", m: "Up / Above", on: "ジョウ (jō)", kun: "うえ / あ-がる (ue)", ex: "⬆️ 上手 (jōzu) – skilled" },
-      { c: "下", m: "Down / Below", on: "カ / ゲ (ka)", kun: "した / さ-がる (shita)", ex: "🚇 地下鉄 (chikatetsu) – subway" },
-      { c: "左", m: "Left", on: "サ (sa)", kun: "ひだり (hidari)", ex: "⬅️ 左手 (hidarite) – left hand" },
-      { c: "右", m: "Right", on: "ウ / ユウ (u)", kun: "みぎ (migi)", ex: "➡️ 右側 (migigawa) – right side" },
-      { c: "中", m: "Inside / Middle", on: "チュウ (chū)", kun: "なか (naka)", ex: "🇨🇳 中国 (Chūgoku) – China" },
-      { c: "外", m: "Outside", on: "ガイ / ゲ (gai)", kun: "そと (soto)", ex: "🌍 外国人 (gaikokujin) – foreigner" },
-      { c: "前", m: "Before / Front", on: "ゼン (zen)", kun: "まえ (mae)", ex: "🌅 午前 (gozen) – morning / AM" },
-      { c: "後", m: "After / Behind", on: "ゴ / コウ (go)", kun: "あと / うし-ろ (ato)", ex: "🌇 午後 (gogo) – afternoon / PM" },
-      { c: "北", m: "North", on: "ホク (hoku)", kun: "きた (kita)", ex: "🧭 北海道 (Hokkaidō) – Hokkaido" },
-      { c: "南", m: "South", on: "ナン (nan)", kun: "みなみ (minami)", ex: "⬇️ 南口 (minamiguchi) – south exit" },
-      { c: "東", m: "East", on: "トウ (tō)", kun: "ひがし (higashi)", ex: "🗼 東京 (Tōkyō) – Tokyo" },
-      { c: "西", m: "West", on: "セイ / サイ (sei)", kun: "にし (nishi)", ex: "⬅️ 西口 (nishiguchi) – west exit" }
-    ]
-  },
-  {
-    id: "u5", title: "People & Family",
-    kanji: [
-      { c: "人", m: "Person", on: "ジン / ニン (jin)", kun: "ひと (hito)", ex: "🇯🇵 日本人 (Nihonjin) – Japanese person" },
-      { c: "男", m: "Man / Male", on: "ダン / ナン (dan)", kun: "おとこ (otoko)", ex: "👦 男の子 (otokonoko) – boy" },
-      { c: "女", m: "Woman / Female", on: "ジョ / ニョ (jo)", kun: "おんな (onna)", ex: "👧 女の子 (onnanoko) – girl" },
-      { c: "子", m: "Child", on: "シ / ス (shi)", kun: "こ (ko)", ex: "🧒 子ども (kodomo) – child" },
-      { c: "父", m: "Father", on: "フ (fu)", kun: "ちち (chichi)", ex: "👨 お父さん (otōsan) – father" },
-      { c: "母", m: "Mother", on: "ボ (bo)", kun: "はは (haha)", ex: "👩 お母さん (okāsan) – mother" },
-      { c: "友", m: "Friend", on: "ユウ (yū)", kun: "とも (tomo)", ex: "🤝 友達 (tomodachi) – friend" },
-      { c: "名", m: "Name", on: "メイ / ミョウ (mei)", kun: "な (na)", ex: "🪪 名前 (namae) – name" }
-    ]
-  },
-  {
-    id: "u6", title: "Body & Senses",
-    kanji: [
-      { c: "目", m: "Eye", on: "モク / ボク (moku)", kun: "め (me)", ex: "👁️ 一日目 (ichinichime) – first day" },
-      { c: "耳", m: "Ear", on: "ジ (ji)", kun: "みみ (mimi)", ex: "👂 耳鼻科 (jibika) – ENT clinic" },
-      { c: "口", m: "Mouth / Entrance", on: "コウ / ク (kō)", kun: "くち (kuchi)", ex: "🚪 入口 (iriguchi) – entrance" },
-      { c: "手", m: "Hand", on: "シュ (shu)", kun: "て (te)", ex: "✉️ 手紙 (tegami) – letter" },
-      { c: "足", m: "Foot / Leg / Suffice", on: "ソク (soku)", kun: "あし / た-りる (ashi)", ex: "🥾 遠足 (ensoku) – field trip" },
-      { c: "気", m: "Spirit / Air", on: "キ / ケ (ki)", kun: "—", ex: "🌤️ 天気 (tenki) – weather" }
-    ]
-  },
-  {
-    id: "u7", title: "Places, School & Travel",
-    kanji: [
-      { c: "国", m: "Country", on: "コク (koku)", kun: "くに (kuni)", ex: "🗺️ 外国 (gaikoku) – foreign country" },
-      { c: "学", m: "Study / Learning", on: "ガク (gaku)", kun: "まな-ぶ (mana-bu)", ex: "🎒 学生 (gakusei) – student" },
-      { c: "校", m: "School", on: "コウ (kō)", kun: "—", ex: "🏫 学校 (gakkō) – school" },
-      { c: "生", m: "Life / Birth", on: "セイ / ショウ (sei)", kun: "い-きる / う-まれる (i-kiru)", ex: "🎂 誕生日 (tanjōbi) – birthday" },
-      { c: "駅", m: "Station", on: "エキ (eki)", kun: "—", ex: "🚉 駅前 (ekimae) – in front of station" },
-      { c: "社", m: "Company / Shrine", on: "シャ (sha)", kun: "やしろ (yashiro)", ex: "🏢 会社 (kaisha) – company" },
-      { c: "店", m: "Shop / Store", on: "テン (ten)", kun: "みせ (mise)", ex: "☕ 喫茶店 (kissaten) – coffee shop" },
-      { c: "電", m: "Electricity", on: "デン (den)", kun: "—", ex: "🚃 電車 (densha) – train" },
-      { c: "車", m: "Car / Vehicle", on: "シャ (sha)", kun: "くるま (kuruma)", ex: "🚲 自転車 (jitensha) – bicycle" },
-      { c: "道", m: "Road / Way", on: "ドウ (dō)", kun: "みち (michi)", ex: "🛣️ 北海道 (Hokkaidō) – Hokkaido" }
-    ]
-  },
-  {
-    id: "u8", title: "Numbers 100+, Money & Nature",
-    kanji: [
-      { c: "百", m: "Hundred", on: "ヒャク (hyaku)", kun: "—", ex: "💯 三百 (sanbyaku) – 300" },
-      { c: "千", m: "Thousand", on: "セン (sen)", kun: "ち (chi)", ex: "🔢 三千 (sanzen) – 3,000" },
-      { c: "万", m: "Ten Thousand", on: "マン / バン (man)", kun: "—", ex: "💴 一万円 (ichiman'en) – 10,000 yen" },
-      { c: "円", m: "Yen / Circle", on: "エン (en)", kun: "まる-い (maru-i)", ex: "🪙 百円 (hyakuen) – 100 yen" },
-      { c: "天", m: "Heaven / Sky", on: "テン (ten)", kun: "あめ / あま (ame)", ex: "⛅ 天気 (tenki) – weather" },
-      { c: "雨", m: "Rain", on: "ウ (u)", kun: "あめ (ame)", ex: "🌧️ 大雨 (ōame) – heavy rain" },
-      { c: "花", m: "Flower", on: "カ (ka)", kun: "はな (hana)", ex: "🌸 花見 (hanami) – cherry blossom viewing" },
-      { c: "空", m: "Sky / Empty", on: "クウ (kū)", kun: "そら / あ-く (sora)", ex: "☁️ 空気 (kūki) – air / atmosphere" }
-    ]
-  },
-  {
-    id: "u9", title: "Basic Verbs — Movement & Daily Life",
-    kanji: [
-      { c: "行", m: "Go", on: "コウ / ギョウ (kō)", kun: "い-く (i-ku)", ex: "🏦 銀行 (ginkō) – bank" },
-      { c: "帰", m: "Return Home", on: "キ (ki)", kun: "かえ-る (kae-ru)", ex: "🏠 帰国 (kikoku) – return to one's country" },
-      { c: "入", m: "Enter", on: "ニュウ (nyū)", kun: "はい-る / い-れる (hai-ru)", ex: "📥 入学 (nyūgaku) – school enrollment" },
-      { c: "出", m: "Exit / Leave", on: "シュツ (shutsu)", kun: "で-る / だ-す (de-ru)", ex: "🚪 出口 (deguchi) – exit" },
-      { c: "見", m: "See / Look", on: "ケン (ken)", kun: "み-る (mi-ru)", ex: "👀 見学 (kengaku) – study visit" },
-      { c: "聞", m: "Hear / Ask", on: "ブン / モン (bun)", kun: "き-く (ki-ku)", ex: "📰 新聞 (shinbun) – newspaper" },
-      { c: "読", m: "Read", on: "ドク (doku)", kun: "よ-む (yo-mu)", ex: "📖 読書 (dokusho) – reading books" },
-      { c: "書", m: "Write", on: "ショ (sho)", kun: "か-く (ka-ku)", ex: "✍️ 辞書 (jisho) – dictionary" },
-      { c: "話", m: "Speak / Story", on: "ワ (wa)", kun: "はな-す / はなし (hana-su)", ex: "☎️ 電話 (denwa) – telephone" },
-      { c: "言", m: "Say / Word", on: "ゲン / ゴン (gen)", kun: "い-う / こと (i-u)", ex: "💬 言語 (gengo) – language" }
-    ]
-  },
-  {
-    id: "u10", title: "Basic Verbs — Actions & Consumption",
-    kanji: [
-      { c: "食", m: "Eat / Meal", on: "ショク (shoku)", kun: "た-べる (ta-beru)", ex: "🍱 食堂 (shokudō) – cafeteria" },
-      { c: "飲", m: "Drink", on: "イン (in)", kun: "の-む (no-mu)", ex: "🥤 飲み物 (nomimono) – beverage" },
-      { c: "買", m: "Buy", on: "バイ (bai)", kun: "か-う (ka-u)", ex: "🛍️ 買い物 (kaimono) – shopping" },
-      { c: "会", m: "Meet / Association", on: "カイ (kai)", kun: "あ-う (a-u)", ex: "🤝 会社 (kaisha) – company" },
-      { c: "立", m: "Stand", on: "リツ (ritsu)", kun: "た-つ (ta-tsu)", ex: "🧍 国立 (kokuritsu) – national" },
-      { c: "休", m: "Rest / Holiday", on: "キュウ (kyū)", kun: "やす-む (yasu-mu)", ex: "🏖️ 休日 (kyūjitsu) – holiday" },
-      { c: "魚", m: "Fish", on: "ギョ (gyo)", kun: "さかな (sakana)", ex: "🐟 金魚 (kingyo) – goldfish" },
-      { c: "本", m: "Book / Origin", on: "ホン (hon)", kun: "もと (moto)", ex: "📚 日本 (Nihon) – Japan" },
-      { c: "語", m: "Language / Word", on: "ゴ (go)", kun: "かた-る (kata-ru)", ex: "🗣️ 日本語 (Nihongo) – Japanese language" }
-    ]
-  },
-  {
-    id: "u11", title: "Adjectives & Colors",
-    kanji: [
-      { c: "大", m: "Big / Large", on: "ダイ / タイ (dai)", kun: "おお-きい (ō-kii)", ex: "🐘 大学 (daigaku) – university" },
-      { c: "小", m: "Small / Little", on: "ショウ (shō)", kun: "ちい-さい (chii-sai)", ex: "🐭 小学校 (shōgakkō) – elementary school" },
-      { c: "高", m: "High / Expensive", on: "コウ (kō)", kun: "たか-い (taka-i)", ex: "🏔️ 高校 (kōkō) – high school" },
-      { c: "安", m: "Cheap / Safe", on: "アン (an)", kun: "やす-い (yasu-i)", ex: "🏷️ 安全 (anzen) – safety" },
-      { c: "新", m: "New", on: "シン (shin)", kun: "あたら-しい (atara-shii)", ex: "✨ 新聞 (shinbun) – newspaper" },
-      { c: "古", m: "Old", on: "コ (ko)", kun: "ふる-い (furu-i)", ex: "🏺 中古 (chūko) – secondhand" },
-      { c: "長", m: "Long / Leader", on: "チョウ (chō)", kun: "なが-い (naga-i)", ex: "📏 社長 (shachō) – company president" },
-      { c: "多", m: "Many / Much", on: "タ (ta)", kun: "おお-い (ō-i)", ex: "📦 多分 (tabun) – probably" },
-      { c: "少", m: "Few / Little", on: "ショウ (shō)", kun: "すく-ない / すこ-し (suku-nai)", ex: "🤏 少し (sukoshi) – a little" },
-      { c: "白", m: "White", on: "ハク (haku)", kun: "しろ-い (shiro-i)", ex: "⬜ 面白い (omoshiroi) – interesting" }
-    ]
-  }
+const UNIT_TITLES = [
+  "Numbers & Currency (၁ မှ ၁၀,၀၀၀ နှင့် ယန်းငွေ)",
+  "Days of the Week & Elements (နေ့ရက်နှင့် သဘာဝဓာတ်များ)",
+  "Time & Calendar (အချိန်နှင့် ပြက္ခဒိန်)",
+  "Time Expressions & Directions (အချိန်အခါနှင့် အရပ်မျက်နှာများ)",
+  "Directions, People & Family (အရပ်လေးမျက်နှာနှင့် မိသားစု)",
+  "Family, Friends & Body Parts (မိသားစု၊ သူငယ်ချင်းနှင့် ခန္ဓာကိုယ်)",
+  "Body, Nature & Weather (ခန္ဓာကိုယ်၊ သဘာဝနှင့် ရာသီဥတု)",
+  "Transport, Places & School (သယ်ယူပို့ဆောင်ရေး၊ နေရာနှင့် ကျောင်း)",
+  "School, Language & Adjectives (ကျောင်း၊ ဘာသာစကားနှင့် နာမဝိသေသန)",
+  "Adjectives & Daily Verbs (နာမဝိသေသနနှင့် နေ့စဉ်သုံးကြိယာများ)"
 ];
+
+let UNITS = [];
+
+function buildUnitsFromFirestoreDocs(rawDocs) {
+  // ID (001 -> 100) အစဉ်အတိုင်း စီမည်
+  const sorted = [...rawDocs].sort((a, b) => Number(a.id) - Number(b.id));
+  const chunked = [];
+  for (let i = 0; i < sorted.length; i += 10) {
+    const slice = sorted.slice(i, i + 10);
+    const unitIndex = Math.floor(i / 10);
+    chunked.push({
+      id: `u${unitIndex + 1}`,
+      title: UNIT_TITLES[unitIndex] || `JLPT N5 Kanji Set ${unitIndex + 1}`,
+      kanji: slice.map(item => ({
+        c: item.kanji,
+        m: item.meaning,
+        on: item.onyomi || "—",
+        kun: item.kunyomi || "—",
+        ex: item.example || "—"
+      }))
+    });
+  }
+  return chunked;
+}
+
+async function loadKanjiFromFirestore() {
+  // ၁။ ဖုန်းထဲမှာ Cache ရှိနေရင် အရင်ဆုံး ချက်ချင်းပြပေးမည် (Offline အတွက်ပါ အဆင်ပြေစေရန်)
+  const cachedRaw = localStorage.getItem(KANJI_CACHE_KEY);
+  if (cachedRaw) {
+    try {
+      const parsed = JSON.parse(cachedRaw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        UNITS = buildUnitsFromFirestoreDocs(parsed);
+        render();
+      }
+    } catch (e) {
+      console.warn("Cache parse error:", e);
+    }
+  }
+
+  // ၂။ Firestore (kanji_n5) မှ နောက်ဆုံးရ ခန်းဂျိ ၁၀၀ လုံးကို လှမ်းဆွဲမည်
+  try {
+    const snap = await getDocs(collection(db, "kanji_n5"));
+    const fetchedDocs = [];
+    snap.forEach((docSnap) => {
+      fetchedDocs.push({ id: docSnap.id, ...docSnap.data() });
+    });
+
+    if (fetchedDocs.length > 0) {
+      localStorage.setItem(KANJI_CACHE_KEY, JSON.stringify(fetchedDocs));
+      UNITS = buildUnitsFromFirestoreDocs(fetchedDocs);
+      render();
+    } else if (UNITS.length === 0) {
+      document.getElementById("unitsContainer").innerHTML =
+        `<div class="loading-box">⚠️ Firestore (kanji_n5) ထဲတွင် ဒေတာ မတွေ့ရသေးပါ။</div>`;
+    }
+  } catch (err) {
+    console.error("Firestore Kanji fetch failed:", err);
+    if (UNITS.length === 0) {
+      document.getElementById("unitsContainer").innerHTML =
+        `<div class="loading-box" style="color:#f87171;">⚠️ အင်တာနက်လိုင်း သို့မဟုတ် Firestore ချိတ်ဆက်မှု အမှားဖြစ်နေပါသည်: ${err.message}</div>`;
+    }
+  }
+}
 
 const STORAGE_KEY = "jlpt_n5_kanji_state_v3";
 let currentUser = null;
@@ -689,13 +614,13 @@ onAuthStateChanged(auth, async (user) => {
     updateStreak();
     applyTheme(state.theme);
     await saveState();
-    render();
+    if (UNITS.length > 0) render();
   } else {
     authBtn.textContent = "Sign in with Google";
     syncStatus.textContent = "Saved locally (Sign in to sync across devices)";
     updateStreak();
     applyTheme(state.theme);
-    render();
+    if (UNITS.length > 0) render();
   }
 });
 
@@ -722,6 +647,8 @@ function speakJapanese(text) {
 
 function render() {
   applyTheme(state.theme);
+  if (UNITS.length === 0) return;
+
   const allKanji = UNITS.flatMap(u => u.kanji);
   const masteredCount = allKanji.filter(k => isKanjiMastered(k.c)).length;
 
@@ -777,8 +704,8 @@ function render() {
         <div>
           <div class="char">${k.c}</div>
           <div class="meaning">${k.m}</div>
-          <div class="reading">${k.on.split(" ")[0]}</div>
-          <div class="romaji">${k.kun.split(" ")[0]}</div>
+          <div class="reading">${k.on.split(/[၊,/\s]/)[0]}</div>
+          <div class="romaji">${k.kun.split(/[၊,/\s]/)[0]}</div>
         </div>
         <div class="tile-bar-bg" title="Mastery: ${kPct}%">
           <div class="tile-bar-fill" style="width:${kPct}%;"></div>
@@ -1038,7 +965,7 @@ function startReadingQuiz(unit) {
     }
     const target = pool[qIdx];
 
-    const hasKun = target.kun && target.kun !== "—";
+    const hasKun = target.kun && target.kun !== "—" && target.kun !== "-";
     const modes = hasKun ? ["meaning", "on", "kun"] : ["meaning", "on"];
     const qMode = modes[Math.floor(Math.random() * modes.length)];
 
@@ -1057,8 +984,8 @@ function startReadingQuiz(unit) {
     };
 
     const targetText = getOptionText(target);
-    const sameUnitPool = unit.kanji.filter(x => x.c !== target.c && getOptionText(x) && getOptionText(x) !== "—");
-    const extraPool = allKanji.filter(x => x.c !== target.c && getOptionText(x) && getOptionText(x) !== "—" && !sameUnitPool.includes(x));
+    const sameUnitPool = unit.kanji.filter(x => x.c !== target.c && getOptionText(x) && getOptionText(x) !== "—" && getOptionText(x) !== "-");
+    const extraPool = allKanji.filter(x => x.c !== target.c && getOptionText(x) && getOptionText(x) !== "—" && getOptionText(x) !== "-" && !sameUnitPool.includes(x));
     const candidates = [...sameUnitPool.sort(() => Math.random() - 0.5), ...extraPool.sort(() => Math.random() - 0.5)];
 
     const distractors = [];
@@ -1422,7 +1349,7 @@ document.getElementById("resetBtn").addEventListener("click", async () => {
 });
 
 applyTheme(state.theme);
-render();
+loadKanjiFromFirestore();
 </script>
 </body>
 </html>
