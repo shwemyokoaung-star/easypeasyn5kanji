@@ -10,16 +10,16 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "./logo.png",
+      "src": "https://shwemyokoaung-star.github.io/easypeasyn5kanji/logo.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "./logo",
-      "sizes": "512x512",
+      "src": "https://shwemyokoaung-star.github.io/easypeasyn5kanji/logo.png",
+      "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "maskable"
     }
   ]
 }
