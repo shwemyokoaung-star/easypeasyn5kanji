@@ -4,6 +4,7 @@ const SVG_CACHE = 'n5-kanji-svg-v2';
 const ASSETS = [
   './',
   './index.html',
+  './minna.html',
   './logo.png',
   './manifest.json'
 ];
