@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>みんなの日本語 初級Ⅰ 第2版 (第1課〜第25課 完全収録版)</title>
+<style>
+  :root {
+    --bg: #070d19;
+    --bg-grad: radial-gradient(circle at 20% 0%, #13284c 0%, #091326 50%, #050914 100%);
+    --card: rgba(16, 28, 50, 0.90);
+    --tile: rgba(24, 41, 72, 0.80);
+    --tile-dark: rgba(9, 17, 34, 0.88);
+    --primary: #22d3ee;
+    --primary-dim: rgba(34, 211, 238, 0.15);
+    --accent: #a855f7;
+    --success: #2dd4bf;
+    --success-dim: rgba(45, 212, 191, 0.15);
+    --warn: #fbbf24;
+    --warn-dim: rgba(251, 191, 36, 0.12);
+    --danger: #f87171;
+    --text: #f0f7ff;
+    --muted: #93a8cb;
+    --border: rgba(56, 189, 248, 0.25);
+  }
+
+  * { box-sizing: border-box; font-family: 'Yu Gothic UI', 'Hiragino Kaku Gothic ProN', 'Meiryo', 'Segoe UI', sans-serif; }
+  body {
+    margin: 0; padding: 0; background: var(--bg); background-image: var(--bg-grad);
+    background-attachment: fixed; color: var(--text); min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+
+  ruby { ruby-align: center; }
+  rt { font-size: 0.62em; color: var(--primary); font-weight: 600; letter-spacing: 0.02em; user-select: none; }
+  body.hide-furigana rt { visibility: hidden; }
+
+  header {
+    background: var(--card); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border); padding: 12px 18px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: grid; place-items: center; font-weight: 800; font-size: 18px; color: #050914;
+  }
+  .voice-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; }
+  select, button {
+    background: var(--tile); color: var(--text); border: 1px solid var(--border);
+    padding: 6px 11px; border-radius: 8px; cursor: pointer; font-size: 12.5px; font-weight: 600;
+    transition: all 0.15s;
+  }
+  select:hover, button:hover { border-color: var(--primary); }
+  .btn-primary { background: var(--primary); color: #050914; border: none; font-weight: 700; }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-furi-on { background: var(--primary-dim); border-color: var(--primary); color: var(--primary); }
+
+  .app-shell {
+    display: grid; grid-template-columns: 270px 1fr; gap: 16px;
+    max-width: 1300px; width: 100%; margin: 16px auto; padding: 0 14px; flex: 1;
+  }
+
+  .sidebar {
+    background: var(--card); backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+    max-height: calc(100vh - 96px); overflow-y: auto; position: sticky; top: 78px;
+  }
+  .sidebar-title {
+    font-size: 12px; font-weight: 700; color: var(--primary); text-transform: uppercase;
+    letter-spacing: 0.5px; padding: 4px 6px 10px; border-bottom: 1px solid var(--border); margin-bottom: 8px;
+  }
+  .lesson-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 10px; border-radius: 9px; margin-bottom: 5px; cursor: pointer;
+    border: 1px solid transparent; transition: all 0.15s; font-size: 13px;
+  }
+  .lesson-item:hover { background: var(--tile); border-color: var(--border); }
+  .lesson-item.active { background: var(--primary-dim); border-color: var(--primary); font-weight: 700; }
+  .lesson-badge {
+    font-size: 11px; padding: 2px 7px; border-radius: 999px; font-weight: 700;
+    background: rgba(141, 164, 199, 0.15); color: var(--muted);
+  }
+  .lesson-badge.passed { background: var(--success-dim); color: var(--success); }
+  .lesson-badge.locked { background: rgba(248, 113, 113, 0.14); color: var(--danger); }
+
+  .main-panel {
+    background: var(--card); backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 14px; padding: 18px; min-width: 0;
+  }
+  .lesson-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    flex-wrap: wrap; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+  }
+  .lesson-header h1 { margin: 0; font-size: 20px; line-height: 1.8; }
+  .lesson-sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+  .tabs {
+    display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0 18px;
+    border-bottom: 1px solid var(--border); padding-bottom: 12px;
+  }
+  .tab-btn {
+    padding: 8px 13px; border-radius: 9px; font-size: 13px; font-weight: 700;
+    background: var(--tile); color: var(--text); border: 1px solid var(--border);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .tab-btn.active { background: var(--primary); color: #050914; border-color: var(--primary); }
+  .tab-btn.locked-tab { border-color: rgba(248, 113, 113, 0.45); color: var(--warn); }
+
+  .block-card {
+    background: var(--tile); border: 1px solid var(--border); border-radius: 12px;
+    padding: 15px 16px; margin-bottom: 12px;
+  }
+  .jp-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .jp-text { font-size: 17.5px; font-weight: 600; line-height: 2.05; color: var(--text); }
+  .mm-text { font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.55; }
+  .speak-btn {
+    flex-shrink: 0; background: var(--primary-dim); color: var(--primary);
+    border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; font-size: 12.5px;
+  }
+  .speak-btn:hover { background: var(--primary); color: #050914; }
+
+  .renshu-a-card {
+    background: var(--tile); border: 1px solid var(--border); border-left: 4px solid var(--primary);
+    border-radius: 12px; padding: 14px 16px; margin-bottom: 14px;
+  }
+  .sub-grid {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+    background: var(--tile-dark); padding: 12px 14px; border-radius: 10px;
+    border: 1px solid rgba(56, 189, 248, 0.18); margin: 8px 0;
+  }
+  .sub-part { font-size: 17px; font-weight: 700; line-height: 2.0; }
+  .sub-slot {
+    display: inline-flex; flex-direction: column; gap: 4px;
+    background: rgba(34, 211, 238, 0.1); border: 1.5px solid var(--primary);
+    border-radius: 8px; padding: 6px 10px;
+  }
+  .sub-opt {
+    font-size: 16px; font-weight: 700; color: var(--text);
+    padding: 3px 8px; border-radius: 5px; cursor: pointer; line-height: 1.9;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .sub-opt:hover { background: rgba(34, 211, 238, 0.22); }
+  .grammar-note {
+    margin-top: 10px; padding: 10px 13px; border-radius: 9px;
+    background: var(--warn-dim); border: 1px solid rgba(251, 191, 36, 0.35);
+    font-size: 13.5px; line-height: 1.65; color: #fef3c7;
+  }
+  .grammar-note strong { color: var(--warn); }
+
+  .visual-cue {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--tile-dark); border: 1px solid rgba(168, 85, 247, 0.35);
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;
+  }
+  .cue-art {
+    min-width: 72px; height: 60px; border-radius: 8px;
+    background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(168, 85, 247, 0.22));
+    border: 1px solid var(--border); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; font-size: 24px; padding: 4px;
+  }
+  .cue-caption { font-size: 13.5px; font-weight: 700; color: #d8b4fe; line-height: 1.8; }
+  .cue-desc { font-size: 13px; color: var(--muted); line-height: 1.85; white-space: pre-line; }
+
+  .kaiwa-line {
+    display: grid; grid-template-columns: 130px 1fr auto; gap: 10px; align-items: center;
+    padding: 10px 12px; border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+  }
+  .kaiwa-line:last-child { border-bottom: none; }
+  .speaker { font-weight: 700; color: var(--primary); font-size: 14px; line-height: 1.8; }
+
+  .rc-var-box {
+    margin-top: 10px; padding: 10px 12px; border-radius: 9px;
+    background: rgba(7, 13, 25, 0.55); border: 1px solid rgba(56, 189, 248, 0.18);
+  }
+
+  .answer-reveal {
+    margin-top: 8px; padding: 10px 12px; border-radius: 8px;
+    background: var(--success-dim); border: 1px dashed var(--success);
+    color: var(--success); font-size: 15.5px; font-weight: 600; line-height: 2.05; display: none;
+  }
+  .answer-reveal.open { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+  .reading-box {
+    background: var(--tile-dark); border: 1.5px solid var(--accent);
+    border-radius: 12px; padding: 16px; margin-bottom: 16px;
+  }
+  .reading-title {
+    font-size: 15px; font-weight: 800; color: #d8b4fe; margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .reading-body {
+    font-size: 16.5px; line-height: 2.15; color: var(--text); white-space: pre-line;
+  }
+
+  .lock-screen {
+    text-align: center; padding: 36px 20px; border-radius: 12px;
+    background: rgba(248, 113, 113, 0.08); border: 1.5px dashed rgba(248, 113, 113, 0.45);
+  }
+  .lock-screen h3 { color: var(--warn); margin: 8px 0; }
+  .quiz-q {
+    background: var(--tile); border: 1px solid var(--border); border-radius: 11px;
+    padding: 14px; margin-bottom: 12px;
+  }
+  .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .opt-btn {
+    text-align: left; padding: 9px 12px; border-radius: 8px; background: rgba(7, 13, 25, 0.65);
+    border: 1px solid var(--border); color: var(--text); font-size: 15px; line-height: 1.9;
+  }
+  .opt-btn.selected { border-color: var(--primary); background: var(--primary-dim); }
+  .opt-btn.correct { border-color: var(--success); background: var(--success-dim); color: var(--success); }
+  .opt-btn.wrong { border-color: var(--danger); background: rgba(248, 113, 113, 0.18); color: var(--danger); }
+
+  .score-banner { padding: 14px; border-radius: 10px; margin-top: 14px; font-weight: 700; text-align: center; }
+
+  @media (max-width: 820px) {
+    .app-shell { grid-template-columns: 1fr; }
+    .sidebar { position: static; max-height: 210px; }
+    .quiz-options { grid-template-columns: 1fr; }
+    .kaiwa-line { grid-template-columns: 1fr auto; }
+    .speaker { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">み</div>
+    <div>
+      <div style="font-weight:800;font-size:15px;">みんなの<ruby>日本語<rt>にほんご</rt></ruby> <ruby>初級<rt>しょきゅう</rt></ruby>Ⅰ 第2版 (第1課〜第25課 完全収録版)</div>
+      <div style="font-size:11.5px;color:var(--muted);">ふりがな・図解・文法解説・読解長文・ネイティブ音声・98%合格ゲート</div>
+    </div>
+  </div>
+  <div class="voice-bar">
+    <button id="toggleFuriBtn" class="btn-furi-on">あ ふりがな: ON</button>
+    <span>🇯🇵 音声:</span>
+    <select id="voiceSelect"><option value="">Loading Japanese Voices...</option></select>
+    <button id="testVoiceBtn" class="speak-btn">🔊 テスト</button>
+    <button id="resetProgressBtn" style="color:var(--danger);">Reset</button>
+  </div>
+</header>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-title">第1課 〜 第25課 (全25課)</div>
+    <div id="lessonList"></div>
+  </aside>
+
+  <main class="main-panel" id="mainPanel"></main>
+</div>
+
+<script>
+// =========================================================
+// 1. FURIGANA RUBY FORMATTER & NATIVE JAPANESE TTS
+// =========================================================
+function toRuby(text) {
+  if (!text) return "";
+  return text.replace(/([一-龠々ヶ]+)\[([ぁ-んァ-ンー]+)\]/g, "<ruby>$1<rt>$2</rt></ruby>");
+}
+
+function toPlainSpeech(text) {
+  if (!text) return "";
+  return text
+    .replace(/\[[ぁ-んァ-ンー]+\]/g, "")
+    .replace(/…+/g, "、")
+    .replace(/（ ）/g, "、なに、");
+}
+
+let selectedVoice = null;
+const voiceSelect = document.getElementById("voiceSelect");
+
+function populateJapaneseVoices() {
+  if (!("speechSynthesis" in window)) return;
+  const allVoices = window.speechSynthesis.getVoices();
+  const jaVoices = allVoices.filter(v => v.lang.toLowerCase().includes("ja"));
+
+  voiceSelect.innerHTML = "";
+  if (jaVoices.length === 0) {
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = "Default Japanese TTS (ja-JP)";
+    voiceSelect.appendChild(opt);
+    return;
+  }
+
+  jaVoices.sort((a, b) => {
+    const score = (v) => {
+      const n = v.name.toLowerCase();
+      if (n.includes("nanami") || n.includes("keita") || n.includes("google") || n.includes("kyoko") || n.includes("otoya")) return 0;
+      return 1;
+    };
+    return score(a) - score(b);
+  });
+
+  jaVoices.forEach((v, idx) => {
+    const opt = document.createElement("option");
+    opt.value = v.name;
+    opt.textContent = `${v.name} (${v.lang})`;
+    if (idx === 0) opt.selected = true;
+    voiceSelect.appendChild(opt);
+  });
+  selectedVoice = jaVoices[0];
+}
+
+if ("speechSynthesis" in window) {
+  populateJapaneseVoices();
+  window.speechSynthesis.onvoiceschanged = populateJapaneseVoices;
+}
+
+voiceSelect.addEventListener("change", () => {
+  const allVoices = window.speechSynthesis.getVoices();
+  selectedVoice = allVoices.find(v => v.name === voiceSelect.value) || null;
+});
+
+function speakJP(rawText, rate = 0.92) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const cleanText = toPlainSpeech(rawText);
+  const utter = new SpeechSynthesisUtterance(cleanText);
+  utter.lang = "ja-JP";
+  if (selectedVoice) utter.voice = selectedVoice;
+  utter.rate = rate;
+  window.speechSynthesis.speak(utter);
+}
+
+function speakConversation(lines) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  lines.forEach((line) => {
+    const utter = new SpeechSynthesisUtterance(toPlainSpeech(line.jp));
+    utter.lang = "ja-JP";
+    if (selectedVoice) utter.voice = selectedVoice;
+    utter.rate = 0.92;
+    window.speechSynthesis.speak(utter);
+  });
+}
+
+document.getElementById("testVoiceBtn").addEventListener("click", () => {
+  speakJP("こんにちは。みんなの日本語の勉強を始めましょう。");
+});
+
+let showFurigana = true;
+const toggleFuriBtn = document.getElementById("toggleFuriBtn");
+toggleFuriBtn.addEventListener("click", () => {
+  showFurigana = !showFurigana;
+  document.body.classList.toggle("hide-furigana", !showFurigana);
+  toggleFuriBtn.textContent = showFurigana ? "あ ふりがな: ON" : "あ ふりがな: OFF";
+  toggleFuriBtn.classList.toggle("btn-furi-on", showFurigana);
+});
+
+// =========================================================
+// 2. COMPLETE LESSONS 1 - 25 DATABASE (WITH READING PASSAGES)
+// =========================================================
+const LESSONS = [
+  {
+    num: 1,
+    title: "第1課：初[はじ]めまして (မိတ်ဆက်ခြင်းနှင့် အမည်/အလုပ်အကိုင်)",
+    bunkei: [
+      { jp: "わたしは マイク・ミラーです。", mm: "ကျွန်တော်သည် မိုက်ခ်မီလာ ဖြစ်ပါသည်။" },
+      { jp: "サントスさんは 学生[がくせい]じゃ ありません。", mm: "ဆန်းတို့စ်စံသည် ကျောင်းသား မဟုတ်ပါ။" },
+      { jp: "ミラーさんは 会社員[かいしゃいん]ですか。", mm: "မီလာစံသည် ကုမ္ပဏီဝန်ထမ်း ဖြစ်ပါသလား။" },
+      { jp: "サントスさんも 会社員[かいしゃいん]です。", mm: "ဆန်းတို့စ်စံလည်း ကုမ္ပဏီဝန်ထမ်း ဖြစ်ပါသည်။" }
+    ],
+    reibun: [
+      { jp: "あなたは マイク・ミラーさんですか。……はい、わたしは マイク・ミラーです。", mm: "သင်သည် မိုက်ခ်မီလာစံ ဖြစ်ပါသလား။ ...ဟုတ်ကဲ့၊ ကျွန်တော် မိုက်ခ်မီလာ ဖြစ်ပါသည်။" },
+      { jp: "ミラーさんは 学生[がくせい]ですか。……いいえ、わたしは 学生[がくせい]じゃ ありません。", mm: "မီလာစံသည် ကျောင်းသား ဖြစ်ပါသလား။ ...ဟင့်အင်း၊ ကျွန်တော် ကျောင်းသား မဟုတ်ပါ။" },
+      { jp: "ワンさんは 銀行員[ぎんこういん]ですか。……いいえ、ワンさんは 銀行員[ぎんこういん]じゃ ありません。医者[いしゃ]です。", mm: "ဝမ်စံသည် ဘဏ်ဝန်ထမ်း ဖြစ်ပါသလား။ ...ဟင့်အင်း၊ ဝမ်စံသည် ဘဏ်ဝန်ထမ်း မဟုတ်ပါ။ ဆရာဝန် ဖြစ်ပါသည်။" },
+      { jp: "あの方[かた]は どなたですか。……ワットさんです。さくら大学[だいがく]の 先生[せんせい]です。", mm: "ဟိုပုဂ္ဂိုလ်သည် မည်သူ ဖြစ်ပါသနည်း။ ...ဝပ်စံ ဖြစ်ပါသည်။ ဆာကူရာတက္ကသိုလ်မှ ဆရာ ဖြစ်ပါသည်။" },
+      { jp: "グプタさんは 会社員[かいしゃいん]ですか。……はい、会社員[かいしゃいん]です。カリナさんも 会社員[かいしゃいん]ですか。……いいえ、学生[がくせい]です。", mm: "ဂုပ္ပတားစံသည် ကုမ္ပဏီဝန်ထမ်း ဖြစ်ပါသလား။ ...ဟုတ်ကဲ့၊ ကုမ္ပဏီဝန်ထမ်းပါ။ ကာရီနာစံလည်း ကုမ္ပဏီဝန်ထမ်းလား။ ...ဟင့်အင်း၊ ကျောင်းသူ ဖြစ်ပါသည်။" },
+      { jp: "テレーザちゃんは 何歳[なんさい]ですか。……9歳[さい]です。", mm: "ထရေဇာလေးသည် အသက်ဘယ်နှစ်နှစ် ရှိပြီလဲ။ ...၉ နှစ် ဖြစ်ပါသည်။" }
+    ],
+    kaiwaTitle: "会話[かいわ]：初[はじ]めまして",
+    kaiwa: [
+      { sp: "佐藤[さとう]", jp: "おはようございます。", mm: "မင်္ဂလာနံနက်ခင်းပါ။" },
+      { sp: "山田[やまだ]", jp: "おはようございます。", mm: "မင်္ဂလာနံနက်ခင်းပါ။" },
+      { sp: "山田[やまだ]", jp: "佐藤[さとう]さん、こちらは マイク・ミラーさんです。", mm: "ဆာတိုးစံ၊ ဒီဘက်က မိုက်ခ်မီလာစံ ဖြစ်ပါတယ်။" },
+      { sp: "ミラー", jp: "初[はじ]めまして。", mm: "တွေ့ရတာ ဝမ်းသာပါတယ်။" },
+      { sp: "ミラー", jp: "マイク・ミラーです。", mm: "မိုက်ခ်မီလာ ဖြစ်ပါတယ်။" },
+      { sp: "ミラー", jp: "アメリカから 来[き]ました。", mm: "အမေရိကမှ လာခဲ့ပါတယ်။" },
+      { sp: "ミラー", jp: "どうぞ よろしく。", mm: "ခင်မင်ရင်းနှီးစွာ ဆက်ဆံပေးပါ။" },
+      { sp: "佐藤[さとう]", jp: "佐藤[さとう]けい子[こ]です。", mm: "ဆာတိုး ကဲအိကို ဖြစ်ပါတယ်။" },
+      { sp: "佐藤[さとう]", jp: "どうぞ よろしく。", mm: "ခင်မင်ရင်းနှီးစွာ ဆက်ဆံပေးပါ။" }
+    ],
+    renshuA: [
+      { num: 1, prefix: "わたしは", slots: ["マイク・ミラー", "ワンさん", "会社員[かいしゃいん]", "中国人[ちゅうごくじん]"], suffix: "です。", explain: "【N1 は N2 です】 は သည် စာကြောင်း၏ အဓိကအကြောင်းအရာကို ပြသော ဝိဘတ်ဖြစ်ပြီး です သည် ယဉ်ကျေးစွာ အဆုံးသတ်ပေးသော စကားလုံး ဖြစ်ပါသည်။" },
+      { num: 2, prefix: "わたしは", slots: ["カール・シュミット", "イーさん", "教師[きょうし]", "アメリカ人[じん]"], suffix: "じゃ ありません。", explain: "【N1 は N2 じゃ ありません】 じゃ ありません သည် です ၏ အငြင်းပုံစံ (မဟုတ်ပါ) ဖြစ်ပါသည်။" },
+      { num: 3, prefix: "あの人[ひと]（方[かた]）は", slots: ["木村[きむら]さん", "マリアさん", "だれ（どなた）"], suffix: "ですか。", explain: "【〜ですか】 ဝါကျအဆုံးတွင် か ထည့်လိုက်ရုံဖြင့် အမေးဝါကျ ဖြစ်သွားပါသည်။ どなた က だれ ထက် ပိုယဉ်ကျေးပါသည်။" },
+      { num: 4, prefix: "", slots: ["わたし は IMC の 社員[しゃいん] です。", "カリナさん は 富士大学[ふじだいがく] の 学生[がくせい] です。", "ワットさん は さくら大学[だいがく] の 先生[せんせい] です。"], suffix: "", explain: "【N1 の N2】 の သည် နာမ် ၂ ခုကို ဆက်ပေးပြီး '၏ / မှ' ဟု အဓိပ္ပာယ်ရပါသည်။" },
+      { num: 5, prefix: "サントスさんは ブラジル人[じん]です。", slots: ["マリアさん", "あの人[ひと]"], suffix: "も ブラジル人[じん]です。", explain: "【N も】 も သည် 'လည်းပဲ' ဟု အဓိပ္ပာယ်ရပါသည်။" },
+      { num: 6, prefix: "", slots: ["テレーザちゃんは 9歳[さい] です。", "太郎[たろう]ちゃんは 8歳[さい] です。", "テレーザちゃんは 何歳[なんさい]（おいくつ）ですか。"], suffix: "", explain: "【〜歳[さい]】 အသက်ကို ပြောရာတွင် ဂဏန်းနောက်မှ 歳 ထည့်ရပါသည်။" }
+    ],
+    renshuB: [
+      { icon: "🇺🇸👔🇯🇵🏦", caption: "1. 国籍[こくせき]と 仕事[しごと]", desc: "1) 山田(日本・銀行員) / 2) ワット(イギリス・先生) / 3) タワポン(タイ・学生) / 4) シュミット(ドイツ・会社員)", q: "1. 1)〜4) について 言[い]って ください。", a: "1) 山田[やまだ]さんは 日本人[にほんじん]です。銀行員[ぎんこういん]です。 / 2) ワットさんは イギリス人[じん]です。先生[せんせい]です。 / 3) タワポンさんは タイ人[じん]です。学生[がくせい]です。 / 4) シュミットさんは ドイツ人[じん]です。会社員[かいしゃいん]です。" },
+      { icon: "👥🏢🏥", caption: "5. あの方[かた]は どなたですか", desc: "1) イー(AKC・研究者) / 2) ワン(神戸病院・医者) / 3) カリナ(富士大学・学生) / 4) サントス(ブラジルエアー・社員)", q: "5. 1) イーさん / 2) ワンさん / 3) カリナさん / 4) サントスさん は どなたですか。", a: "1) イーさんです。AKCの 研究者[けんきゅうしゃ]です。 / 2) ワンさんです。神戸病院[こうべびょういん]の 医者[いしゃ]です。 / 3) カリナさんです。富士大学[ふじだいがく]の 学生[がくせい]です。 / 4) サントスさんです。ブラジルエアーの 社員[しゃいん]です。" }
+    ],
+    renshuC: [
+      { num: 1, icon: "🙇‍♂️🌍", caption: "練習[れんしゅう]C 1：自己紹介[じこしょうかい]", dialogue: "A: 初[はじ]めまして。マイク・ミラーです。アメリカから 来[き]ました。どうぞよろしく。\nB: 佐藤[さとう]です。どうぞよろしく。", variations: ["1) 【ブラジル・ジョゼ・サントス】→ 初[はじ]めまして。ジョゼ・サントスです。ブラジルから 来[き]ました。どうぞよろしく。", "2) 【インドネシア・カリナ】→ 初[はじ]めまして。カリナです。インドネシアから 来[き]ました。どうぞよろしく。"] },
+      { num: 2, icon: "🗣️❓", caption: "練習[れんしゅう]C 2：名前[なまえ]の 確認[かくにん]", dialogue: "A: 失礼[しつれい]ですが、お名前[なまえ]は？ / B: イーです。\nA: リーさんですか。 / B: いいえ、イーです。", variations: ["1) 【サントス / サンタスさん？】→ A: サンタスさんですか。 / B: いいえ、サントスです。", "2) 【タワポン / タナポンさん？】→ A: タナポンさんですか。 / B: いいえ、タワポンです。"] },
+      { num: 3, icon: "👔🤝", caption: "練習[れんしゅう]C 3：他人[たにん]の 紹介[しょうかい]", dialogue: "A: 田中[たなか]さん、おはようございます。 / B: おはようございます。\nA: こちらは ミラーさんです。 / C: 初[はじ]めまして。ミラーです。IMCの 社員[しゃいん]です。どうぞよろしくお願[ねが]いします。 / B: 田中[たなか]です。よろしくお願[ねが]いします。", variations: ["1) 【ブラジルエアー・サントス】→ C: 初[はじ]めまして。サントスです。ブラジルエアーの 社員[しゃいん]です。", "2) 【パワー電気[でんき]・シュミット】→ C: 初[はじ]めまして。シュミットです。パワー電気[でんき]の 社員[しゃいん]です。"] }
+    ],
+    mondai: [
+      { q: "問題4-1: あなたは（ ）ですか。……はい、ミラーです。", opts: ["ミラーさん", "ミラー", "どなた", "何歳[なんさい]"], ans: 0 },
+      { q: "問題4-2: ミラーさんは（ ）ですか。……はい、アメリカ人[じん]です。", opts: ["日本人[にほんじん]", "アメリカ人[じん]", "どなた", "会社員[かいしゃいん]"], ans: 1 },
+      { q: "問題4-3: ワットさんも（ ）ですか。……いいえ、イギリス人[じん]です。", opts: ["アメリカ人[じん]", "イギリス人[じん]", "先生[せんせい]", "学生[がくせい]"], ans: 0 },
+      { q: "問題4-4: あの方[かた]は（ ）ですか。……サントスさんです。", opts: ["何歳[なんさい]", "どこ", "どなた", "なん"], ans: 2 },
+      { q: "問題4-5: テレーザちゃんは（ ）ですか。……9歳[さい]です。", opts: ["どなた", "何歳[なんさい]", "だれ", "なん"], ans: 1 },
+      { q: "問題5-1: ワンさん（ ）医者[いしゃ]です。", opts: ["は", "の", "も", "か"], ans: 0 },
+      { q: "問題5-2: カリナさん（ ）先生[せんせい]です（ ）。……いいえ、先生[せんせい]じゃありません。", opts: ["は / か", "も / か", "の / ね", "は / よ"], ans: 0 },
+      { q: "問題5-3: ミラーさんは IMC（ ）社員[しゃいん]です。", opts: ["は", "も", "の", "から"], ans: 2 },
+      { q: "問題5-4: ミラーさんは 会社員[かいしゃいん]です。サントスさん（ ）会社員[かいしゃいん]です。", opts: ["は", "の", "も", "か"], ans: 2 },
+      { q: "問題6: 初[はじ]めまして。わたしは ミラーです。アメリカ（ ）来[き]ました。", opts: ["へ", "に", "から", "で"], ans: 2 }
+    ]
+  },
+  {
+    num: 2,
+    title: "第2課：これから お世話[せわ]になります (ပစ္စည်းအညွှန်း これ/それ/あれ)",
+    bunkei: [
+      { jp: "これは 辞書[じしょ]です。", mm: "ဒါသည် အဘိဓာန် ဖြစ်ပါသည်။" },
+      { jp: "それは わたしの 傘[かさ]です。", mm: "အဲဒါသည် ကျွန်တော့်ရဲ့ ထီး ဖြစ်ပါသည်။" },
+      { jp: "この本[ほん]は わたしのです。", mm: "ဒီစာအုပ်သည် ကျွန်တော့်ဟာ ဖြစ်ပါသည်။" }
+    ],
+    reibun: [
+      { jp: "これは ボールペンですか。……はい、そうです。", mm: "ဒါသည် ဘောပင် ဖြစ်ပါသလား။ ...ဟုတ်ကဲ့၊ ဟုတ်ပါသည်။" },
+      { jp: "それは ノートですか。……いいえ、手帳[てちょう]です。", mm: "အဲဒါသည် မှတ်စုစာအုပ် ဖြစ်ပါသလား။ ...ဟင့်အင်း၊ အိတ်ဆောင်မှတ်စုစာအုပ် ဖြစ်ပါသည်။" },
+      { jp: "それは 何[なん]ですか。……名刺[めいし]です。", mm: "အဲဒါသည် ဘာလဲ။ ...လိပ်စာကတ် ဖြစ်ပါသည်။" },
+      { jp: "これは 「9」ですか、「7」ですか。……「9」です。", mm: "ဒါသည် '၉' လား၊ '၇' လား။ ...'၉' ဖြစ်ပါသည်။" },
+      { jp: "それは 何[なん]の 雑誌[ざっし]ですか。……コンピューターの 雑誌[ざっし]です。", mm: "အဲဒါသည် ဘာအကြောင်း မဂ္ဂဇင်းလဲ။ ...ကွန်ပျူတာ မဂ္ဂဇင်း ဖြစ်ပါသည်။" },
+      { jp: "あれは だれの かばんですか。……佐藤[さとう]さんの かばんです。", mm: "ဟိုဟာသည် မည်သူ့ အိတ်လဲ။ ...ဆာတိုးစံ၏ အိတ် ဖြစ်ပါသည်။" },
+      { jp: "これは ミラーさんのですか。……いいえ、わたしのじゃ ありません。", mm: "ဒါသည် မီလာစံရဲ့ဟာလား။ ...ဟင့်အင်း၊ ကျွန်တော့်ဟာ မဟုတ်ပါ။" },
+      { jp: "このかぎは だれのですか。……わたしのです。", mm: "ဒီသော့သည် မည်သူ့ဟာလဲ။ ...ကျွန်တော့်ဟာ ဖြစ်ပါသည်။" }
+    ],
+    kaiwaTitle: "会話[かいわ]：これから お世話[せわ]になります",
+    kaiwa: [
+      { sp: "山田一郎[やまだいちろう]", jp: "はい。どなたですか。", mm: "ဟုတ်ကဲ့။ ဘယ်သူပါလဲ။" },
+      { sp: "サントス", jp: "408の サントスです。", mm: "အခန်း ၄၀၈ က ဆန်းတို့စ် ဖြစ်ပါတယ်။" },
+      { sp: "サントス", jp: "こんにちは。サントスです。", mm: "မင်္ဂလာပါ။ ဆန်းတို့စ်ပါ။" },
+      { sp: "サントス", jp: "これから お世話[せわ]になります。", mm: "ရှေ့လျှောက် အကူအညီ တောင်းခံပါမယ်။" },
+      { sp: "サントス", jp: "どうぞ よろしく お願[ねが]いします。", mm: "ခင်မင်ရင်းနှီးစွာ ဆက်ဆံပေးပါ။" },
+      { sp: "山田一郎[やまだいちろう]", jp: "こちらこそ よろしく お願[ねが]いします。", mm: "ကျွန်တော်ကလည်း အလားတူပဲ မေတ္တာရပ်ခံပါတယ်။" },
+      { sp: "サントス", jp: "あのう、これ、コーヒーです。どうぞ。", mm: "ဟိုလေ၊ ဒါ ကော်ဖီပါ။ ယူပါခင်ဗျာ။" },
+      { sp: "山田一郎[やまだいちろう]", jp: "どうも ありがとうございます。", mm: "ကျေးဇူးအများကြီး တင်ပါတယ်။" }
+    ],
+    renshuA: [
+      { num: 1, prefix: "これは", slots: ["つくえ", "新聞[しんぶん]", "名刺[めいし]", "何[なん]"], suffix: "ですか。", explain: "【これ / それ / あれ】 これ (ပြောသူအနီး)၊ それ (နားထောင်သူအနီး)၊ あれ (နှစ်ဦးလုံးနှင့် ဝေးရာ) ဖြစ်ပါသည်။" },
+      { num: 2, prefix: "それは", slots: ["ボールペンですか、シャープペンシルですか。", "「1」ですか、「7」ですか。", "「あ」ですか、「お」ですか。"], suffix: "", explain: "【S1 か、S2 か】 ရွေးချယ်စရာ ၂ ခုထဲမှ ဘယ်ဟာလဲဟု မေးလိုသည့်အခါ သုံးပါသည်။" },
+      { num: 3, prefix: "これは", slots: ["車[くるま]", "コンピューター", "日本語[にほんご]", "何[なん]"], suffix: "の 本[ほん]ですか。", explain: "【N1 の N2】 ရှေ့နာမ် N1 သည် နောက်နာမ် N2 ၏ အကြောင်းအရာကို ရှင်းပြပေးပါသည်။" },
+      { num: 4, prefix: "あれは", slots: ["わたし", "佐藤[さとう]さん", "先生[せんせい]", "だれ"], suffix: "の かばんですか。", explain: "【N1 の N2 (ပိုင်ဆိုင်မှု)】 ပိုင်ရှင်အမည်နောက်တွင် の ထည့်၍ ပိုင်ဆိုင်မှုကို ပြပါသည်။" },
+      { num: 6, prefix: "この", slots: ["手帳[てちょう]", "かぎ", "かばん"], suffix: "は わたしのです。", explain: "【この / その / あの ＋ N】 နာမ်နှင့်တွဲသုံးလိုလျှင် この・その・あの ကို ပြောင်းသုံးရပါသည်။" }
+    ],
+    renshuB: [
+      { icon: "📖👜🔑📺", caption: "1. これ・それ・あれ の 練習[れんしゅう]", desc: "1) 相手のかばん / 2) 手元のかぎ / 3) 遠くのテレビ", q: "1. 1)〜3) の 絵[え]を 見[み]て 文[ぶん]を 作[つく]って ください。", a: "1) それは かばんです。 / 2) これは かぎです。 / 3) あれは テレビです。" },
+      { icon: "🚗💿📷📖", caption: "5. 何[なん]の〜ですか", desc: "1) 雑誌(CAR) / 2) CD(日本語) / 3) 雑誌(CAMERA) / 4) 本(日本語)", q: "5. 1)〜4) は 何[なん]の 雑誌[ざっし]・CD・本[ほん]ですか。", a: "1) 車[くるま]の 雑誌[ざっし]です。 / 2) 日本語[にほんご]の CDです。 / 3) カメラの 雑誌[ざっし]です。 / 4) 日本語[にほんご]の 本[ほん]です。" }
+    ],
+    renshuC: [
+      { num: 1, icon: "🎁☕", caption: "練習[れんしゅう]C 1：お土産[みやげ]を 渡[わた]す", dialogue: "A: あのう、これ、お土産[みやげ]です。 / B: えっ、何[なん]ですか。\nA: コーヒーです。どうぞ。 / B: どうも ありがとうございます。", variations: ["1) 【チョコレート】→ A: チョコレートです。どうぞ。", "2) 【ボールペン】→ A: ボールペンです。どうぞ。"] },
+      { num: 2, icon: "💿📖", caption: "練習[れんしゅう]C 2：何[なん]の〜ですか", dialogue: "A: それは 何[なん]ですか。 / B: これですか。英語[えいご]の CDです。 / A: そうですか。", variations: ["1) 【車[くるま]の 雑誌[ざっし]】→ B: これですか。車[くるま]の 雑誌[ざっし]です。", "2) 【日本語[にほんご]の 本[ほん]】→ B: これですか。日本語[にほんご]の 本[ほん]です。"] },
+      { num: 3, icon: "☂️🔑👜", caption: "練習[れんしゅう]C 3：落[お]とし物[もの]の 確認[かくにん]", dialogue: "A: この傘[かさ]は ミラーさんのですか。 / B: いいえ、違[ちが]います。\nA: だれのですか。 / C: あ、わたしのです。ありがとうございます。", variations: ["1) 【このかぎ】→ A: このかぎは ミラーさんのですか。", "2) 【このかばん】→ A: このかばんは ミラーさんのですか。"] }
+    ],
+    mondai: [
+      { q: "問題4-1: ミラーさんは（ ）ですか。……28歳[さい]です。", opts: ["どなた", "何歳[なんさい]", "何[なん]", "だれ"], ans: 1 },
+      { q: "問題4-2: ワンさんは（ ）ですか。……いいえ、違[ちが]います。", opts: ["だれ", "先生[せんせい]", "何[なん]", "どこ"], ans: 1 },
+      { q: "問題4-3: それは（ ）の 雑誌[ざっし]ですか。……カメラの 雑誌[ざっし]です。", opts: ["イーさん", "だれ", "何[なん]", "どれ"], ans: 2 },
+      { q: "問題4-4: これは（ ）のですか。……はい、わたしのです。", opts: ["わたし", "あなた", "あの人[ひと]", "だれ"], ans: 1 },
+      { q: "問題5-1: （ ）は ラジオです。（相手[あいて]の 近[ちか]く）", opts: ["これ", "それ", "あれ", "この"], ans: 1 },
+      { q: "問題5-2: （ ）は テレビです。（遠[とお]く）", opts: ["これ", "それ", "あれ", "あの"], ans: 2 },
+      { q: "問題6-1: それは（ ）ですか。……カメラです。", opts: ["だれ", "何[なん]", "どれ", "どこ"], ans: 1 },
+      { q: "問題6-2: それは（ ）の CDですか。……韓国語[かんこくご]の CDです。", opts: ["何[なん]", "だれ", "どこ", "いつ"], ans: 0 },
+      { q: "問題6-3: これは（ ）の 鉛筆[えんぴつ]ですか。……木村[きむら]さんの 鉛筆[えんぴつ]です。", opts: ["何[なん]", "だれ", "どこ", "どれ"], ans: 1 },
+      { q: "問題7-1: 並[なら]べ替[か]え：です / それ / は / の / わたし / かぎ", opts: ["それは わたしの かぎです。", "わたしの かぎは それです。", "かぎは わたしの それです。", "それは かぎの わたしです。"], ans: 0 }
+    ]
+  },
+  {
+    num: 3,
+    title: "第3課：これを ください (နေရာ ここ/そこ/あそこ နှင့် ဈေးနှုန်း)",
+    bunkei: [
+      { jp: "ここは 食堂[しょくどう]です。", mm: "ဒီနေရာသည် ထမင်းစားဆောင် ဖြစ်ပါသည်။" },
+      { jp: "エレベーターは あそこです。", mm: "ဓာတ်လှေကားသည် ဟိုမှာ ဖြစ်ပါသည်။" }
+    ],
+    reibun: [
+      { jp: "ここは 新大阪[しんおおさか]ですか。……はい、そうです。", mm: "ဒီနေရာသည် ရှင်းအိုဆာကာ ဖြစ်ပါသလား။ ...ဟုတ်ကဲ့၊ ဟုတ်ပါသည်။" },
+      { jp: "トイレは どこですか。……あそこです。", mm: "သန့်စင်ခန်းသည် ဘယ်မှာလဲ။ ...ဟိုမှာ ဖြစ်ပါသည်။" },
+      { jp: "山田[やまだ]さんは どこですか。……会議室[かいぎしつ]です。", mm: "ယာမာဒစံသည် ဘယ်မှာ ရှိပါသလဲ။ ...အစည်းအဝေးခန်းမှာ ရှိပါသည်။" },
+      { jp: "事務所[じむしょ]は どちらですか。……あちらです。", mm: "ရုံးခန်းသည် ဘယ်ဘက်မှာ ရှိပါသလဲ။ ...ဟိုဘက်မှာ ဖြစ်ပါသည်။" },
+      { jp: "お国[くに]は どちらですか。……アメリカです。", mm: "သင့်နိုင်ငံသည် ဘယ်နိုင်ငံ ဖြစ်ပါသလဲ။ ...အမေရိက ဖြစ်ပါသည်။" },
+      { jp: "それは どこの 靴[くつ]ですか。……イタリアの 靴[くつ]です。", mm: "အဲဒါသည် ဘယ်နိုင်ငံထုတ် ဖိနပ်လဲ။ ...အီတလီထုတ် ဖိနပ် ဖြစ်ပါသည်။" },
+      { jp: "この時計[とけい]は いくらですか。……18,600円[えん]です。", mm: "ဒီနာရီသည် ဈေးဘယ်လောက်လဲ။ ...၁၈,၆၀၀ ယန်း ဖြစ်ပါသည်။" }
+    ],
+    kaiwaTitle: "会話[かいわ]：これを ください",
+    kaiwa: [
+      { sp: "店員[てんいん]A", jp: "いらっしゃいませ。", mm: "ကြိုဆိုပါတယ်ခင်ဗျာ။" },
+      { sp: "マリア", jp: "すみません。ワイン売[う]り場[ば]は どこですか。", mm: "တစ်ဆိတ်လောက်ပါရှင်။ ဝိုင်အရောင်းဌာနက ဘယ်မှာပါလဲ။" },
+      { sp: "店員[てんいん]A", jp: "地下[ちか]1階[かい]です。", mm: "မြေအောက် ၁ ထပ်မှာပါ။" },
+      { sp: "マリア", jp: "どうも。", mm: "ကျေးဇူးပါရှင်။" },
+      { sp: "マリア", jp: "すみません。そのワインを 見[み]せて ください。", mm: "တစ်ဆိတ်လောက်ပါ။ အဲဒီဝိုင်ကို ပြပေးပါ။" },
+      { sp: "店員[てんいん]B", jp: "はい、どうぞ。", mm: "ဟုတ်ကဲ့၊ ဒီမှာပါခင်ဗျာ။" },
+      { sp: "マリア", jp: "これは どこの ワインですか。", mm: "ဒါ ဘယ်နိုင်ငံက ဝိုင်လဲရှင်။" },
+      { sp: "店員[てんいん]B", jp: "日本[にほん]のです。", mm: "ဂျပန်နိုင်ငံထုတ်ပါ။" },
+      { sp: "マリア", jp: "いくらですか。", mm: "ဘယ်လောက်ကျပါသလဲ။" },
+      { sp: "店員[てんいん]B", jp: "2,500円[えん]です。", mm: "၂,၅၀၀ ယန်းပါ။" },
+      { sp: "マリア", jp: "じゃ、これを ください。", mm: "ဒါဆို ဒါကို ပေးပါရှင်။" }
+    ],
+    renshuA: [
+      { num: 1, prefix: "ここは", slots: ["教室[きょうしつ]", "食堂[しょくどう]", "大学[だいがく]", "広島[ひろしま]"], suffix: "です。", explain: "【ここ / そこ / あそこ】 နေရာကို ညွှန်းဆိုရာတွင် သုံးပါသည်။" },
+      { num: 4, prefix: "エレベーターは", slots: ["こちら", "そちら", "あちら", "どちら"], suffix: "ですか。", explain: "【こちら / そちら / あちら / どちら】 ここ/そこ/あそこ/どこ ၏ ပိုမိုယဉ်ကျေးသော အသုံးအနှုန်း ဖြစ်ပါသည်။" },
+      { num: 5, prefix: "", slots: ["お国[くに]は フランス です。", "会社[かいしゃ]は IMC です。", "大学[だいがく]は さくら大学[だいがく] です。", "お国[くに]は どちら ですか。"], suffix: "", explain: "【お国・会社・大学は どちらですか】 နိုင်ငံ၊ ကုမ္ပဏီ၊ တက္ကသိုလ် အမည်များကို မေးမြန်းရာတွင် どちら ကို သုံးရပါသည်။" },
+      { num: 6, prefix: "これは", slots: ["日本[にほん]", "アメリカ", "ドイツ", "どこ"], suffix: "の 車[くるま]ですか。", explain: "【どこの N】 ပစ္စည်းတစ်ခု ဘယ်နိုင်ငံထုတ်လဲ မေးလိုသည့်အခါ သုံးပါသည်။" },
+      { num: 7, prefix: "このネクタイは", slots: ["1,500円[えん]", "5,800円[えん]", "13,000円[えん]", "いくら"], suffix: "ですか。", explain: "【いくらですか】 ဈေးနှုန်းမေးမြန်းရာတွင် いくらですか ဟု သုံးပါသည်။" }
+    ],
+    renshuB: [
+      { icon: "🏢🗺️", caption: "1. ここは 〜です", desc: "1) 受付 / 2) 事務所 / 3) 会議室 / 4) トイレ", q: "1. 1) 受付[うけつけ] / 2) 事務所[じむしょ] / 3) 会議室[かいぎしつ] / 4) トイレ", a: "1) ここは 受付[うけつけ]です。 / 2) ここは 事務所[じむしょ]です。 / 3) ここは 会議室[かいぎしつ]です。 / 4) ここは トイレです。" },
+      { icon: "👜🍷📷💻🚗", caption: "7 & 8. どこの〜ですか / いくらですか", desc: "1) ワイン(フランス・¥3,200) / 2) カメラ(日本・¥25,800) / 3) コンピューター(アメリカ・¥143,000) / 4) 車(ドイツ・¥4,500,000)", q: "7 & 8. 1) ワイン / 2) カメラ / 3) コンピューター / 4) 車[くるま]", a: "1) フランスの ワインです。3,200円[えん]です。 / 2) 日本[にほん]の カメラです。25,800円[えん]です。 / 3) アメリカの コンピューターです。143,000円[えん]です。 / 4) ドイツの 車[くるま]です。4,500,000円[えん]です。" }
+    ],
+    renshuC: [
+      { num: 1, icon: "🚻👜", caption: "練習[れんしゅう]C 1：場所[ばしょ]を 聞[き]く", dialogue: "A: すみません。トイレは どこですか。 / B: あそこです。 / A: どうも。", variations: ["1) 【エレベーター】→ A: すみません。エレベーターは どこですか。", "2) 【かばん売[う]り場[ば]】→ A: すみません。かばん売[う]り場[ば]は どこですか。"] },
+      { num: 2, icon: "🇹🇭🇩🇪🇮🇩", caption: "練習[れんしゅう]C 2：国[くに]と 出身地[しゅっしんち]", dialogue: "A: お国[くに]は どちらですか。 / B: タイです。 / A: うちは どちらですか。 / B: バンコクです。", variations: ["1) 【ドイツ・ベルリン】→ B: ドイツです。 / うちは ベルリンです。", "2) 【インドネシア・ジャカルタ】→ B: インドネシアです。 / うちは ジャカルタです。"] },
+      { num: 3, icon: "☕👜⌚", caption: "練習[れんしゅう]C 3：産地[さんち]と 値段[ねだん]を 聞[き]く", dialogue: "A: すみません。これは どこの コーヒーですか。 / B: インドネシアのです。 / A: いくらですか。 / B: 600円[えん]です。", variations: ["1) 【かばん・イタリア・¥7,300】→ A: これは どこの かばんですか。 / B: イタリアのです。7,300円[えん]です。", "2) 【時計[とけい]・スイス・¥188,000】→ A: これは どこの 時計[とけい]ですか。 / B: スイスのです。188,000円[えん]です。"] }
+    ],
+    mondai: [
+      { q: "問題4-1: （ ）は ドイツの 車[くるま]です。", opts: ["これ", "この", "ここ", "こちら"], ans: 0 },
+      { q: "問題4-2: （ ）かばんは わたしのです。", opts: ["それ", "その", "そこ", "そちら"], ans: 1 },
+      { q: "問題4-3: 事務所[じむしょ]は（ ）です。", opts: ["あれ", "あの", "あそこ", "どれ"], ans: 2 },
+      { q: "問題4-4: すみません。電話[でんわ]は（ ）ですか。", opts: ["だれ", "何[なん]", "どこ", "いくら"], ans: 2 },
+      { q: "問題5-1: すみません。トイレは（ ）ですか。……あちらです。", opts: ["どこ", "どちら", "なに", "だれ"], ans: 1 },
+      { q: "問題5-3: カメラ売[う]り場[ば]は（ ）ですか。……5階[かい]です。", opts: ["どこ", "なに", "いくら", "何歳[なんさい]"], ans: 0 },
+      { q: "問題5-4: お国[くに]は（ ）ですか。……ドイツです。", opts: ["どこ", "どちら", "なに", "だれ"], ans: 1 },
+      { q: "問題5-6: パワー電気[でんき]は（ ）の 会社[かいしゃ]ですか。……コンピューターの 会社[かいしゃ]です。", opts: ["どこ", "だれ", "何[なん]", "いくら"], ans: 2 },
+      { q: "問題5-7: これは（ ）の ワインですか。……イタリアの ワインです。", opts: ["なに", "だれ", "どこ", "いくら"], ans: 2 },
+      { q: "問題5-8: このワインは（ ）ですか。……2,800円[えん]です。", opts: ["なん", "どこ", "いつ", "いくら"], ans: 3 }
+    ]
+  },
+  {
+    num: 4,
+    title: "第4課：そちらは 何時[なんじ]までですか (အချိန်နာရီနှင့် ကြိယာ အတိတ်/ပစ္စုပ္ပန်)",
+    bunkei: [
+      { jp: "今[いま] 4時[じ]5分[ふん]です。", mm: "အခု ၄ နာရီ ၅ မိနစ် ဖြစ်ပါသည်။" },
+      { jp: "わたしは 毎朝[まいあさ] 6時[じ]に 起[お]きます。", mm: "ကျွန်တော်သည် မနက်တိုင်း ၆ နာရီတွင် အိပ်ရာထပါသည်။" },
+      { jp: "わたしは きのう 勉強[べんきょう]しました。", mm: "ကျွန်တော်သည် မနေ့က စာလေ့လာခဲ့ပါသည်။" }
+    ],
+    reibun: [
+      { jp: "今[いま] 何時[なんじ]ですか。……2時[じ]10分[ぷん]です。", mm: "အခု ဘယ်နှစ်နာရီလဲ။ ...၂ နာရီ ၁၀ မိနစ် ဖြစ်ပါသည်။" },
+      { jp: "ニューヨークは 今[いま] 何時[なんじ]ですか。……午前[ごぜん]0時[じ]10分[ぷん]です。", mm: "နယူးယောက်မှာ အခု ဘယ်နှစ်နာရီလဲ။ ...မနက် ၀ နာရီ ၁၀ မိနစ် ဖြစ်ပါသည်။" },
+      { jp: "休[やす]みは 何曜日[なんようび]ですか。……土曜日[どようび]と 日曜日[にちようび]です。", mm: "ပိတ်ရက်သည် ဘာနေ့လဲ။ ...စနေနေ့နှင့် တနင်္ဂနွေနေ့ ဖြစ်ပါသည်။" },
+      { jp: "アップル銀行[ぎんこう]は 何時[なんじ]から 何時[なんじ]までですか。……9時[じ]から 3時[じ]までです。", mm: "အက်ပဲလ်ဘဏ်သည် ဘယ်နှစ်နာရီမှ ဘယ်နှစ်နာရီအထိလဲ။ ...၉ နာရီမှ ၃ နာရီအထိ ဖြစ်ပါသည်။" },
+      { jp: "毎晩[まいばん] 何時[なんじ]に 寝[ね]ますか。……11時[じ]に 寝[ね]ます。", mm: "ညတိုင်း ဘယ်နှစ်နာရီတွင် အိပ်ပါသလဲ။ ...၁၁ နာရီတွင် အိပ်ပါသည်။" },
+      { jp: "きのう 勉強[べんきょう]しましたか。……いいえ、勉強[べんきょう]しませんでした。", mm: "မနေ့က စာလေ့လာခဲ့ပါသလား။ ...ဟင့်အင်း၊ မလေ့လာခဲ့ပါ။" }
+    ],
+    kaiwaTitle: "会話[かいわ]：そちらは 何時[なんじ]までですか",
+    kaiwa: [
+      { sp: "ミラー", jp: "すみません、「あすか」の 電話番号[でんわばんごう]は 何番[なんばん]ですか。", mm: "တစ်ဆိတ်လောက်ပါ၊ 'အာဆုက' ဆိုင်ရဲ့ ဖုန်းနံပါတ်က ဘယ်နံပါတ်ပါလဲ။" },
+      { sp: "佐藤[さとう]", jp: "「あすか」ですか。5275の 2725です。", mm: "'အာဆုက' လား။ 5275-2725 ပါ။" },
+      { sp: "ミラー", jp: "どうも ありがとうございます。", mm: "ကျေးဇူးအများကြီး တင်ပါတယ်။" },
+      { sp: "店[みせ]の 人[ひと]", jp: "はい、「あすか」です。", mm: "ဟုတ်ကဲ့၊ 'အာဆုက' ပါ။" },
+      { sp: "ミラー", jp: "すみません。そちらは 何時[なんじ]までですか。", mm: "တစ်ဆိတ်လောက်ပါ။ ဆိုင်က ဘယ်နှစ်နာရီအထိ ဖွင့်ပါသလဲ။" },
+      { sp: "店[みせ]の 人[ひと]", jp: "10時[じ]までです。", mm: "ည ၁၀ နာရီအထိပါ။" },
+      { sp: "ミラー", jp: "休[やす]みは 何曜日[なんようび]ですか。", mm: "ပိတ်ရက်က ဘာနေ့ပါလဲ။" },
+      { sp: "店[みせ]の 人[ひと]", jp: "日曜日[にちようび]です。", mm: "တနင်္ဂနွေနေ့ပါ။" },
+      { sp: "ミラー", jp: "そうですか。どうも。", mm: "ဟုတ်ကဲ့လား။ ကျေးဇူးပါပဲခင်ဗျာ။" }
+    ],
+    renshuA: [
+      { num: 1, prefix: "今[いま]", slots: ["4時[じ]5分[ふん]", "9時半[じはん]", "何時[なんじ]"], suffix: "ですか。", explain: "【〜時[じ] 〜分[ふん/ぷん]】 4時 (よじ)၊ 7時 (しちじ)၊ 9時 (くじ) နှင့် 半 (はん = ခွဲ) တို့ကို ဂရုပြုပါ။" },
+      { num: 3, prefix: "昼休[ひるやす]みは", slots: ["12時[じ] から 1時[じ] までです。", "12時半[じはん] から 1時[じ]15分[ふん] までです。"], suffix: "", explain: "【〜から 〜まで】 から (မှ) နှင့် まで (အထိ) သည် အစနှင့် အဆုံးကို ဖော်ပြပါသည်။" },
+      { num: 4, prefix: "わたしは 毎朝[まいあさ]", slots: ["6時[じ]", "7時半[じはん]", "何時[なんじ]"], suffix: "に 起[お]きますか。", explain: "【時間[じかん] ＋ に ＋ 動詞[どうし]】 တိကျသော အချိန်နာရီ နောက်တွင် に ထည့်ရပါသည်။" },
+      { num: 6, prefix: "", slots: ["わたしは 毎日[まいにち] 勉強[べんきょう]します。", "わたしは きのう 勉強[べんきょう]しました。"], suffix: "", explain: "【動詞[どうし]の 活用[かつよう]】 ～ます (ပစ္စုပ္ပန်/အနာဂတ်)၊ ～ません (အငြင်း)၊ ～ました (အတိတ်)၊ ～ませんでした (အတိတ်အငြင်း) တို့ ဖြစ်ပါသည်။" }
+    ],
+    renshuB: [
+      { icon: "🕒🕖🕛🕑🕙", caption: "1. 時計[とけい]を 見[み]て 答[こた]える", desc: "1) 7時 / 2) 12時15分 / 3) 2時45分 / 4) 10時20分", q: "1. 1)〜4) の 時計[とけい]は 何時[なんじ]ですか。", a: "1) 7時[じ]です。 / 2) 12時[じ]15分[ふん]です。 / 3) 2時[じ]45分[ふん]です。 / 4) 10時[じ]20分[ぷん]です。" },
+      { icon: "📅🏦🏢📚", caption: "4. 何時[なんじ]から 何時[なんじ]までですか", desc: "1) 郵便局(9:00〜5:00) / 2) デパート(10:00〜8:30) / 3) 図書館(9:00〜6:30) / 4) 会社(9:15〜5:45)", q: "4. 1) 郵便局[ゆうびんきょく] / 2) デパート / 3) 図書館[としょかん] / 4) 会社[かいしゃ]", a: "1) 9時[じ]から 5時[じ]までです。 / 2) 10時[じ]から 8時半[じはん]までです。 / 3) 9時[じ]から 6時半[じはん]までです。 / 4) 9時[じ]15分[ふん]から 5時[じ]45分[ふん]までです。" }
+    ],
+    renshuC: [
+      { num: 1, icon: "🏛️📮📚", caption: "練習[れんしゅう]C 1：営業時間[えいぎょうじかん]と 休[やす]み", dialogue: "A: やまと美術館[びじゅつかん]は 何時[なんじ]から 何時[なんじ]までですか。 / B: 10時[じ]から 4時[じ]までです。\nA: 休みは 何曜日[なんようび]ですか。 / B: 月曜日[げつようび]です。", variations: ["1) 【郵便局[ゆうびんきょく]・9:00〜4:00・休み: 土曜日と 日曜日】", "2) 【みどり図書館[としょかん]・9:00〜6:00・休み: 木曜日】"] },
+      { num: 2, icon: "📝🏢🎬", caption: "練習[れんしゅう]C 2：開始[かいし]と 終了時間[しゅうりょうじかん]", dialogue: "A: 試験[しけん]は 何時[なんじ]からですか。 / B: 10時[じ]からです。\nA: 何時[なんじ]に 終[お]わりますか。 / B: 12時[じ]に 終[お]わります。", variations: ["1) 【会議[かいぎ]・1:00〜2:30】", "2) 【映画[えいが]・4:00〜6:00】"] },
+      { num: 3, icon: "📖😴", caption: "練習[れんしゅう]C 3：きのうの 行動[こうどう]", dialogue: "A: きのう 12時[じ]まで 勉強[べんきょう]しました。 / B: そうですか。何時[なんじ]に 寝[ね]ましたか。\nA: 1時[じ]に 寝[ね]ました。 / B: 大変[たいへん]ですね。", variations: ["1) 【1:30まで勉強・2:00に寝た】", "2) 【2:00まで勉強・2:30に寝た】"] }
+    ],
+    mondai: [
+      { q: "問題5-1: 今[いま]（ ）ですか。……5時[じ]です。", opts: ["何時[なんじ]", "何曜日[なんようび]", "何番[なんばん]", "いつ"], ans: 0 },
+      { q: "問題5-2: 佐藤[さとう]さんの 電話番号[でんわばんごう]は（ ）ですか。……020の 3333の 4367です。", opts: ["何時[なんじ]", "何番[なんばん]", "どこ", "いくら"], ans: 1 },
+      { q: "問題5-3: きょうは（ ）ですか。……火曜日[かようび]です。", opts: ["何時[なんじ]", "何番[なんばん]", "何曜日[なんようび]", "いつ"], ans: 2 },
+      { q: "問題6-1: 毎朝[まいあさ] 6時[じ]（ ）起[お]きます。", opts: ["に", "から", "まで", "と"], ans: 0 },
+      { q: "問題6-2: 美術館[びじゅつかん]は 何時[なんじ]（ ）何時[なんじ]までですか。", opts: ["に", "と", "から", "の"], ans: 2 },
+      { q: "問題6-4: 木曜日[もくようび]（ ）午後[ごご] 病院[びょういん]は 休[やす]みです。", opts: ["に", "の", "は", "と"], ans: 1 },
+      { q: "問題7-1: きのう 10時[じ]に（ ）。", opts: ["寝[ね]ます", "寝[ね]ました", "寝[ね]ません", "寝[ね]ますか"], ans: 1 },
+      { q: "問題7-3: おとといの 晩[ばん] 9時[じ]から 11時[じ]まで（ ）。", opts: ["勉強[べんきょう]します", "勉強[べんきょう]しました", "勉強[べんきょう]しません", "勉強[べんきょう]しますか"], ans: 1 },
+      { q: "問題7-5: あさっては 日曜日[にちようび]です。（ ）。", opts: ["働[はたら]きません", "働[はたら]きませんでした", "働[はたら]きました", "働[はたら]きます"], ans: 0 },
+      { q: "問題8-3: きのう 勉強[べんきょう]しましたか。……いいえ、（ ）。", opts: ["勉強[べんきょう]しません", "勉強[べんきょう]しませんでした", "勉強[べんきょう]しました", "勉強[べんきょう]します"], ans: 1 }
+    ]
+  },
+  {
+    num: 5,
+    title: "第5課：この電車[でんしゃ]は 甲子園[こうしえん]へ 行[い]きますか (သွားလာခြင်းနှင့် ယာဉ်များ)",
+    bunkei: [
+      { jp: "わたしは 京都[きょうと]へ 行[い]きます。", mm: "ကျွန်တော်သည် ကျိုတိုသို့ သွားပါမည်။" },
+      { jp: "わたしは タクシーで うちへ 帰[かえ]ります。", mm: "ကျွန်တော်သည် တက္ကစီဖြင့် အိမ်သို့ ပြန်ပါမည်။" },
+      { jp: "わたしは 家族[かぞく]と 日本[にほん]へ 来[き]ました。", mm: "ကျွန်တော်သည် မိသားစုနှင့်အတူ ဂျပန်သို့ လာခဲ့ပါသည်။" }
+    ],
+    reibun: [
+      { jp: "あした どこへ 行[い]きますか。……奈良[なら]へ 行[い]きます。", mm: "မနက်ဖြန် ဘယ်ကို သွားမလဲ။ ...နာရသို့ သွားပါမည်။" },
+      { jp: "日曜日[にちようび] どこへ 行[い]きましたか。……どこへも 行[い]きませんでした。", mm: "တနင်္ဂနွေနေ့က ဘယ်ကို သွားခဲ့သလဲ။ ...ဘယ်မှ မသွားခဲ့ပါ။" },
+      { jp: "何[なん]で 東京[とうきょう]へ 行[い]きますか。……新幹線[しんかんせん]で 行[い]きます。", mm: "ဘာယာဉ်နဲ့ တိုကျိုကို သွားမလဲ။ ...ကျည်ဆန်ရထားဖြင့် သွားပါမည်။" },
+      { jp: "だれと 東京[とうきょう]へ 行[い]きますか。……山田[やまだ]さんと 行[い]きます。", mm: "ဘယ်သူနဲ့ တိုကျိုကို သွားမလဲ။ ...ယာမာဒစံနှင့် သွားပါမည်။" },
+      { jp: "いつ 日本[にほん]へ 来[き]ましたか。……3月[がつ]25日[にち]に 来[き]ました。", mm: "ဘယ်တုန်းက ဂျပန်ကို လာခဲ့တာလဲ။ ...မတ်လ ၂၅ ရက်နေ့တွင် လာခဲ့ပါသည်။" },
+      { jp: "誕生日[たんじょうび]は いつですか。……6月[がつ]13日[にち]です。", mm: "မွေးနေ့က ဘယ်တော့လဲ။ ...ဇွန်လ ၁၃ ရက်နေ့ ဖြစ်ပါသည်။" }
+    ],
+    kaiwaTitle: "会話[かいわ]：この電車[でんしゃ]は 甲子園[こうしえん]へ 行[い]きますか",
+    kaiwa: [
+      { sp: "サントス", jp: "すみません。甲子園[こうしえん]まで いくらですか。", mm: "တစ်ဆိတ်လောက်ပါ။ ကိုရှိအန်းအထိ ဘယ်လောက်ကျပါသလဲ။" },
+      { sp: "女[おんな]の 人[ひと]", jp: "350円[えん]です。", mm: "၃၅၀ ယန်းပါ။" },
+      { sp: "サントス", jp: "350円[えん]ですね。ありがとうございました。", mm: "၃၅၀ ယန်းနော်။ ကျေးဇူးအများကြီး တင်ပါတယ်။" },
+      { sp: "女[おんな]の 人[ひと]", jp: "どういたしまして。", mm: "ရပါတယ်ရှင်။" },
+      { sp: "サントス", jp: "すみません。甲子園[こうしえん]は 何番線[なんばんせん]ですか。", mm: "တစ်ဆိတ်လောက်ပါ။ ကိုရှိအန်းရထားက ပလက်ဖောင်းနံပါတ် ဘယ်လောက်ပါလဲ။" },
+      { sp: "駅員[えきいん]", jp: "5番線[ばんせん]です。", mm: "ပလက်ဖောင်းနံပါတ် ၅ ပါ။" },
+      { sp: "サントス", jp: "どうも。", mm: "ကျေးဇူးပါခင်ဗျာ။" },
+      { sp: "サントス", jp: "あのう、この電車[でんしゃ]は 甲子園[こうしえん]へ 行[い]きますか。", mm: "ဟိုလေ၊ ဒီရထားက ကိုရှိအန်းကို သွားပါသလား။" },
+      { sp: "男[おとこ]の 人[ひと]", jp: "いいえ。次[つぎ]の 「普通[ふつう]」ですよ。", mm: "မသွားပါဘူး။ နောက်တစ်စီးလာမယ့် 'ရိုးရိုးရထား (Futsu)' ပါခင်ဗျ။" },
+      { sp: "サントス", jp: "そうですか。どうも。", mm: "ဟုတ်ကဲ့လား။ ကျေးဇူးပါပဲခင်ဗျာ။" }
+    ],
+    renshuA: [
+      { num: 1, prefix: "わたしは", slots: ["スーパー", "郵便局[ゆうびんきょく]", "会社[かいしゃ]", "どこ"], suffix: "へ 行[い]きますか。", explain: "【場所[ばしょ] へ 行[い]きます】 へ (e) သည် ဦးတည်ရာအရပ် (သို့) ကို ဖော်ပြသော ဝိဘတ် ဖြစ်ပါသည်။" },
+      { num: 2, prefix: "わたしは", slots: ["電車[でんしゃ]", "バス", "地下鉄[ちかてつ]", "自転車[じてんしゃ]", "何[なん]"], suffix: "で 会社[かいしゃ]へ 行[い]きますか。", explain: "【交通手段[こうつうしゅだん] で 行[い]きます】 で သည် စီးနင်းသွားလာသော ယာဉ်အမျိုးအစား (ဖြင့်) ကို ပြပါသည်။" },
+      { num: 3, prefix: "わたしは", slots: ["ミラーさん", "友達[ともだち]", "家族[かぞく]", "だれ"], suffix: "と 日本[にほん]へ 来[き]ましたか。", explain: "【人[ひと] と 動詞[どうし]】 と သည် အတူတကွ ပြုလုပ်သော လူပုဂ္ဂိုလ် (နှင့်အတူ) ကို ပြပါသည်။" },
+      { num: 4, prefix: "わたしは", slots: ["7月[がつ]15日[にち] に", "日曜日[にちようび] [に]", "来週[らいしゅう]", "いつ"], suffix: "国[くに]へ 帰[かえ]りますか。", explain: "【日付[ひづけ] に 動詞[どうし]】 ရက်စွဲအတိအကျ နောက်တွင် に ထည့်ရသော်လည်း いつ၊ 来週၊ あした တို့နောက်တွင် に မထည့်ရပါ။" }
+    ],
+    renshuB: [
+      { icon: "🛒📮🏬🏦🏛️", caption: "2. どこへ 行[い]きますか / 行[い]きましたか", desc: "1) 先月(アメリカ) / 2) きのうの午後(図書館) / 3) 来週の月曜日(パワー電気) / 4) 先週の日曜日(どこへも行きませんでした)", q: "2. 1) 先月[せんげつ] / 2) きのうの 午後[ごご] / 3) 来週[らいしゅう]の 月曜日[げつようび] / 4) 先週[せんしゅう]の 日曜日[にちようび]", a: "1) アメリカへ 行[い]きました。 / 2) 図書館[としょかん]へ 行[い]きました。 / 3) パワー電気[でんき]へ 行[い]きます。 / 4) どこへも 行[い]きませんでした。" },
+      { icon: "🚃🚲✈️🚢🚶", caption: "3. 何[なん]で 行[い]きますか", desc: "1) 学校(自転車) / 2) 東京(飛行機) / 3) 九州(船) / 4) 駅(歩いて)", q: "3. 1) 学校[がっこう] / 2) 東京[とうきょう] / 3) 九州[きゅうしゅう] / 4) 駅[えき] へ 何[なん]で 行[い]きますか。", a: "1) 自転車[じてんしゃ]で 行[い]きます。 / 2) 飛行機[ひこうき]で 行[い]きます。 / 3) 船[ふね]で 行[い]きます。 / 4) 歩[ある]いて 行[い]きます。" }
+    ],
+    renshuC: [
+      { num: 1, icon: "🏯⛩️🖼️", caption: "練習[れんしゅう]C 1：休日[きゅうじつ]の 予定[よてい]", dialogue: "A: あしたは 日曜日[にちようび]ですね。 / B: あ、そうですね。\nA: わたしは 大阪城[おおさかじょう]へ 行[い]きます。タワポンさんは？ / B: どこも 行[い]きません。勉強[べんきょう]します。", variations: ["1) 【京都[きょうと]・寝[ね]ます】", "2) 【美術館[びじゅつかん]・テレビを 見[み]ます】"] },
+      { num: 2, icon: "🎁🚌🚅", caption: "練習[れんしゅう]C 2：旅行[りょこう]の 報告[ほうこく]", dialogue: "A: 先週[せんしゅう] 東京[とうきょう]へ 行[い]きました。これ、お土産[みやげ]です。どうぞ。 / B: ありがとうございます。一人[ひとり]で 行[い]きましたか。\nA: いいえ、友達[ともだち]と 行[い]きました。 / B: 何[なん]で 行[い]きましたか。 / A: バスで 行[い]きました。", variations: ["1) 【広島[ひろしま]・家族[かぞく]と・新幹線[しんかんせん]】", "2) 【九州[きゅうしゅう]・会社[かいしゃ]の 人[ひと]と・飛行機[ひこうき]】"] },
+      { num: 3, icon: "🇺🇸🇮🇩🇩🇪", caption: "練習[れんしゅう]C 3：来日[らいにち]の 時期[じき]", dialogue: "A: お国[くに]は どちらですか。 / B: アメリカです。 / A: そうですか。いつ 日本[にほん]へ 来[き]ましたか。 / B: 去年[きょねん]の 9月[がつ]に 来[き]ました。", variations: ["1) 【インドネシア・先月[せんげつ]の 10日[とおか]】", "2) 【ドイツ・ことしの 4月[がつ]】"] }
+    ],
+    mondai: [
+      { q: "問題4-1: （ ）日本[にほん]へ 来[き]ましたか。……8月[がつ]17日[にち]に 来[き]ました。", opts: ["いつ", "どこ", "だれ", "なん"], ans: 0 },
+      { q: "問題4-2: （ ）と 日本[にほん]へ 来[き]ましたか。……家族[かぞく]と 来[き]ました。", opts: ["いつ", "どこ", "だれ", "なに"], ans: 2 },
+      { q: "問題4-3: あした（ ）へ 行[い]きますか。……どこも 行[い]きません。", opts: ["いつ", "どこ", "だれ", "なん"], ans: 1 },
+      { q: "問題4-5: （ ）で 京都[きょうと]へ 行[い]きますか。……電車[でんしゃ]で 行[い]きます。", opts: ["どこ", "なに", "なん", "だれ"], ans: 2 },
+      { q: "問題5-1: ことし（ ）4月[がつ]（ ）アメリカ（ ）来[き]ました。", opts: ["の / に / から", "に / の / へ", "の / で / から", "は / に / へ"], ans: 0 },
+      { q: "問題5-2: 毎日[まいにち] 電車[でんしゃ]（ ）会社[かいしゃ]（ ）行[い]きます。", opts: ["に / へ", "で / へ", "を / に", "と / へ"], ans: 1 },
+      { q: "問題5-3: きのう 9時半[じはん]（ ）うち（ ）帰[かえ]りました。", opts: ["に / へ", "で / に", "から / へ", "を / へ"], ans: 0 },
+      { q: "問題5-4: けさ わたしは 松本[まつもと]さん（ ）ここ（ ）来[き]ました。", opts: ["と / へ", "に / で", "で / へ", "の / に"], ans: 0 },
+      { q: "問題5-5: おととい どこ（ ）行[い]きませんでした。", opts: ["へも", "にも", "でも", "とも"], ans: 0 }
+    ]
+  },
+  {
+    num: 6,
+    title: "第6課：いっしょに 行[い]きませんか (ပြုလုပ်မှုများ 〜を နှင့် ဖိတ်ခေါ်ခြင်း)",
+    bunkei: [
+      { jp: "わたしは 本[ほん]を 読[よ]みます。", mm: "ကျွန်တော်သည် စာအုပ်ကို ဖတ်ပါမည်။" },
+      { jp: "わたしは 駅[えき]で 新聞[しんぶん]を 買[か]います。", mm: "ကျွန်တော်သည် ဘူတာရုံတွင် သတင်းစာ ဝယ်ပါမည်။" },
+      { jp: "いっしょに 神戸[こうべ]へ 行[い]きませんか。", mm: "အတူတူ ကိုဘေးသို့ မသွားချင်ဘူးလား။" },
+      { jp: "ちょっと 休[やす]みましょう。", mm: "ခဏလောက် နားကြရအောင်။" }
+    ],
+    reibun: [
+      { jp: "お酒[さけ]を 飲[の]みますか。……いいえ、飲[の]みません。", mm: "အရက် သောက်ပါသလား။ ...ဟင့်အင်း၊ မသောက်ပါ။" },
+      { jp: "毎朝[まいあさ] 何[なに]を 食[た]べますか。……パンと 卵[たまご]を 食[た]べます。", mm: "မနက်တိုင်း ဘာစားပါသလဲ။ ...ပေါင်မုန့်နှင့် ကြက်ဥ စားပါသည်။" },
+      { jp: "けさ 何[なに]を 食[た]べましたか。……何[なに]も 食[た]べませんでした。", mm: "ဒီမနက် ဘာစားခဲ့သလဲ။ ...ဘာမှ မစားခဲ့ပါ။" },
+      { jp: "土曜日[どようび] 何[なに]を しましたか。……日本語[にほんご]を 勉強[べんきょう]しました。それから 友達[ともだち]と 映画[えいが]を 見[み]ました。", mm: "စနေနေ့က ဘာလုပ်ခဲ့သလဲ။ ...ဂျပန်စာ လေ့လာခဲ့ပါသည်။ အဲဒီနောက် သူငယ်ချင်းနှင့် ရုပ်ရှင် ကြည့်ခဲ့ပါသည်။" },
+      { jp: "どこで そのかばんを 買[か]いましたか。……メキシコで 買[か]いました。", mm: "အဲဒီအိတ်ကို ဘယ်မှာ ဝယ်ခဲ့တာလဲ။ ...မက္ကဆီကိုမှာ ဝယ်ခဲ့ပါသည်။" },
+      { jp: "あした テニスを しませんか。……ええ、いいですね。", mm: "မနက်ဖြန် တင်းနစ် မကစားချင်ဘူးလား။ ...အင်း၊ ကောင်းသားပဲ။" },
+      { jp: "あした 10時[じ]に 駅[えき]で 会[あ]いましょう。……わかりました。", mm: "မနက်ဖြန် ၁၀ နာရီ ဘူတာမှာ တွေ့ကြရအောင်။ ...နားလည်ပါပြီ။" }
+    ],
+    kaiwaTitle: "会話[かいわ]：いっしょに 行[い]きませんか",
+    kaiwa: [
+      { sp: "佐藤[さとう]", jp: "ミラーさん。", mm: "မီလာစံ။" },
+      { sp: "ミラー", jp: "何[なん]ですか。", mm: "ဘာများလဲခင်ဗျာ။" },
+      { sp: "佐藤[さとう]", jp: "あした 友達[ともだち]と お花見[はなみ]を します。ミラーさんも いっしょに 行[い]きませんか。", mm: "မနက်ဖြန် သူငယ်ချင်းတွေနဲ့ ချယ်ရီပန်း သွားကြည့်မလို့ပါ။ မီလာစံလည်း အတူတူ မလိုက်ချင်ဘူးလား။" },
+      { sp: "ミラー", jp: "いいですね。どこへ 行[い]きますか。", mm: "ကောင်းသားပဲ။ ဘယ်ကို သွားကြမှာလဲ။" },
+      { sp: "佐藤[さとう]", jp: "大阪城[おおさかじょう]です。", mm: "အိုဆာကာရဲတိုက်ပါ။" },
+      { sp: "ミラー", jp: "何時[なんじ]に 行[い]きますか。", mm: "ဘယ်နှစ်နာရီ သွားကြမှာလဲ။" },
+      { sp: "佐藤[さとう]", jp: "10時[じ]に 大阪駅[おおさかえき]で 会[あ]いましょう。", mm: "၁၀ နာရီ အိုဆာကာဘူတာမှာ တွေ့ကြရအောင်။" },
+      { sp: "ミラー", jp: "わかりました。", mm: "နားလည်ပါပြီ။" },
+      { sp: "佐藤[さとう]", jp: "じゃ、また あした。", mm: "ဒါဆို မနက်ဖြန်မှ တွေ့မယ်နော်။" }
+    ],
+    renshuA: [
+      { num: 1, prefix: "わたしは", slots: ["パン", "くだもの", "肉[にく]と 野菜[やさい]", "何[なに]"], suffix: "を 食[た]べますか。", explain: "【名詞 を 他動詞】 を သည် ပြုလုပ်ခြင်းခံရသော အရာဝတ္ထု နောက်တွင် ကပ်သုံးရသော ဝိဘတ် ဖြစ်ပါသည်။" },
+      { num: 3, prefix: "わたしは", slots: ["デパート", "あの店[みせ]", "東京[とうきょう]", "どこ"], suffix: "で 紅茶[こうちゃ]を 買[か]いましたか。", explain: "【場所 で 動詞】 ပြုလုပ်မှုတစ်ခု ဖြစ်ပွားရာ နေရာ (တွင်/၌) ကို ဖော်ပြလိုလျှင် で ကို သုံးရပါသည်။" },
+      { num: 4, prefix: "いっしょに", slots: ["京都[きょうと]へ 行[い]きませんか。", "お花見[はなみ]を しませんか。", "お茶[ちゃ]を 飲[の]みませんか。"], suffix: "", explain: "【〜ませんか】 ယဉ်ကျေးစွာ ဖိတ်ခေါ်ရာတွင် ～ませんか ဟု သုံးပါသည်။" },
+      { num: 5, prefix: "", slots: ["あそこで 休[やす]みましょう。", "食堂[しょくどう]へ 行[い]きましょう。", "3時[じ]に 会[あ]いましょう。"], suffix: "", explain: "【〜ましょう】 '〜ကြရအောင်' ဟု အဆိုပြုတိုက်တွန်းရာတွင် သုံးပါသည်။" }
+    ],
+    renshuB: [
+      { icon: "📻💧📖✉️📷", caption: "1. 〜を 動詞[どうし]", desc: "1) 水(飲みます) / 2) 本(読みます) / 3) 手紙(書きます) / 4) 写真(撮ります)", q: "1. 1)〜4) の 絵[え]を 見[み]て、文[ぶん]を 作[つく]って ください。", a: "1) 水[みず]を 飲[の]みます。 / 2) 本[ほん]を 読[よ]みます。 / 3) 手紙[てがみ]を 書[か]きます。 / 4) 写真[しゃしん]を 撮[と]ります。" },
+      { icon: "🎧📝🏢🍽️🎬⚽🍺", caption: "6. 〜ます。それから 〜ます", desc: "1) IMC(働く→日本語を勉強する) / 2) 神戸(食事する→映画を見る) / 3) ロビー(テレビを見る→手紙を書く) / 4) 庭(サッカーをする→ビールを飲む)", q: "6. 1) あした / 2) 来週[らいしゅう]の 土曜日[どようび] / 3) きのうの 午後[ごご] / 4) 先週[せんしゅう]の 日曜日[にちようび]", a: "1) IMCで 働[はたら]きます。それから 日本語[にほんご]を 勉強[べんきょう]します。 / 2) 神戸[こうべ]で 食事[しょくじ]します。それから 映画[えいが]を 見[み]ます。 / 3) ロビーで テレビを 見[み]ました。それから 手紙[てがみ]を 書[か]きました。 / 4) 庭[にわ]で サッカーを しました。それから ビールを 飲[の]みました。" }
+    ],
+    renshuC: [
+      { num: 1, icon: "📖🎬🏯", caption: "練習[れんしゅう]C 1：休日[きゅうじつ]に したこと", dialogue: "A: 日曜日[にちようび] 何[なに]を しましたか。 / B: 本[ほん]を 読[よ]みました。それから ビデオを 見[み]ました。田中[たなか]さんは？\nA: わたしは 京都[きょうと]へ 行[い]きました。 / B: 京都[きょうと]ですか。いいですね。", variations: ["1) 【日本語[にほんご]を勉強[べんきょう]した・CDを聞[き]いた】", "2) 【宿題[しゅくだい]をした・テニスをした】"] },
+      { num: 2, icon: "🍞🏬🍱", caption: "練習[れんしゅう]C 2：よく 行[い]く 店[みせ]", dialogue: "A: いつも どこで パンを 買[か]いますか。 / B: 「毎日屋[まいにちや]」で 買[か]います。時々[ときどき] 「フランス屋[や]」へ 行[い]きます。", variations: ["1) 【靴[くつ]・ABCマート・大阪デパート】", "2) 【昼[ひる]ごはん・会社[かいしゃ]の 食堂[しょくどう]・つるや】"] },
+      { num: 3, icon: "🎾🎬🍺", caption: "練習[れんしゅう]C 3：誘[さそ]いと 約束[やくそく]", dialogue: "A: あした いっしょに テニスを しませんか。 / B: ええ、いいですね。\nA: じゃ、11時[じ]に 駅[えき]で 会[あ]いましょう。 / B: わかりました。", variations: ["1) 【映画[えいが]を 見[み]ます・6時[じ]・駅[えき]】", "2) 【ビールを 飲[の]みます・7時[じ]・駅[えき]】"] }
+    ],
+    readingPassage: {
+      title: "問題6 読解長文：ミラーさんの 毎日[まいにち]",
+      text: "ミラーさんは 毎朝[まいあさ] 7時[じ]に 起[お]きます。朝[あさ]ごはんは いつも パンと コーヒーです。電車[でんしゃ]で 会社[かいしゃ]へ 行[い]きます。会社[かいしゃ]は 9時[じ]から 5時[じ]までです。7時[じ]に うちへ 帰[かえ]ります。7時半[じはん]に 晩[ばん]ごはんを 食[た]べます。それから テレビを 見[み]ます。英語[えいご]の 新聞[しんぶん]を 読[よ]みます。夜[よる] 12時[じ]に 寝[ね]ます。\n土曜日[どようび]と 日曜日[にちようび] 会社[かいしゃ]は 休[やす]みです。土曜日[どようび]の 朝[あさ] 図書館[としょかん]へ 行[い]きます。午後[ごご] テニスを します。日曜日[にちようび] どこも 行[い]きません。休[やす]みます。"
+    },
+    mondai: [
+      { q: "問題3-1: 友達[ともだち]（ ）会[あ]います。", opts: ["に", "を", "で", "へ"], ans: 0 },
+      { q: "問題3-2: 12時[じ]（ ）昼[ひる]ごはんを 食[た]べます。", opts: ["を", "に", "で", "から"], ans: 1 },
+      { q: "問題3-3: デパート（ ）靴[くつ]を 買[か]います。", opts: ["に", "を", "で", "へ"], ans: 2 },
+      { q: "問題3-4: ロビー（ ）手紙[てがみ]を 書[か]きます。", opts: ["で", "に", "を", "と"], ans: 0 },
+      { q: "問題4-1: 日曜日[にちようび]（ ）しますか。……テニスを します。", opts: ["どこで", "何[なに]を", "何[なん]で", "いつ"], ans: 1 },
+      { q: "問題4-2: （ ）そのカメラを 買[か]いましたか。……大阪[おおさか]デパートで 買[か]いました。", opts: ["どこへ", "どこで", "いつ", "なにを"], ans: 1 },
+      { q: "問題4-4: おととい（ ）会[あ]いましたか。……グプタさんに 会[あ]いました。", opts: ["どこで", "だれに", "何時[なんじ]に", "なにを"], ans: 1 },
+      { q: "問題5-3: いっしょに 美術館[びじゅつかん]へ（ ）。……ええ、（ ）。", opts: ["行[い]きませんか / 行[い]きましょう", "行[い]きませんでしたか / 行[い]きません", "行[い]きますか / 行[い]きました", "行[い]きませんか / 行[い]きません"], ans: 0 },
+      { q: "問題6-1 (長文): ミラーさんは 毎朝[まいあさ] 朝[あさ]ごはんを 食[た]べませんか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 1 },
+      { q: "問題6-2 (長文): ミラーさんは 月曜日[げつようび]から 金曜日[きんようび]まで 働[はたら]きますか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 0 },
+      { q: "問題6-3 (長文): ミラーさんは 毎朝[まいあさ] 英語[えいご]の 新聞[しんぶん]を 読[よ]みますか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 1 },
+      { q: "問題6-4 (長文): ミラーさんは 土曜日[どようび] どこも 行[い]きませんか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 1 }
+    ]
+  },
+  {
+    num: 7,
+    title: "第7課：いらっしゃい (ကိရိယာတန်ဆာပလာ で နှင့် ပေးခြင်း/ယူခြင်း)",
+    bunkei: [
+      { jp: "わたしは パソコンで 映画[えいが]を 見[み]ます。", mm: "ကျွန်တော်သည် ကွန်ပျူတာဖြင့် ရုပ်ရှင် ကြည့်ပါသည်။" },
+      { jp: "わたしは 木村[きむら]さんに 花[はな]を あげます。", mm: "ကျွန်တော်သည် ကီမူရာစံအား ပန်း ပေးပါမည်။" },
+      { jp: "わたしは カリナさんに チョコレートを もらいました。", mm: "ကျွန်တော်သည် ကာရီနာစံထံမှ ချောကလက် ရရှိခဲ့ပါသည်။" },
+      { jp: "わたしは もう メールを 送[おく]りました。", mm: "ကျွန်တော်သည် အီးမေးလ် ပို့ပြီးပါပြီ။" }
+    ],
+    reibun: [
+      { jp: "テレビで 日本語[にほんご]を 勉強[べんきょう]しましたか。……いいえ、ラジオで 勉強[べんきょう]しました。", mm: "တီဗီဖြင့် ဂျပန်စာ လေ့လာခဲ့ပါသလား။ ...ဟင့်အင်း၊ ရေဒီယိုဖြင့် လေ့လာခဲ့ပါသည်။" },
+      { jp: "日本語[にほんご]で レポートを 書[か]きますか。……いいえ、英語[えいご]で 書[か]きます。", mm: "ဂျပန်ဘာသာဖြင့် အစီရင်ခံစာ ရေးပါသလား။ ...ဟင့်အင်း၊ အင်္ဂလိပ်ဘာသာဖြင့် ရေးပါသည်။" },
+      { jp: "“Goodbye”は 日本語[にほんご]で 何[なん]ですか。……「さようなら」です。", mm: "'Goodbye' သည် ဂျပန်လို ဘာလဲ။ ...'ဆာယိုးနာရ' ဖြစ်ပါသည်။" },
+      { jp: "だれに 年賀状[ねんがじょう]を 書[か]きますか。……先生[せんせい]と 友達[ともだち]に 書[か]きます。", mm: "မည်သူ့ထံ နှစ်သစ်ကူးပို့စကတ် ရေးပါသလဲ။ ...ဆရာနှင့် သူငယ်ချင်းများထံ ရေးပါသည်။" },
+      { jp: "それは 何[なん]ですか。……手帳[てちょう]です。山田[やまだ]さんに もらいました。", mm: "အဲဒါသည် ဘာလဲ။ ...အိတ်ဆောင်မှတ်စုစာအုပ်ပါ။ ယာမာဒစံထံမှ ရရှိခဲ့ပါသည်။" },
+      { jp: "もう 新幹線[しんかんせん]の 切符[きっぷ]を 買[か]いましたか。……はい、もう 買[か]いました。", mm: "ကျည်ဆန်ရထားလက်မှတ် ဝယ်ပြီးပြီလား။ ...ဟုတ်ကဲ့၊ ဝယ်ပြီးပါပြီ။" },
+      { jp: "もう 昼[ひる]ごはんを 食[た]べましたか。……いいえ、まだです。これから 食[た]べます。", mm: "နေ့လယ်စာ စားပြီးပြီလား။ ...ဟင့်အင်း၊ မစားရသေးပါ။ အခုမှ စားပါမည်။" }
+    ],
+    kaiwaTitle: "会話[かいわ]：いらっしゃい",
+    kaiwa: [
+      { sp: "山田一郎[やまだいちろう]", jp: "はい。", mm: "ဟုတ်ကဲ့။" },
+      { sp: "サントス", jp: "サントスです。", mm: "ဆန်းတို့စ် ဖြစ်ပါတယ်။" },
+      { sp: "山田一郎[やまだいちろう]", jp: "いらっしゃい。どうぞ お上[あ]がり ください。", mm: "ကြွပါခင်ဗျာ။ အိမ်ထဲ ဝင်ပါခင်ဗျာ။" },
+      { sp: "サントス", jp: "失礼[しつれい]します。", mm: "ခွင့်ပြုပါခင်ဗျာ။" },
+      { sp: "山田友子[やまだともこ]", jp: "コーヒーは いかがですか。", mm: "ကော်ဖီ သုံးဆောင်ပါဦးမလားရှင်။" },
+      { sp: "マリア", jp: "ありがとうございます。", mm: "ကျေးဇူးတင်ပါတယ်ရှင်။" },
+      { sp: "山田友子[やまだともこ]", jp: "どうぞ。", mm: "သုံးဆောင်ပါရှင်။" },
+      { sp: "マリア", jp: "いただきます。", mm: "သုံးဆောင်ပါမယ်ရှင်။" },
+      { sp: "マリア", jp: "このスプーン、すてきですね。", mm: "ဒီဇွန်းလေး အရမ်းလှတာပဲနော်။" },
+      { sp: "山田友子[やまだともこ]", jp: "ええ。会社[かいしゃ]の 人[ひと]に もらいました。メキシコの お土産[みやげ]です。", mm: "ဟုတ်ကဲ့။ ကုမ္ပဏီက လုပ်ဖော်ကိုင်ဖက်ဆီက ရထားတာပါ။ မက္ကဆီကို အမှတ်တရလက်ဆောင်ပါ။" }
+    ],
+    renshuA: [
+      { num: 1, prefix: "わたしは", slots: ["はし", "スプーンと フォーク", "ナイフと フォーク", "何[なん]"], suffix: "で ごはんを 食[た]べますか。", explain: "【道具 で 動詞】 ကိရိယာတန်ဆာပလာများကို အသုံးပြုပြီး ပြုလုပ်ရာတွင် で (ဖြင့်) ကို သုံးပါသည်။" },
+      { num: 3, prefix: "わたしは", slots: ["佐藤[さとう]さん", "友達[ともだち]", "彼[かれ]", "だれ"], suffix: "に チョコレートを あげますか。", explain: "【人 に あげます / 貸します / 教えます】 လက်ခံသူပုဂ္ဂိုလ်နောက်တွင် に ကို သုံးပါသည်။" },
+      { num: 4, prefix: "わたしは", slots: ["ワットさん", "先生[せんせい]", "会社[かいしゃ]の人[ひと]", "だれ"], suffix: "に（から）本[ほん]を もらいましたか。", explain: "【人 に（から）もらいます / 借ります / 習います】 ပေးသူပုဂ္ဂိုလ်နောက်တွင် に သို့မဟုတ် から ကို သုံးပါသည်။" },
+      { num: 5, prefix: "もう 荷物[にもつ]を 送[おく]りましたか。", slots: ["……はい、もう 送[おく]りました。", "……いいえ、まだです。"], suffix: "", explain: "【もう 〜ましたか】 ပြီးပြီဆိုလျှင် はい、もう 〜ました ဟု ဖြေပြီး၊ မပြီးသေးလျှင် いいえ、まだです ဟု ဖြေရပါသည်။" }
+    ],
+    renshuB: [
+      { icon: "🥢🖊️✂️🍴📱", caption: "2. これは 日本語[にほんご]で 何[なん]ですか", desc: "1) パンチ / 2) セロテープ / 3) ホッチキス / 4) 消しゴム", q: "2. 1)〜4) の 文房具[ぶんぼうぐ]は 日本語[にほんご]で 何[なん]ですか。", a: "1) 「パンチ」です。 / 2) 「セロテープ」です。 / 3) 「ホッチキス」です。 / 4) 「消[け]しゴム」です。" },
+      { icon: "🎁📚📞✉️", caption: "3 & 4. あげます・貸[か]します / もらいます・借[か]ります", desc: "3. 1) イーさん(本を貸す) / 2) 太郎ちゃん(英語を教える) / 3) 母(手紙を書く) / 4) シュミットさん(電話をかける)", q: "3. 1)〜4) の 文[ぶん]を 作[つく]って ください。", a: "1) イーさんに 本[ほん]を 貸[か]します。 / 2) 太郎[たろう]ちゃんに 英語[えいご]を 教[おし]えます。 / 3) 母[はは]に 手紙[てがみ]を 書[か]きます。 / 4) シュミットさんに 電話[でんわ]を かけます。" }
+    ],
+    renshuC: [
+      { num: 1, icon: "✂️✏️📱", caption: "練習[れんしゅう]C 1：日本語[にほんご]で 何[なん]ですか", dialogue: "A: これは 日本語[にほんご]で 何[なん]ですか。 / B: 「はさみ」です。\nA: 「は・さ・み」ですか。 / B: はい、そうです。", variations: ["1) 【消[け]しゴム】", "2) 【携帯[けいたい]】"] },
+      { num: 2, icon: "⌚👔👜", caption: "練習[れんしゅう]C 2：プレゼントの 話[はなし]", dialogue: "A: その時計[とけい]、すてきですね。 / B: ありがとうございます。誕生日[たんじょうび]に 父[ちち]に もらいました。 / A: いいですね。", variations: ["1) 【そのネクタイ・友達[ともだち]】", "2) 【そのかばん・彼女[かのじょ]】"] },
+      { num: 3, icon: "🎬🍱📝", caption: "練習[れんしゅう]C 3：もう 〜ましたか", dialogue: "A: もう あの映画[えいが]を 見[み]ましたか。 / B: いいえ、まだです。\nA: じゃ、いっしょに 見[み]ませんか。 / B: ええ、いいですね。", variations: ["1) 【昼[ひる]ごはんを 食[た]べましたか】", "2) 【宿題[しゅくだい]を しましたか】"] }
+    ],
+    readingPassage: {
+      title: "問題7 読解長文：土曜日[どようび]と 日曜日[にちようび] (ミラーさん)",
+      text: "けさ 図書館[としょかん]へ 行[い]きました。図書館[としょかん]で 太郎[たろう]ちゃんに 会[あ]いました。太郎[たろう]ちゃんと いっしょに ビデオを 見[み]ました。わたしは 旅行[りょこう]の 本[ほん]を 借[か]りました。\nあしたは 日曜日[にちようび]です。朝[あさ] 旅行[りょこう]の 本[ほん]を 読[よ]みます。午後[ごご] デパートへ 行[い]きます。花[はな]を 買[か]います。母[はは]の 誕生日[たんじょうび]の プレゼントです。"
+    },
+    mondai: [
+      { q: "問題4-1: 学生[がくせい]（ ）英語[えいご]を 教[おし]えます。", opts: ["に", "を", "で", "から"], ans: 0 },
+      { q: "問題4-2: 先生[せんせい]（ ）辞書[じしょ]を 借[か]りました。", opts: ["を", "に", "で", "へ"], ans: 1 },
+      { q: "問題4-3: 家族[かぞく]（ ）荷物を 送[おく]ります。", opts: ["に", "を", "で", "から"], ans: 0 },
+      { q: "問題4-4: 父[ちち]（ ）時計[とけい]を もらいました。", opts: ["を", "に", "で", "へ"], ans: 1 },
+      { q: "問題5-1: もう 大阪城[おおさかじょう]へ 行[い]きましたか。……いいえ、（ ）。", opts: ["まだです", "もうです", "行[い]きました", "そうです"], ans: 0 },
+      { q: "問題6-1: わたしは はし（ ）ごはんを 食[た]べます。", opts: ["に", "で", "を", "と"], ans: 1 },
+      { q: "問題6-2: メール（ ）レポートを 送[おく]りました。", opts: ["で", "に", "を", "から"], ans: 0 },
+      { q: "問題6-3: 「さようなら」は 英語[えいご]（ ）何[なん]ですか。", opts: ["に", "で", "を", "の"], ans: 1 },
+      { q: "問題7-1 (長文): きょうは 土曜日[どようび]ですか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 0 },
+      { q: "問題7-2 (長文): ミラーさんは 太郎[たろう]ちゃんと けさ 図書館[としょかん]へ 行[い]きましたか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 1 },
+      { q: "問題7-3 (長文): ミラーさんは 図書館[としょかん]で 旅行[りょこう]の 本[ほん]を 読[よ]みましたか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 1 },
+      { q: "問題7-4 (長文): ミラーさんは お母[かあ]さんに 花[はな]を あげますか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 0 }
+    ]
+  },
+  {
+    num: 8,
+    title: "第8課：そろそろ 失礼[しつれい]します (နာမဝိသေသန い/な များ)",
+    bunkei: [
+      { jp: "桜[さくら]は きれいです。", mm: "ချယ်ရီပန်းသည် လှပပါသည်။" },
+      { jp: "富士山[ふじさん]は 高[たか]いです。", mm: "ဖူဂျီတောင်သည် မြင့်မားပါသည်။" },
+      { jp: "桜[さくら]は きれいな 花[はな]です。", mm: "ချယ်ရီပန်းသည် လှပသော ပန်း ဖြစ်ပါသည်။" },
+      { jp: "富士山[ふじさん]は 高[たか]い 山[やま]です。", mm: "ဖူဂျီတောင်သည် မြင့်မားသော တောင် ဖြစ်ပါသည်။" }
+    ],
+    reibun: [
+      { jp: "大阪[おおさか]は にぎやかですか。……はい、にぎやかです。", mm: "အိုဆာကာသည် စည်ကားပါသလား။ ...ဟုတ်ကဲ့၊ စည်ကားပါသည်။" },
+      { jp: "さくら大学[だいがく]は 有名[ゆうめい]ですか。……いいえ、有名[ゆうめい]じゃ ありません。", mm: "ဆာကူရာတက္ကသိုလ်သည် နာမည်ကြီးပါသလား။ ...ဟင့်အင်း၊ နာမည်မကြီးပါ။" },
+      { jp: "ペキンは 今[いま] 寒[さむ]いですか。……はい、とても 寒[さむ]いです。", mm: "ပေကျင်းသည် အခု အေးပါသလား။ ...ဟုတ်ကဲ့၊ အရမ်းအေးပါသည်။" },
+      { jp: "シャンハイも 寒[さむ]いですか。……いいえ、あまり 寒[さむ]くないです。", mm: "ရှန်ဟိုင်းလည်း အေးပါသလား။ ...ဟင့်အင်း၊ သိပ်မအေးပါ။" },
+      { jp: "大学[だいがく]の 寮[りょう]は どうですか。……古[ふる]いですが、便利[べんり]です。", mm: "တက္ကသိုလ်အဆောင်က ဘယ်လိုနေလဲ။ ...ဟောင်းပေမယ့် အဆင်ပြေပါတယ်။" },
+      { jp: "きのう 松本[まつもと]さんの うちへ 行[い]きました。……どんな うちですか。……きれいな うちです。そして、大[おお]きい うちです。", mm: "မနေ့က မဆွတ်မိုတိုစံ အိမ်သွားခဲ့တယ်။ ...ဘယ်လို အိမ်လဲ။ ...လှပတဲ့ အိမ်ပါ။ ပြီးတော့ ကြီးမားတဲ့ အိမ်ပါ။" }
+    ],
+    kaiwaTitle: "会話[かいわ]：そろそろ 失礼[しつれい]します",
+    kaiwa: [
+      { sp: "山田一郎[やまだいちろう]", jp: "マリアさん、日本[にほん]の 生活[せいかつ]は どうですか。", mm: "မာရီယာစံ၊ ဂျပန်က နေထိုင်မှုဘဝ ဘယ်လိုနေပါသလဲ။" },
+      { sp: "マリア", jp: "毎日[まいにち] とても 楽[たの]しいです。", mm: "နေ့တိုင်း အရမ်း ပျော်စရာကောင်းပါတယ်။" },
+      { sp: "山田一郎[やまだいちろう]", jp: "そうですか。サントスさん、お仕事[しごと]は どうですか。", mm: "ဟုတ်ကဲ့လား။ ဆန်းတို့စ်စံ၊ အလုပ်အကိုင်ရော ဘယ်လိုနေလဲ။" },
+      { sp: "サントス", jp: "そうですね。忙[いそが]しいですが、おもしろいです。", mm: "အင်းနော်။ အလုပ်ကတော့ များပေမယ့် စိတ်ဝင်စားဖို့ ကောင်းပါတယ်။" },
+      { sp: "山田友子[やまだともこ]", jp: "コーヒー、もう 一杯[いっぱい] いかがですか。", mm: "ကော်ဖီ နောက်တစ်ခွက်လောက် သုံးဆောင်ပါဦးမလား။" },
+      { sp: "マリア", jp: "いいえ、けっこうです。", mm: "ရပါပြီရှင်၊ တော်ပါပြီ။" },
+      { sp: "サントス", jp: "あ、もう 6時[じ]ですね。そろそろ 失礼[しつれい]します。", mm: "အာ၊ ၆ နာရီတောင် ထိုးပြီပဲ။ ပြန်ခွင့်ပြုပါဦးခင်ဗျာ။" },
+      { sp: "山田一郎[やまだいちろう]", jp: "そうですか。", mm: "ဟုတ်ကဲ့လား။" },
+      { sp: "マリア", jp: "きょうは どうも ありがとうございました。", mm: "ဒီနေ့အတွက် ကျေးဇူးအများကြီး တင်ပါတယ်ရှင်။" },
+      { sp: "山田友子[やまだともこ]", jp: "いいえ。また いらっしゃって ください。", mm: "ရပါတယ်ရှင်။ နောက်လည်း ထပ်လာလည်ပါဦးနော်။" }
+    ],
+    renshuA: [
+      { num: 1, prefix: "この町[まち]は", slots: ["きれいです。", "にぎやかです。", "おもしろいです。", "いいです。", "どうですか。"], suffix: "", explain: "【な形容詞 / い形容詞】 နာမဝိသေသန ၂ မျိုးရှိပါသည်- な-adj နှင့် い-adj တို့ ဖြစ်ပါသည်။" },
+      { num: 2, prefix: "な形容詞[けいようし]の 否定[ひてい]：", slots: ["きれいです → きれい じゃ ありません", "元気[げんき]です → 元気[げんき] じゃ ありません", "にぎやかです → にぎやか じゃ ありません"], suffix: "", explain: "【な形容詞 じゃ ありません】 な-adj ကို အငြင်းလုပ်လိုလျှင် ～じゃ ありません ကို သုံးရပါသည်။" },
+      { num: 3, prefix: "い形容詞[けいようし]の 否定[ひてい]：", slots: ["高[たか]いです → 高[たか]く ないです", "おいしいです → おいしく ないです", "いいです → よく ないです"], suffix: "", explain: "【い形容詞 〜くないです】 い-adj ကို အငြင်းလုပ်လိုလျှင် ～くないです ပြောင်းရပါသည်။ いい သည် よくないです ဟု ပြောင်းပါသည်။" },
+      { num: 4, prefix: "奈良[なら]は", slots: ["静[しず]かな", "有名[ゆうめい]な", "古[ふる]い", "いい", "どんな"], suffix: "町[まち]ですか。", explain: "【な形容詞 ＋ な ＋ 名詞 / い形容詞 ＋ 名詞】 နာမ်၏ ရှေ့တွင် အထူးပြုလိုပါက な-adj နောက်တွင် な ထည့်ရပါသည်။" }
+    ],
+    renshuB: [
+      { icon: "👨👩🗻☀️", caption: "3. い形容詞[けいようし]の 否定[ひてい]", desc: "1) ミラーさん・忙しい / 2) 日本語・易しい / 3) このお茶・熱い / 4) この辞書・いい", q: "3. 1)〜4) を 否定文[ひていぶん]に して ください。", a: "1) ミラーさんは 忙[いそが]しくないです。 / 2) 日本語[にほんご]は 易[やさ]しくないです。 / 3) このお茶[ちゃ]は 熱[あつ]くないです。 / 4) この辞書[じしょ]は よくないです。" },
+      { icon: "🚇🚗🏫🍱", caption: "5. 〜は どうですか (そして / 〜が、〜)", desc: "1) 会社の寮(新しい、きれい) / 2) 先生(親切、おもしろい) / 3) 日本の食べ物(おいしい、高い) / 4) 日本の生活(忙しい、おもしろい)", q: "5. 1)〜4) について 答[こた]えて ください。", a: "1) 新[あたら]しいです。そして、きれいです。 / 2) 親切[しんせつ]です。そして、おもしろいです。 / 3) おいしいですが、高[たか]いです。 / 4) 忙[いそが]しいですが、おもしろいです。" }
+    ],
+    renshuC: [
+      { num: 1, icon: "💼🏠🏫", caption: "練習[れんしゅう]C 1：近況[きんきょう]を 聞[き]く", dialogue: "A: お元気[げんき]ですか。 / B: はい、元気[げんき]です。\nA: お仕事[しごと]は どうですか。 / B: そうですね。忙[いそが]しいですが、おもしろいです。", variations: ["1) 【新[あたら]しい うち・狭[せま]い・きれい】", "2) 【大学[だいがく]の 寮[りょう]・古[ふる]い・便利[べんり]】"] },
+      { num: 2, icon: "👜📕☂️", caption: "練習[れんしゅう]C 2：物[もの]を 特定[とくてい]する", dialogue: "A: すみません。そのかばんを 見[み]せて ください。 / B: これですか。\nA: いいえ、その赤[あか]いかばんです。 / B: はい、どうぞ。", variations: ["1) 【その辞書[じしょ]・大[おお]きい辞書[じしょ]】", "2) 【その傘[かさ]・青[あお]い傘[かさ]】"] },
+      { num: 3, icon: "🏯⛩️🌳", caption: "練習[れんしゅう]C 3：旅行[りょこう]の 感想[かんそう]", dialogue: "A: 先週[せんしゅう] 金閣寺[きんかくじ]へ 行[い]きました。 / B: そうですか。どんな 所[ところ]ですか。\nA: きれいな 所[ところ]ですよ。写真[しゃしん]を 見[み]ますか。 / B: ええ。見[み]せて ください。", variations: ["1) 【長崎[ながさき]・おもしろい所[ところ]】", "2) 【奈良公園[ならこうえん]・静[しず]かな所[ところ]】"] }
+    ],
+    readingPassage: {
+      title: "問題7 読解長文：ワット先生[せんせい]",
+      text: "ワットさんは さくら大学[だいがく]の 英語[えいご]の 先生[せんせい]です。毎日[まいにち] 赤[あか]い 車[くるま]で 大学[だいがく]へ 行[い]きます。さくら大学[だいがく]は 大[おお]きい 大学[だいがく]では ありませんが、いい 大学[だいがく]です。ワットさんは いつも 食堂[しょくどう]で 昼[ひる]ごはんを 食[た]べます。食堂[しょくどう]は 12時[じ]から 1時[じ]まで とても にぎやかです。食堂[しょくどう]の 食[た]べ物[もの]は おいしいです。そして、安[やす]いです。大学[だいがく]の 仕事[しごと]は 忙[いそが]しいですが、楽[たの]しいです。"
+    },
+    mondai: [
+      { q: "問題4-1: あした 暇[ひま]ですか。……いいえ、（ ）です。", opts: ["忙[いそが]しい", "古[ふる]い", "小[ちい]さい", "易[やさ]しい"], ans: 0 },
+      { q: "問題4-2: あなたの 会社[かいしゃ]は 新[あたら]しいですか。……いいえ、（ ）です。", opts: ["古[ふる]い", "小[ちい]さい", "易[やさ]しい", "忙[いそが]しい"], ans: 0 },
+      { q: "問題5-1: あなたの パソコンは 新[あたら]しいですか。……いいえ、（ ）。古[ふる]いです。", opts: ["新[あたら]しくないです", "新[あたら]しいじゃありません", "新[あたら]しないです", "新[あたら]しいくないです"], ans: 0 },
+      { q: "問題5-2: イギリスは 今[いま] 暑[あつ]いですか。……いいえ、あまり（ ）。", opts: ["暑[あつ]くないです", "暑[あつ]いじゃありません", "暑[あつ]くない", "暑[あつ]いです"], ans: 0 },
+      { q: "問題5-3: 大阪[おおさか]は 静[しず]かですか。……いいえ、（ ）。とても にぎやかです。", opts: ["静[しず]かじゃありません", "静[しず]かくないです", "静[しず]かないです", "静[しず]かです"], ans: 0 },
+      { q: "問題6-1: インドネシアは（ ）国[くに]です。", opts: ["暑[あつ]い", "暑[あつ]いな", "暑[あつ]いの", "暑[あつ]いく"], ans: 0 },
+      { q: "問題6-2: 富士山[ふじさん]は（ ）山[やま]です。", opts: ["有名[ゆうめい]", "有名[ゆうめい]な", "有名[ゆうめい]い", "有名[ゆうめい]の"], ans: 1 },
+      { q: "問題6-4: 山[やま]で（ ）花[はな]を 見[み]ました。", opts: ["きれい", "きれいな", "きれいく", "きれいの"], ans: 1 },
+      { q: "問題7-1 (長文): さくら大学[だいがく]は 大[おお]きい 大学[だいがく]ですか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 1 },
+      { q: "問題7-2 (長文): 食堂[しょくどう]の 食[た]べ物[もの]は おいしいですか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 0 },
+      { q: "問題7-3 (長文): 大学[だいがく]の 仕事[しごと]は 忙[いそが]しいですが、楽[たの]しいですか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 0 }
+    ]
+  },
+  {
+    num: 9,
+    title: "第9課：残念[ざんねん]ですが (ကြိုက်နှစ်သက်မှု・နားလည်မှု နှင့် အကြောင်းပြချက် から)",
+    bunkei: [
+      { jp: "わたしは イタリア料理[りょうり]が 好[す]きです。", mm: "ကျွန်တော်သည် အီတလီအစားအစာကို ကြိုက်နှစ်သက်ပါသည်။" },
+      { jp: "わたしは 日本語[にほんご]が 少[すこ]し わかります。", mm: "ကျွန်တော်သည် ဂျပန်စာကို နည်းနည်း နားလည်ပါသည်။" },
+      { jp: "きょうは 子[こ]どもの 誕生日[たんじょうび]ですから、早[はや]く 帰[かえ]ります。", mm: "ဒီနေ့သည် ကလေး၏ မွေးနေ့ ဖြစ်သောကြောင့် စောစော ပြန်ပါမည်။" }
+    ],
+    reibun: [
+      { jp: "お酒[さけ]が 好[す]きですか。……いいえ、好[す]きじゃ ありません。", mm: "အရက် ကြိုက်ပါသလား။ ...ဟင့်အင်း၊ မကြိုက်ပါ။" },
+      { jp: "どんな スポーツが 好[す]きですか。……サッカーが 好[す]きです。", mm: "ဘယ်လို အားကစားမျိုးကို ကြိုက်သလဲ။ ...ဘောလုံးကစားခြင်းကို ကြိုက်ပါသည်။" },
+      { jp: "カリナさんは 絵[え]が 上手[じょうず]ですか。……はい、とても 上手[じょうず]です。", mm: "ကာရီနာစံသည် ပန်းချီဆွဲ တော်ပါသလား။ ...ဟုတ်ကဲ့၊ အရမ်းတော်ပါသည်။" },
+      { jp: "田中[たなか]さんは インドネシア語[ご]が わかりますか。……いいえ、全然[ぜんぜん] わかりません。", mm: "တာနာကစံသည် အင်ဒိုနီးရှားဘာသာစကား နားလည်ပါသလား။ ...ဟင့်အင်း၊ လုံးဝ နားမလည်ပါ။" },
+      { jp: "細[こま]かい お金[かね]が ありますか。……いいえ、ありません。", mm: "ပိုက်ဆံအကြွေ ရှိပါသလား။ ...ဟင့်အင်း၊ မရှိပါ။" },
+      { jp: "毎朝[まいあさ] 新聞[しんぶん]を 読[よ]みますか。……いいえ、時間[じかん]が ありませんから、読[よ]みません。", mm: "မနက်တိုင်း သတင်းစာ ဖတ်ပါသလား။ ...ဟင့်အင်း၊ အချိန်မရှိသောကြောင့် မဖတ်ပါ။" },
+      { jp: "どうして きのう 早[はや]く 帰[かえ]りましたか。……用事[ようじ]が ありましたから。", mm: "ဘာကြောင့် မနေ့က စောစော ပြန်ခဲ့တာလဲ။ ...ကိစ္စလေး ရှိခဲ့သောကြောင့်ပါ။" }
+    ],
+    kaiwaTitle: "会話[かいわ]：残念[ざんねん]ですが",
+    kaiwa: [
+      { sp: "木村[きむら]", jp: "はい。", mm: "ဟုတ်ကဲ့။" },
+      { sp: "ミラー", jp: "木村[きむら]さんですか。ミラーです。", mm: "ကီမူရာစံလားခင်ဗျာ။ မီလာ ပါ။" },
+      { sp: "木村[きむら]", jp: "ああ、ミラーさん、こんばんは。お元気[げんき]ですか。", mm: "အာ၊ မီလာစံ၊ မင်္ဂလာညချမ်းပါ။ နေကောင်းရဲ့လားရှင်။" },
+      { sp: "ミラー", jp: "ええ、元気[げんき]です。あのう、木村[きむら]さん、クラシックの コンサート、いっしょに いかがですか。", mm: "ဟုတ်ကဲ့၊ နေကောင်းပါတယ်။ ဟိုလေ၊ ကီမူရာစံ၊ ဂန္ထဝင်ဂီတဖျော်ဖြေပွဲ အတူတူ သွားကြည့်ရင် ဘယ်လိုလဲခင်ဗျာ။" },
+      { sp: "木村[きむら]", jp: "いいですね。いつですか。", mm: "ကောင်းသားပဲ။ ဘယ်တော့လဲရှင်။" },
+      { sp: "ミラー", jp: "来週[らいしゅう]の 金曜日[きんようび]の 晩[ばん]です。", mm: "နောက်အပတ် သောကြာနေ့ ညပါ။" },
+      { sp: "木村[きむら]", jp: "金曜日[きんようび]ですか。金曜日[きんようび]の 晩[ばん]は ちょっと……。", mm: "သောကြာနေ့လား။ သောကြာနေ့ ညကတော့ နည်းနည်း...။" },
+      { sp: "ミラー", jp: "だめですか。", mm: "မရဘူးလားခင်ဗျာ။" },
+      { sp: "木村[きむら]", jp: "ええ、残念[ざんねん]ですが、友達[ともだち]と 約束[やくそく]が ありますから、……。", mm: "ဟုတ်ကဲ့၊ စိတ်မကောင်းပေမယ့် သူငယ်ချင်းနဲ့ ချိန်းထားတာ ရှိနေလို့ပါရှင်...။" },
+      { sp: "ミラー", jp: "そうですか。また 今度[こんど] お願[ねが]いします。", mm: "ဟုတ်ကဲ့လား။ နောက်တစ်ခါမှပဲ ဖိတ်ခေါ်ပါရစေခင်ဗျာ။" },
+      { sp: "木村[きむら]", jp: "ええ。また 今度[こんど] お願[ねが]いします。", mm: "ဟုတ်ကဲ့။ နောက်တစ်ခါမှပဲ ခေါ်ပါနော်။" }
+    ],
+    renshuA: [
+      { num: 1, prefix: "わたしは", slots: ["映画[えいが]", "スポーツ", "韓国料理[かんこくりょうり]"], suffix: "が 好[す]きです。", explain: "【N が 好[す]きです / 嫌[きら]いです】 ကြိုက်နှစ်သက်ခြင်း (好き)၊ မုန်းတီးခြင်း (嫌い) ရှေ့တွင် を မသုံးဘဲ が ကို အမြဲသုံးရပါသည်။" },
+      { num: 2, prefix: "サントスさんは", slots: ["サッカー", "料理[りょうり]", "日本語[にほんご]"], suffix: "が 上手[じょうず]です。", explain: "【N が 上手[じょうず]です / 下手[へた]です】 ကျွမ်းကျင်တော်တတ်ခြင်း (上手)၊ ညံ့ဖျင်းခြင်း (下手) ရှေ့တွင်လည်း が ကို အသုံးပြုရပါသည်။" },
+      { num: 3, prefix: "わたしは", slots: ["ひらがな", "漢字[かんじ]", "日本語[にほんご]"], suffix: "が わかります。", explain: "【N が わかります】 わかります (နားလည်သည်) ရှေ့တွင် が ကို သုံးရပါသည်။" },
+      { num: 5, prefix: "", slots: ["忙[いそが]しいです から、テレビを 見[み]ません。", "日本語[にほんご]が わかりません から、テレビを 見[み]ません。", "時間[じかん]が ありません から、テレビを 見[み]ません。"], suffix: "", explain: "【理由 から、結果】 から သည် 'သောကြောင့်' ဟု အဓိပ္ပာယ်ရပြီး အကြောင်းရင်းမေးလိုလျှင် どうして ဖြင့် မေးပါသည်။" }
+    ],
+    renshuB: [
+      { icon: "🎤💃🎾🍳🎨", caption: "3. 〜が 上手[じょうず]です", desc: "1) マリア(ダンス・上手) / 2) 松本(テニス・上手じゃない) / 3) 山田(料理・あまり上手じゃない) / 4) カリナ(絵・とても上手)", q: "3. 1) マリアさん / 2) 松本[まつもと]さん / 3) 山田[やまだ]さん / 4) カリナさん", a: "1) マリアさんは ダンスが 上手[じょうず]です。 / 2) 松本[まつもと]さんは テニスが 上手[じょうず]じゃ ありません。 / 3) 山田[やまだ]さんは 料理[りょうり]が あまり 上手[じょうず]じゃ ありません。 / 4) カリナさんは 絵[え]が とても 上手[じょうず]です。" },
+      { icon: "🚕📺🇯🇵💐📷", caption: "8. どうして 〜か。……〜から。", desc: "1) 料理を習います(料理が下手です) / 2) ご主人はテニスをしません(夫はスポーツが嫌いです) / 3) タイ語の本を買いました(来月タイへ行きます) / 4) きのう神戸へ行きませんでした(仕事がたくさんありました)", q: "8. 1)〜4) の 質問[しつもん]と 答[こた]えを 作[つく]って ください。", a: "1) どうして料理[りょうり]を習[なら]いますか。…料理[りょうり]が下手[へた]ですから。 / 2) どうしてご主人[しゅじん]はテニスをしませんか。…夫[おっと]はスポーツが嫌[きら]いですから。 / 3) どうしてタイ語[ご]の本[ほん]を買[か]いましたか。…来月[らいげつ]タイへ行[い]きますから。 / 4) どうしてきのう神戸[こうべ]へ行[い]きませんでしたか。…仕事[しごと]がたくさんありましたから。" }
+    ],
+    renshuC: [
+      { num: 1, icon: "🍝🎾🖼️", caption: "練習[れんしゅう]C 1：好[す]きなものと 誘[さそ]い", dialogue: "A: イタリア料理[りょうり]が 好[す]きですか。 / B: ええ、好[す]きです。\nA: じゃ、日曜日[にちようび] いっしょに 食[た]べませんか。 / B: いいですね。", variations: ["1) 【テニス・します】", "2) 【絵[え]・美術館[びじゅつかん]へ見[み]に行[い]きます】"] },
+      { num: 2, icon: "🧽🪙📖", caption: "練習[れんしゅう]C 2：物[もの]を 借[か]りる", dialogue: "A: すみません。消[け]しゴム、ありますか。 / B: ええ、ありますよ。\nA: ちょっと 貸[か]して ください。 / B: いいですよ。どうぞ。", variations: ["1) 【細[こま]かい お金[かね]】", "2) 【辞書[じしょ]】"] },
+      { num: 3, icon: "🎵⚾🎬", caption: "練習[れんしゅう]C 3：誘[さそ]いを 断[ことわ]る", dialogue: "A: コンサートの チケットを もらいました。いっしょに 行[い]きませんか。 / B: いつですか。\nA: 来週[らいしゅう]の 土曜日[どようび]です。 / B: 土曜日[どようび]ですか。残念[ざんねん]ですが、仕事[しごと]が ありますから。 / A: そうですか。", variations: ["1) 【野球[やきゅう]のチケット・用事[ようじ]があります】", "2) 【映画[えいが]のチケット・約束[やくそく]があります】"] }
+    ],
+    readingPassage: {
+      title: "問題7 読解長文：山田[やまだ]さんと ダンス",
+      text: "山田[やまだ]さんは ダンスが 好[す]きです。毎晩[まいばん] ダンスの 学校[がっこう]へ 行[い]きます。ダンスの 先生[せんせい]は きれいな 人[ひと]です。山田[やまだ]さんは 上手[じょうず]では ありませんが、きれいな 先生[せんせい]に 習[なら]いますから、毎日[まいにち] 楽[たの]しいです。\n先生[せんせい]の 誕生日[たんじょうび]に コンサートの チケットを あげました。先生[せんせい]は 友達[ともだち]と 行[い]きました。山田[やまだ]さんは とても 残念[ざんねん]です。"
+    },
+    mondai: [
+      { q: "問題3-1: マリアさんは 漢字[かんじ]が（ ）わかりません。", opts: ["とても", "よく", "たくさん", "全然[ぜんぜん]"], ans: 3 },
+      { q: "問題3-2: あの人[ひと]は お金[かね]が（ ）あります。", opts: ["全然[ぜんぜん]", "たくさん", "よく", "いつも"], ans: 1 },
+      { q: "問題3-3: このパンは（ ）おいしいです。", opts: ["全然[ぜんぜん]", "とても", "たくさん", "よく"], ans: 1 },
+      { q: "問題4-1: 松本[まつもと]さんの 奥[おく]さんは（ ）人[ひと]ですか。……親切[しんせつ]な 人[ひと]です。", opts: ["どんな", "どなた", "どうして", "なに"], ans: 0 },
+      { q: "問題4-2: （ ）あの店[みせ]で ワインを 買[か]いますか。……安[やす]いですから。", opts: ["いつ", "どこで", "どうして", "どんな"], ans: 2 },
+      { q: "問題4-3: カリナさんは（ ）料理[りょうり]が 好[す]きですか。……韓国料理[かんこくりょうり]が 好[す]きです。", opts: ["どんな", "どうして", "だれ", "どこ"], ans: 0 },
+      { q: "問題6-1: マリアさんは ダンス（ ）上手[じょうず]です。", opts: ["を", "が", "に", "で"], ans: 1 },
+      { q: "問題6-2: わたしは タイ語[ご]（ ）わかりません。", opts: ["を", "に", "が", "で"], ans: 2 },
+      { q: "問題6-4: あした 忙[いそが]しいです（ ）、どこも 行[い]きません。", opts: ["から", "が", "に", "を"], ans: 0 },
+      { q: "問題7-1 (長文): 山田[やまだ]さんは 毎日[まいにち] ダンスの 学校[がっこう]へ 行[い]きますから、ダンスが 上手[じょうず]ですか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 1 },
+      { q: "問題7-2 (長文): 山田[やまだ]さんは きれいな 先生[せんせい]に ダンスを 習[なら]いますか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 0 },
+      { q: "問題7-3 (長文): 先生[せんせい]は 山田[やまだ]さんに コンサートの チケットを もらいましたか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 0 },
+      { q: "問題7-4 (長文): 山田[やまだ]さんは 先生[せんせい]と いっしょに 音楽[おんがく]を 聞[き]きましたか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 1 }
+    ]
+  },
+  {
+    num: 10,
+    title: "第10課：ナンプラー、ありますか (သက်မဲ့ あります နှင့် သက်ရှိ います)",
+    bunkei: [
+      { jp: "あそこに コンビニが あります。", mm: "ဟိုမှာ စတိုးဆိုင် ရှိပါသည်။" },
+      { jp: "ロビーに 佐藤[さとう]さんが います。", mm: "ဧည့်ခန်းဆောင်တွင် ဆာတိုးစံ ရှိပါသည်။" },
+      { jp: "東京[とうきょう]ディズニーランドは 千葉県[ちばけん]に あります。", mm: "တိုကျိုဒစ္စနေးလန်းသည် ချိဘခရိုင်တွင် ရှိပါသည်။" },
+      { jp: "家族[かぞく]は ニューヨークに います。", mm: "မိသားစုသည် နယူးယောက်တွင် ရှိပါသည်။" }
+    ],
+    reibun: [
+      { jp: "このビルに ATMが ありますか。……はい、2階[かい]に あります。", mm: "ဒီအဆောက်အအုံမှာ ATM စက် ရှိပါသလား။ ...ဟုတ်ကဲ့၊ ၂ ထပ်မှာ ရှိပါသည်။" },
+      { jp: "あそこに 男[おとこ]の 人[ひと]が いますね。あの人[ひと]は だれですか。……IMCの 松本[まつもと]さんです。", mm: "ဟိုမှာ အမျိုးသားတစ်ယောက် ရှိနေတယ်နော်။ အဲဒီလူက ဘယ်သူလဲ။ ...IMC က မဆွတ်မိုတိုစံပါ။" },
+      { jp: "庭[にわ]に だれが いますか。……だれも いません。猫[ねこ]が います。", mm: "ခြံထဲမှာ ဘယ်သူ ရှိပါသလဲ။ ...ဘယ်သူမှ မရှိပါ။ ကြောင်လေး ရှိပါသည်။" },
+      { jp: "箱[はこ]の 中[なか]に 何[なに]が ありますか。……古[ふる]い 手紙[てがみ]や 写真[しゃしん][など]が あります。", mm: "သေတ္တာထဲမှာ ဘာတွေ ရှိပါသလဲ။ ...စာအဟောင်းတွေနဲ့ ဓာတ်ပုံတွေ စသည်ဖြင့် ရှိပါသည်။" },
+      { jp: "郵便局[ゆうびんきょく]は どこに ありますか。……駅[えき]の 近[ちか]くです。銀行[ぎんこう]の 前[まえ]に あります。", mm: "စာတိုက်က ဘယ်မှာ ရှိပါသလဲ။ ...ဘူတာရုံ အနီးမှာပါ။ ဘဏ်ရဲ့ အရှေ့မှာ ရှိပါသည်။" },
+      { jp: "ミラーさんは どこに いますか。……会議室[かいぎしつ]に います。", mm: "မီလာစံ ဘယ်မှာ ရှိပါသလဲ။ ...အစည်းအဝေးခန်းထဲမှာ ရှိပါသည်။" }
+    ],
+    kaiwaTitle: "会話[かいわ]：ナンプラー、ありますか",
+    kaiwa: [
+      { sp: "ミラー", jp: "すみません。アジアストアは どこですか。", mm: "တစ်ဆိတ်လောက်ပါ။ အာရှစတိုးဆိုင်က ဘယ်မှာပါလဲ။" },
+      { sp: "女[おんな]の 人[ひと]", jp: "アジアストアですか。あそこに 白[しろ]い ビルが ありますね。あの ビルの 中[なか]です。", mm: "အာရှစတိုးဆိုင်လား။ ဟိုမှာ အဖြူရောင် အဆောက်အအုံ ရှိတယ်နော်။ အဲဒီအဆောက်အအုံ အထဲမှာပါ။" },
+      { sp: "ミラー", jp: "そうですか。どうも すみません。", mm: "ဟုတ်ကဲ့လား။ ကျေးဇူးအများကြီး တင်ပါတယ်။" },
+      { sp: "女[おんな]の 人[ひと]", jp: "いいえ。", mm: "ရပါတယ်ရှင်။" },
+      { sp: "ミラー", jp: "あのう、ナンプラー、ありますか。", mm: "ဟိုလေ၊ ငံပြာရည် (Nam Pla) ရှိပါသလားခင်ဗျာ။" },
+      { sp: "店員[てんいん]", jp: "はい。あちらに タイ料理[りょうり]の コーナーが あります。ナンプラーは いちばん 下[した]です。", mm: "ဟုတ်ကဲ့ ရှိပါတယ်။ ဟိုဘက်မှာ ထိုင်းဟင်းချက်ပစ္စည်းတန်း ရှိပါတယ်။ ငံပြာရည်က အောက်ဆုံးအဆင့်မှာပါ။" },
+      { sp: "ミラー", jp: "わかりました。どうも。", mm: "နားလည်ပါပြီ။ ကျေးဇူးပါပဲခင်ဗျာ။" }
+    ],
+    renshuA: [
+      { num: 1, prefix: "あそこに", slots: ["電話[でんわ]", "ビル", "公園[こうえん]", "何[なに]"], suffix: "が ありますか。", explain: "【場所 に 物 が あります】 သက်မဲ့အရာဝတ္ထု၊ အဆောက်အအုံ၊ အပင်များ ရှိခြင်းကို ဖော်ပြရာတွင် あります ကို သုံးရပါသည်။" },
+      { num: 2, prefix: "あそこに", slots: ["山田[やまだ]さん", "女[おんな]の 人[ひと]", "子[こ]ども", "だれ"], suffix: "が いますか。", explain: "【場所 に 人・動物 が います】 လူနှင့် တိရစ္ဆာန် (သက်ရှိ) များ ရှိခြင်းကို ဖော်ပြရာတွင် います ကို သုံးရပါသည်။" },
+      { num: 3, prefix: "", slots: ["スーパーの 隣[となり] に 喫茶店[きっさてん]が あります。", "スーパーの 中[なか] に 喫茶店[きっさてん]が あります。", "佐藤[さとう]さんの 前[まえ] に カリナさんが います。", "佐藤[さとう]さんの 右[みぎ] に カリナさんが います。"], suffix: "", explain: "【位置の表現】 上 (အပေါ်)၊ 下 (အောက်)၊ 前 (အရှေ့)၊ 後ろ (အနောက်)၊ 右 (ညာ)၊ 左 (ဘယ်)၊ 中 (အထဲ)၊ 隣 (ဘေး)၊ 近く (အနီး) တို့ကို の နှင့်တွဲသုံးပါသည်။" }
+    ],
+    renshuB: [
+      { icon: "📮🏫🛋️🍜🌳", caption: "1. あります / います の 練習[れんしゅう]", desc: "1) ロビー・テレビ / 2) 食堂・山田さん / 3) 公園・男の人と女の人 / 4) 受付・女の人", q: "1. 1)〜4) の 絵[え]を 見[み]て、文[ぶん]を 作[つく]って ください。", a: "1) ロビーに テレビが あります。 / 2) 食堂[しょくどう]に 山田[やまだ]さんが います。 / 3) 公園[こうえん]に 男[おとこ]の 人[ひと]と 女[おんな]の 人[ひと]が います。 / 4) 受付[うけつけ]に 女[おんな]の 人[ひと]が います。" },
+      { icon: "🚪🐱🏪🌳🧊", caption: "2. 位置[いち]の 表現[ひょうげん]", desc: "1) いすの下・猫 / 2) 店の前・車 / 3) 木の上・男の子 / 4) 冷蔵庫の中・いろいろな物", q: "2. 1)〜4) の 絵[え]を 見[み]て、文[ぶん]を 作[つく]って ください。", a: "1) いすの 下[した]に 猫[ねこ]が います。 / 2) 店[みせ]の 前[まえ]に 車[くるま]が あります。 / 3) 木[き]の 上[うえ]に 男[おとこ]の子[こ]が います。 / 4) 冷蔵庫[れいぞうこ]の 中[なか]に いろいろな 物[もの]が あります。" }
+    ],
+    renshuC: [
+      { num: 1, icon: "🏦🏪📮", caption: "練習[れんしゅう]C 1：近[ちか]くの 施設[しせつ]を 聞[き]く", dialogue: "A: あのう、近[ちか]くに 銀行[ぎんこう]が ありますか。 / B: ええ。あそこに 高[たか]い ビルが ありますね。あの ビルの 中[なか]です。\nA: わかりました。ありがとうございました。", variations: ["1) 【コンビニ・白[しろ]いビル・隣[となり]】", "2) 【郵便局[ゆうびんきょく]・古[ふる]いビル・後[うし]ろ】"] },
+      { num: 2, icon: "🔋🖊️🏧", caption: "練習[れんしゅう]C 2：物[もの]の 場所[ばしょ]を 聞[き]く", dialogue: "A: すみません。電池[でんち]は どこですか。 / B: 電池[でんち]ですか。雑誌[ざっし]の 前[まえ]に あります。 / A: どうも。", variations: ["1) 【ボールペン・箱[はこ]の隣[となり]】", "2) 【ATM・エスカレーターの後[うし]ろ】"] },
+      { num: 3, icon: "👨👩🚪", caption: "練習[れんしゅう]C 3：人[ひと]の 居場所[いばしょ]を 聞[き]く", dialogue: "A: すみません。ミラーさんは いますか。 / B: ええ、あそこに いますよ。ドアの 近[ちか]くです。 / A: どうも。", variations: ["1) 【松本[まつもと]さん・ワットさんの隣[となり]】", "2) 【マリアさん・テーブルの後[うし]ろ】"] }
+    ],
+    mondai: [
+      { q: "問題4-1: ワイン売[う]り場[ば]は 地下[ちか]に（ ）。", opts: ["います", "あります", "です", "します"], ans: 1 },
+      { q: "問題4-2: 犬[いぬ]は どこに（ ）か。", opts: ["あります", "います", "です", "します"], ans: 1 },
+      { q: "問題4-3: あそこに 小[ちい]さい 男[おとこ]の子[こ]が（ ）。", opts: ["あります", "います", "です", "なります"], ans: 1 },
+      { q: "問題4-4: 冷蔵庫[れいぞうこ]の 中[なか]に 何[なに]も（ ）。", opts: ["いません", "ありません", "あります", "います"], ans: 1 },
+      { q: "問題4-5: 事務所[じむしょ]に だれも（ ）。", opts: ["ありません", "いません", "います", "あります"], ans: 1 },
+      { q: "問題5: 郵便局[ゆうびんきょく]は 銀行[ぎんこう]（ ）隣[となり]に あります。", opts: ["に", "が", "の", "を"], ans: 2 }
+    ]
+  },
+  {
+    num: 11,
+    title: "第11課：これ、お願[ねが]いします (အရေအတွက် ရေတွက်ခြင်းနှင့် ကြာချိန်)",
+    bunkei: [
+      { jp: "会議室[かいぎしつ]に テーブルが 7つ あります。", mm: "အစည်းအဝေးခန်းတွင် စားပွဲ ၇ လုံး ရှိပါသည်။" },
+      { jp: "わたしは 日本[にほん]に 1年[ねん] います。", mm: "ကျွန်တော်သည် ဂျပန်တွင် ၁ နှစ် နေပါမည်။" }
+    ],
+    reibun: [
+      { jp: "りんごを いくつ 買[か]いましたか。……4つ 買[か]いました。", mm: "ပန်းသီး ဘယ်နှစ်လုံး ဝယ်ခဲ့သလဲ။ ...၄ လုံး ဝယ်ခဲ့ပါသည်။" },
+      { jp: "80円[えん]の 切手[きって]を 5枚[まい]と はがきを 2枚[まい] ください。……はい。全部[ぜんぶ]で 500円[えん]です。", mm: "၈၀ ယန်းတန် တံဆိပ်ခေါင်း ၅ ရွက်နှင့် ပို့စကတ် ၂ ရွက် ပေးပါ။ ...ဟုတ်ကဲ့။ စုစုပေါင်း ၅၀၀ ယန်း ဖြစ်ပါသည်။" },
+      { jp: "富士大学[ふじだいがく]に 外国人[がいこくじん]の 先生[せんせい]が いますか。……はい、3人[にん] います。みんな アメリカ人[じん]です。", mm: "ဖူဂျီတက္ကသိုလ်တွင် နိုင်ငံခြားသား ဆရာ ရှိပါသလား။ ...ဟုတ်ကဲ့၊ ၃ ယောက် ရှိပါသည်။ အားလုံး အမေရိကန်လူမျိုးများ ဖြစ်ပါသည်။" },
+      { jp: "兄弟[きょうだい]は 何人[なんにん]ですか。……4人[にん]です。姉[あね]が 2人[ふたり]と 兄[あに]が 1人[ひとり] います。", mm: "မောင်နှမ ဘယ်နှစ်ယောက် ရှိပါသလဲ။ ...၄ ယောက် ဖြစ်ပါသည်။ အစ်မ ၂ ယောက်နှင့် အစ်ကို ၁ ယောက် ရှိပါသည်။" },
+      { jp: "1週間[しゅうかん]に 何回[なんかい] テニスを しますか。……2回[かい]ぐらい します。", mm: "၁ ပတ်လျှင် ဘယ်နှစ်ကြိမ် တင်းနစ် ကစားပါသလဲ။ ...၂ ကြိမ်လောက် ကစားပါသည်။" },
+      { jp: "田中[たなか]さんは どのくらい スペイン語[ご]を 勉強[べんきょう]しましたか。……3か月[げつ] 勉強[べんきょう]しました。", mm: "တာနာကစံသည် စပိန်ဘာသာစကားကို အချိန်ဘယ်လောက်ကြာအောင် လေ့လာခဲ့ပါသလဲ။ ...၃ လ လေ့လာခဲ့ပါသည်။" },
+      { jp: "大阪[おおさか]から 東京[とうきょう]まで 新幹線[しんかんせん]で どのくらい かかりますか。……2時間半[じかんはん] かかります。", mm: "အိုဆာကာမှ တိုကျိုအထိ ကျည်ဆန်ရထားဖြင့် အချိန်ဘယ်လောက် ကြာပါသလဲ။ ...၂ နာရီခွဲ ကြာပါသည်။" }
+    ],
+    kaiwaTitle: "会話[かいわ]：これ、お願[ねが]いします",
+    kaiwa: [
+      { sp: "管理人[かんりにん]", jp: "いい 天気[てんき]ですね。お出[で]かけですか。", mm: "ရာသီဥတု သာယာတယ်နော်။ အပြင်သွားမလို့လား။" },
+      { sp: "ワン", jp: "ええ、ちょっと 郵便局[ゆうびんきょく]まで。", mm: "ဟုတ်ကဲ့၊ စာတိုက်အထိ ခဏလောက်ပါ။" },
+      { sp: "管理人[かんりにん]", jp: "そうですか。行[い]ってらっしゃい。", mm: "ဟုတ်ကဲ့လား။ ဂရုစိုက်သွားပါနော်။" },
+      { sp: "ワン", jp: "行[い]って きます。", mm: "သွားလိုက်ပါဦးမယ်ခင်ဗျာ။" },
+      { sp: "ワン", jp: "これ、オーストラリアまで お願[ねが]いします。", mm: "ဒါလေး ဩစတြေးလျအထိ ပို့ပေးပါခင်ဗျာ။" },
+      { sp: "郵便局員[ゆうびんきょくいん]", jp: "はい。船便[ふなびん]ですか、航空便[こうくうびん]ですか。", mm: "ဟုတ်ကဲ့ပါ။ သင်္ဘောစာပို့လား၊ လေကြောင်းစာပို့လားခင်ဗျာ။" },
+      { sp: "ワン", jp: "航空便[こうくうびん]は いくらですか。", mm: "လေကြောင်းစာပို့က ဘယ်လောက်ကျပါသလဲ။" },
+      { sp: "郵便局員[ゆうびんきょくいん]", jp: "7,600円[えん]です。", mm: "၇,၆၀၀ ယန်းပါ။" },
+      { sp: "ワン", jp: "船便[ふなびん]は？", mm: "သင်္ဘောစာပို့ဆိုရင်ရော?" },
+      { sp: "郵便局員[ゆうびんきょくいん]", jp: "3,450円[えん]です。", mm: "၃,၄၅၀ ယန်းပါ။" },
+      { sp: "ワン", jp: "どのくらい かかりますか。", mm: "အချိန်ဘယ်လောက် ကြာပါသလဲ။" },
+      { sp: "郵便局員[ゆうびんきょくいん]", jp: "航空便[こうくうびん]で 7日[なのか]、船便[ふなびん]で 2か月[げつ]ぐらいです。", mm: "လေကြောင်းနဲ့ဆို ၇ ရက်၊ သင်္ဘောနဲ့ဆို ၂ လလောက် ကြာပါတယ်။" },
+      { sp: "ワン", jp: "じゃ、船便[ふなびん]で お願[ねが]いします。", mm: "ဒါဆိုရင် သင်္ဘောစာပို့နဲ့ပဲ ပို့ပေးပါခင်ဗျာ။" }
+    ],
+    renshuA: [
+      { num: 1, prefix: "みかんが", slots: ["いつつ", "やっつ", "とお", "いくつ"], suffix: "ありますか。", explain: "【ひとつ〜とお・いくつ】 ယေဘုယျ အရာဝတ္ထုများကို ရေတွက်ရာတွင် သုံးပါသည်။" },
+      { num: 2, prefix: "80円[えん]の 切手[きって]を", slots: ["1まい", "4まい", "9まい", "なんまい"], suffix: "買[か]いましたか。", explain: "【〜枚[まい]】 ပါးလွှာပြားချပ်သော အရာများ (စာရွက်၊ တံဆိပ်ခေါင်း၊ အင်္ကျီ) ကို ရေတွက်ရာတွင် 枚 ကို သုံးပါသည်။" },
+      { num: 3, prefix: "この クラスに 留学生[りゅうがくせい]が", slots: ["ひとり", "ふたり", "4にん", "なんにん"], suffix: "いますか。", explain: "【〜人[にん]】 ၁ ယောက် ひとり၊ ၂ ယောက် ふたり ဟု ထူးခြားစွာ ရေတွက်ပါသည်။" },
+      { num: 6, prefix: "わたしの 国[くに]から 日本[にほん]まで 飛行機[ひこうき]で", slots: ["4じかん", "5じかんはん", "12じかん", "どのくらい"], suffix: "かかりますか。", explain: "【時間が かかります】 ကြာချိန်နှင့် ကုန်ကျငွေ ကျသင့်သည့်အခါ かかります ကို သုံးပါသည်။" }
+    ],
+    renshuB: [
+      { icon: "🍎🪑🥚👜🏠", caption: "1. 〜が いくつ ありますか", desc: "1) いす(1つ) / 2) 卵(4つ) / 3) かばん(2つ) / 4) 部屋(6つ)", q: "1. 1) いす / 2) 卵[たまご] / 3) かばん / 4) 部屋[へや] が いくつ ありますか。", a: "1) いすが 1つ あります。 / 2) 卵[たまご]が 4つ あります。 / 3) かばんが 2つ あります。 / 4) 部屋[へや]が 6つ あります。" },
+      { icon: "📺👕💿💻✉️🚗", caption: "2. 何台[なんだい] / 何枚[なんまい] ありますか", desc: "1) CD(5枚) / 2) コンピューター(3台) / 3) 封筒(4枚) / 4) 車(4台)", q: "2. 1) CD / 2) コンピューター / 3) 封筒[ふうとう] / 4) 車[くるま]", a: "1) CDが 5枚[まい] あります。 / 2) コンピューターが 3台[だい] あります。 / 3) 封筒[ふうとう]が 4枚[まい] あります。 / 4) 車[くるま]が 4台[だい] あります。" }
+    ],
+    renshuC: [
+      { num: 1, icon: "🥪🍛🍨", caption: "練習[れんしゅう]C 1：注文[ちゅうもん]する", dialogue: "A: いらっしゃいませ。\nB: サンドイッチを 2つ ください。\nA: かしこまりました。", variations: ["1) 【カレーを 3つ】", "2) 【アイスクリームを 4つ】"] },
+      { num: 2, icon: "👨‍👩‍👧‍👦👫", caption: "練習[れんしゅう]C 2：家族構成[かぞくこうせい]", dialogue: "A: 家族[かぞく]は 何人[なんにん]ですか。\nB: 4人[よにん]です。母[はは]と 弟[おとうと]が 2人[ふたり] います。\nA: そうですか。", variations: ["1) 【3人・両親[りょうしん]が います】", "2) 【5人・両親[りょうしん]と 姉[あね]と 妹[いもうと]が います】"] },
+      { num: 3, icon: "🚌🚢🚗", caption: "練習[れんしゅう]C 3：所要時間[しょようじかん]", dialogue: "A: 8月[がつ]に 1週間[しゅうかん]ぐらい 鹿児島[かごしま]へ 帰[かえ]ります。\nB: 鹿児島[かごしま]？ 飛行機[ひこうき]ですか。\nA: いいえ、バスで 帰[かえ]ります。\nB: バスで どのくらい かかりますか。\nA: 12時間[じかん]ぐらいです。", variations: ["1) 【船[ふね]・16時間[じかん]ぐらい】", "2) 【車[くるま]・10時間[じかん]ぐらい】"] }
+    ],
+    mondai: [
+      { q: "問題4-1: 子[こ]どもが（ 2 →  ）います。", opts: ["ふたり", "ふたつ", "ににん", "にまい"], ans: 0 },
+      { q: "問題4-2: 車[くるま]が（ 4 →  ）あります。", opts: ["よっつ", "よんだい", "よんまい", "よにん"], ans: 1 },
+      { q: "問題4-3: 切手[きって]を（ 10 →  ）買[か]いました。", opts: ["とお", "じゅうまい", "じゅうだい", "じゅうにん"], ans: 1 },
+      { q: "問題5-1: いすが（ ）ありますか。……3つ あります。", opts: ["いくつ", "何人[なんにん]", "何枚[なんまい]", "何台[なんだい]"], ans: 0 },
+      { q: "問題5-2: 毎日[まいにち]（ ）働[はたら]きますか。……8時間[じかん] 働[はたら]きます。", opts: ["何時[なんじ]", "どのくらい", "何回[なんかい]", "いくつ"], ans: 1 },
+      { q: "問題6-1: 1週間[しゅうかん]（ ）3回[かい] 彼女[かのじょ]に 電話[でんわ]を かけます。", opts: ["に", "で", "を", "が"], ans: 0 },
+      { q: "問題7-1: 田中[たなか]さんは ご主人[しゅじん]と 子[こ]どもが 2人[ふたり] います。田中[たなか]さんの 家族[かぞく]は 全部[ぜんぶ]で 何人[なんにん]ですか。", opts: ["4人[よにん]です", "3人[にん]です", "2人[ふたり]です", "5人[にん]です"], ans: 0 },
+      { q: "問題7-2: りんごを 20 もらいました。4つ 食[た]べました。隣[となり]の うちの 人[ひと]に 6つ あげました。今[いま] りんごが いくつ ありますか。", opts: ["10 あります", "14 あります", "16 あります", "6つ あります"], ans: 0 },
+      { q: "問題7-3: 80円[えん]の 切手[きって]を 5枚[まい]と 50円[えん]の 切手[きって]を 5枚[まい] 買[か]います。全部[ぜんぶ]で いくらですか。", opts: ["650円[えん]です", "550円[えん]です", "400円[えん]です", "750円[えん]です"], ans: 0 },
+      { q: "問題7-4: わたしは 中国語[ちゅうごくご]を 3か月[げつ] 習[なら]いました。1か月[げつ]に 8回[かい] 習[なら]いました。1回[かい]は 2時間[じかん]です。全部[ぜんぶ]で 何時間[なんじかん] 習[なら]いましたか。", opts: ["48時間[じかん]です", "24時間[じかん]です", "16時間[じかん]です", "36時間[じかん]です"], ans: 0 }
+    ]
+  },
+  {
+    num: 12,
+    title: "第12課：祇園祭[ぎおんまつり]は どうでしたか (အတိတ်နာမဝိသေသနနှင့် နှိုင်းယှဉ်ခြင်း)",
+    bunkei: [
+      { jp: "きのうは 雨[あめ]でした。", mm: "မနေ့က မိုးရွာခဲ့ပါသည်။" },
+      { jp: "きのうは 寒[さむ]かったです。", mm: "မနေ့က အေးခဲ့ပါသည်။" },
+      { jp: "北海道[ほっかいどう]は 九州[きゅうしゅう]より 大[おお]きいです。", mm: "ဟော့ကိုင်းဒိုးသည် ကျူရှူးထက် ပိုကြီးပါသည်။" },
+      { jp: "わたしは 1年[ねん]で 夏[なつ]が いちばん 好[す]きです。", mm: "ကျွန်တော်သည် ၁ နှစ်တွင် နွေရာသီကို အကြိုက်ဆုံး ဖြစ်ပါသည်။" }
+    ],
+    reibun: [
+      { jp: "京都[きょうと]は 静[しず]かでしたか。……いいえ、静[しず]かじゃ ありませんでした。", mm: "ကျိုတိုသည် တိတ်ဆိတ်ခဲ့ပါသလား။ ...ဟင့်အင်း၊ မတိတ်ဆိတ်ခဲ့ပါ။" },
+      { jp: "旅行[りょこう]は 楽[たの]しかったですか。……はい、楽[たの]しかったです。天気[てんき]は よかったですか。……いいえ、あまり よくなかったです。", mm: "ခရီးစဉ် ပျော်စရာကောင်းခဲ့ပါသလား။ ...ဟုတ်ကဲ့၊ ပျော်စရာကောင်းခဲ့ပါသည်။ ရာသီဥတု ကောင်းခဲ့ပါသလား။ ...ဟင့်အင်း၊ သိပ်မကောင်းခဲ့ပါ။" },
+      { jp: "きのうの パーティーは どうでしたか。……とても にぎやかでした。いろいろな 人[ひと]に 会[あ]いました。", mm: "မနေ့က ပါတီပွဲ ဘယ်လိုနေခဲ့သလဲ။ ...အရမ်း စည်ကားခဲ့ပါသည်။ လူအမျိုးမျိုးနှင့် တွေ့ဆုံခဲ့ပါသည်။" },
+      { jp: "ニューヨークは 大阪[おおさか]より 寒[さむ]いですか。……ええ、ずっと 寒[さむ]いです。", mm: "နယူးယောက်သည် အိုဆာကာထက် အေးပါသလား။ ...အင်း၊ အများကြီး ပိုအေးပါသည်။" },
+      { jp: "空港[くうこう]まで バスと 電車[でんしゃ]と どちらが 速[はや]いですか。……電車[でんしゃ]の ほうが 速[はや]いです。", mm: "လေဆိပ်အထိ ဘတ်စ်ကားနှင့် ရထား ဘယ်ဟာက ပိုမြန်ပါသလဲ။ ...ရထားက ပိုမြန်ပါသည်။" },
+      { jp: "海[うみ]と 山[やま]と どちらが 好[す]きですか。……どちらも 好[す]きです。", mm: "ပင်လယ်နှင့် တောင် ဘယ်ဟာကို ပိုကြိုက်ပါသလဲ။ ...နှစ်ခုလုံး ကြိုက်ပါသည်။" },
+      { jp: "日本料理[にほんりょうり][の 中[なか]]で 何[なに]が いちばん 好[す]きですか。……てんぷらが いちばん 好[す]きです。", mm: "ဂျပန်အစားအစာထဲတွင် ဘာကို အကြိုက်ဆုံး ဖြစ်ပါသလဲ။ ...တန်ပူရာကို အကြိုက်ဆုံး ဖြစ်ပါသည်။" }
+    ],
+    kaiwaTitle: "会話[かいわ]：祇園祭[ぎおんまつり]は どうでしたか",
+    kaiwa: [
+      { sp: "ミラー", jp: "ただいま。", mm: "ပြန်ရောက်ပါပြီခင်ဗျာ။" },
+      { sp: "管理人[かんりにん]", jp: "お帰[かえ]りなさい。", mm: "ပြန်လာပြီလားခင်ဗျာ။" },
+      { sp: "ミラー", jp: "これ、京都[きょうと]の お土産[みやげ]です。", mm: "ဒါ ကျိုတို အမှတ်တရလက်ဆောင်ပါ။" },
+      { sp: "管理人[かんりにん]", jp: "どうも すみません。祇園祭[ぎおんまつり]は どうでしたか。", mm: "ကျေးဇူးတင်ပါတယ်ခင်ဗျာ။ ဂိအွန်းပွဲတော်က ဘယ်လိုနေခဲ့ပါသလဲ။" },
+      { sp: "ミラー", jp: "おもしろかったです。とても にぎやかでした。", mm: "စိတ်ဝင်စားဖို့ ကောင်းခဲ့ပါတယ်။ အရမ်းလည်း စည်ကားခဲ့ပါတယ်။" },
+      { sp: "管理人[かんりにん]", jp: "祇園祭[ぎおんまつり]は 京都[きょうと]の 祭[まつ]りで いちばん 有名[ゆうめい]ですからね。", mm: "ဂိအွန်းပွဲတော်က ကျိုတိုပွဲတော်တွေထဲမှာ နာမည်အကြီးဆုံးပဲလေ။" },
+      { sp: "ミラー", jp: "そうですか。写真[しゃしん]を たくさん 撮[と]りました。これです。", mm: "ဟုတ်ကဲ့လား။ ဓာတ်ပုံတွေ အများကြီး ရိုက်ခဲ့ပါတယ်။ ဒီမှာပါ။" },
+      { sp: "管理人[かんりにん]", jp: "わあ、すごい 人[ひと]ですね。", mm: "ဝါး၊ လူတွေ အများကြီးပါလားနော်။" },
+      { sp: "ミラー", jp: "ええ。ちょっと 疲[つか]れました。", mm: "ဟုတ်ကဲ့။ နည်းနည်းတော့ ပင်ပန်းသွားပါတယ်။" }
+    ],
+    renshuA: [
+      { num: 1, prefix: "京都[きょうと]は", slots: ["ゆきでした。", "きれいでした。", "さむかったです。", "どうでしたか。"], suffix: "", explain: "【名詞・形容詞の過去】 အတိတ်က အခြေအနေကို မေးလိုလျှင် どうでしたか ဟု မေးရပါသည်။" },
+      { num: 3, prefix: "", slots: ["とうきょう は おおさか より 大[おお]きいです。", "この シャツ は その シャツ より 大[おお]きいです。"], suffix: "", explain: "【N1 は N2 より 形容詞です】 'N1 သည် N2 ထက် ပို၍ 〜သည်' ဟု နှိုင်းယှဉ်ပြောဆိုသည့် ပုံစံ ဖြစ်ပါသည်။" },
+      { num: 4, prefix: "", slots: ["サッカー と やきゅう と どちらが おもしろいですか。……サッカー の ほうが おもしろいです。"], suffix: "", explain: "【N1 と N2 と どちらが〜か】 ၂ ခုထဲမှ ရွေးချယ်မေးမြန်းရာတွင် どちらが ကို သုံးပါသည်။" },
+      { num: 5, prefix: "", slots: ["スポーツ で なに が いちばん おもしろい ですか。", "にほんじん で だれ が いちばん ゆうめい ですか。"], suffix: "", explain: "【グループ で 何・だれ が いちばん〜か】 အုပ်စုတစ်ခုလုံးထဲတွင် အဖြစ်ဆုံးကို မေးမြန်းရာတွင် いちばん ကို သုံးပါသည်။" }
+    ],
+    renshuB: [
+      { icon: "🌧️📚❄️🏯", caption: "1 & 2. 名詞・形容詞の 過去形", desc: "1. 1) おととい・雨 / 2) 図書館・休み / 3) 先週・暇 / 4) 奈良公園・静か", q: "1. 1)〜4) を 過去形[かこけい]に して ください。", a: "1) おとといは 雨[あめ]でした。 / 2) 図書館[としょかん]は 休[やす]みでした。 / 3) 先週[せんしゅう]は 暇[ひま]でした。 / 4) 奈良公園[ならこうえん]は 静[しず]かでした。" },
+      { icon: "👜🍗🌏🎾", caption: "6. 比較[ひかく] (どちらが〜か)", desc: "1) ひらがな・かたかな・難しい(かたかな) / 2) 大きいみかん・小さいみかん・甘い(小さいみかん) / 3) お父さん・お母さん・料理が上手(父) / 4) 春・秋・好き(どちらも)", q: "6. 1)〜4) について 答[こた]えて ください。", a: "1) かたかなの ほうが 難[むずか]しいです。 / 2) 小[ちい]さい みかんの ほうが 甘[あま]いです。 / 3) 父[ちち]の ほうが 上手[じょうず]です。 / 4) どちらも 好[す]きです。" }
+    ],
+    renshuC: [
+      { num: 1, icon: "🍣♨️🥢", caption: "練習[れんしゅう]C 1：初[はじ]めての 体験[たいけん]", dialogue: "A: きのう 初[はじ]めて おすしを 食[た]べました。\nB: どうでしたか。\nA: とても おいしかったです。", variations: ["1) 【おふろに 入[はい]りました】", "2) 【はしで 食[た]べました】"] },
+      { num: 2, icon: "🍵🍹☕", caption: "練習[れんしゅう]C 2：二者択一[にしゃたくいつ]", dialogue: "A: お茶[ちゃ]は いかがですか。 / B: ありがとうございます。\nA: 熱[あつ]いのと 冷[つめ]たいのと どちらが いいですか。 / B: 熱[あつ]いのを お願[ねが]いします。", variations: ["1) 【ワインと ビール】", "2) 【レモンと ミルク】"] },
+      { num: 3, icon: "🌸🍁❄️", caption: "練習[れんしゅう]C 3：ベストシーズン", dialogue: "A: 来年[らいねん] 北海道[ほっかいどう]へ 行[い]きます。いつが いちばん いいですか。\nB: 6月[がつ]が いちばん いいですよ。", variations: ["1) 【8月[がつ]・涼[すず]しいですから】", "2) 【秋[あき]・もみじが きれいですから】"] }
+    ],
+    readingPassage: {
+      title: "問題6 読解長文：どこが いちばん いいですか",
+      text: "わたしの うちの 近[ちか]くに スーパーが 3つ あります。「毎日屋[まいにちや]」と 「ABCストア」と 「ジャパン」です。\n「毎日屋[まいにちや]」は いちばん 小[ちい]さい 店[みせ]ですが、近[ちか]いです。うちから 歩[ある]いて 5分[ふん]です。新[あたら]しい 魚[さかな]が 多[おお]いです。野菜[やさい]や 果物[くだもの]も 多[おお]いです。外国[がいこく]の 物[もの]は 全然[ぜんぜん] ありません。\n「ABCストア」は うちから 歩[ある]いて 15分[ふん] かかります。肉[にく]が 多[おお]いです。いちばん 安[やす]い 店[みせ]です。外国[がいこく]の 物[もの]も ありますが、「ジャパン」より 少[すく]ないです。おいしい パンが あります。\n「ジャパン」は いちばん 遠[とお]いです。魚[さかな]は あまり 多[おお]くないですが、肉[にく]が たくさん あります。外国[がいこく]の 物[もの]が 多[おお]いです。とても 大[おお]きい 店[みせ]です。「ABCストア」より 大[おお]きいです。3つの 店[みせ]の 中[なか]で わたしは 「ABCストア」が いちばん 好[す]きです。"
+    },
+    mondai: [
+      { q: "問題3-1: あなたの うちは 駅[えき]から 近[ちか]いですか。……いいえ、（ ）です。", opts: ["遠[とお]い", "古[ふる]い", "重[おも]い", "嫌[きら]い"], ans: 0 },
+      { q: "問題3-2: 日曜日[にちようび]は 車[くるま]が 多[おお]いですか。……いいえ、（ ）です。", opts: ["少[すく]ない", "遠[とお]い", "重[おも]い", "古[ふる]い"], ans: 0 },
+      { q: "問題3-3: その カメラは 軽[かる]いですか。……いいえ、（ ）です。", opts: ["重[おも]い", "遠[とお]い", "少[すく]ない", "嫌[きら]い"], ans: 0 },
+      { q: "問題4-1: 天気[てんき]は よかったですか。……いいえ、（ ）。", opts: ["よくなかったです", "よかったじゃありませんでした", "いいくなかったです", "よかったです"], ans: 0 },
+      { q: "問題4-2: きのうは 雨[あめ]でしたか。……いいえ、（ ）。", opts: ["雨[あめ]じゃ ありませんでした", "雨[あめ]くなかったです", "雨[あめ]でした", "雨[あめ]じゃありません"], ans: 0 },
+      { q: "問題5-1: 夏[なつ]と 冬[ふゆ]と（ ）が 好[す]きですか。……冬[ふゆ]の ほうが 好[す]きです。", opts: ["どちら", "どれ", "なに", "いつ"], ans: 0 },
+      { q: "問題5-2: 家族[かぞく]で（ ）が いちばん 料理[りょうり]が 上手[じょうず]ですか。……父[ちち]が いちばん 上手[じょうず]です。", opts: ["だれ", "なに", "どこ", "どちら"], ans: 0 },
+      { q: "問題6-1 (長文): 夫[おっと]の 誕生日[たんじょうび]に 肉[にく]と ワインと おいしい パンを 買[か]いました。どこで 買[か]いましたか。", opts: ["ABCストア", "毎日屋[まいにちや]", "ジャパン", "デパート"], ans: 0 },
+      { q: "問題6-2 (長文): 自転車[じてんしゃ]で 15分[ふん] かかりました。外国[がいこく]の 物[もの]を たくさん 買[か]いました。どこで 買[か]いましたか。", opts: ["ABCストア", "毎日屋[まいにちや]", "ジャパン", "デパート"], ans: 2 },
+      { q: "問題6-3 (長文): きのうは 雨[あめ]でしたから、いちばん 近[ちか]い スーパーへ 行[い]きました。どこですか。", opts: ["毎日屋[まいにちや]", "ABCストア", "ジャパン", "デパート"], ans: 0 },
+      { q: "問題6-4 (長文): 今晩[こんばん]は すき焼[や]きです。肉[にく]を たくさん 買[か]いました。とても 安[やす]かったです。どこで 買[か]いましたか。", opts: ["ABCストア", "毎日屋[まいにちや]", "ジャパン", "デパート"], ans: 0 }
+    ]
+  },
+  {
+    num: 13,
+    title: "第13課：別々[べつべつ]に お願[ねが]いします (လိုချင်မှု 欲しい နှင့် 〜たい)",
+    bunkei: [
+      { jp: "わたしは 車[くるま]が 欲[ほ]しいです。", mm: "ကျွန်တော်သည် ကား လိုချင်ပါသည်။" },
+      { jp: "わたしは すしを 食[た]べたいです。", mm: "ကျွန်တော်သည် ဆူရှီ စားချင်ပါသည်။" },
+      { jp: "わたしは フランスへ 料理[りょうり]を 習[なら]いに 行[い]きます。", mm: "ကျွန်တော်သည် ပြင်သစ်သို့ ဟင်းချက်သင်ရန် သွားပါမည်။" }
+    ],
+    reibun: [
+      { jp: "今[いま] 何[なに]が いちばん 欲[ほ]しいですか。……新[あたら]しい ケータイが 欲[ほ]しいです。", mm: "အခု ဘာကို အလိုချင်ဆုံးလဲ။ ...ဖုန်းအသစ် လိုချင်ပါသည်။" },
+      { jp: "夏休[なつやす]みは どこへ 行[い]きたいですか。……沖縄[おきなわ]へ 行[い]きたいです。", mm: "နွေရာသီပိတ်ရက်မှာ ဘယ်ကို သွားချင်သလဲ။ ...အိုကီနာဝါကို သွားချင်ပါသည်။" },
+      { jp: "きょうは 疲[つか]れましたから、何[なに]も したくないです。……そうですね。きょうの 会議[かいぎ]は 大変[たいへん]でしたね。", mm: "ဒီနေ့ ပင်ပန်းသွားလို့ ဘာမှ မလုပ်ချင်ပါဘူး။ ...ဟုတ်ပါတယ်နော်။ ဒီနေ့ အစည်းအဝေးက ပင်ပန်းခဲ့တယ်နော်။" },
+      { jp: "週末[しゅうまつ]は 何[なに]を しますか。……子[こ]どもと 神戸[こうべ]へ 船[ふね]を 見[み]に 行[い]きます。", mm: "စနေတနင်္ဂနွေမှာ ဘာလုပ်မလဲ။ ...ကလေးနှင့် ကိုဘေးသို့ သင်္ဘောသွားကြည့်ပါမည်။" },
+      { jp: "日本[にほん]へ 何[なん]の 勉強[べんきょう]に 来[き]ましたか。……美術[びじゅつ]の 勉強[べんきょう]に 来[き]ました。", mm: "ဂျပန်သို့ ဘာပညာ လေ့လာရန် လာခဲ့ပါသလဲ။ ...အနုပညာ လေ့လာရန် လာခဲ့ပါသည်။" },
+      { jp: "冬休[ふゆやす]みは どこか 行[い]きましたか。……ええ。北海道[ほっかいどう]へ スキーに 行[い]きました。", mm: "ဆောင်းရာသီပိတ်ရက်မှာ တစ်နေရာရာ သွားခဲ့ပါသလား။ ...ဟုတ်ကဲ့။ ဟော့ကိုင်းဒိုးသို့ စကီးစီးရန် သွားခဲ့ပါသည်။" }
+    ],
+    kaiwaTitle: "会話[かいわ]：別々[べつべつ]に お願[ねが]いします",
+    kaiwa: [
+      { sp: "山田[やまだ]", jp: "もう 12時[じ]ですよ。昼[ひる]ごはんを 食[た]べに 行[い]きませんか。", mm: "၁၂ နာရီတောင် ထိုးပြီနော်။ နေ့လယ်စာ သွားမစားချင်ဘူးလား။" },
+      { sp: "ミラー", jp: "ええ。", mm: "အင်း၊ ကောင်းသားပဲ။" },
+      { sp: "山田[やまだ]", jp: "どこへ 行[い]きますか。", mm: "ဘယ်ကို သွားကြမလဲ။" },
+      { sp: "ミラー", jp: "そうですね。きょうは 日本料理[にほんりょうり]が 食[た]べたいですね。", mm: "အင်းနော်။ ဒီနေ့ ဂျပန်အစားအစာ စားချင်တယ်နော်။" },
+      { sp: "山田[やまだ]", jp: "じゃ、「つるや」へ 行[い]きましょう。", mm: "ဒါဆို 'ဆုရုယ' ဆိုင်ကို သွားကြရအောင်။" },
+      { sp: "店[みせ]の 人[ひと]", jp: "ご注文[ちゅうもん]は？", mm: "ဘာများ မှာယူမလဲခင်ဗျာ။" },
+      { sp: "ミラー", jp: "わたしは てんぷら定食[ていしょく]。", mm: "ကျွန်တော့်ကို တန်ပူရာ ထမင်းဟင်းအစုံပွဲ ပေးပါ။" },
+      { sp: "山田[やまだ]", jp: "わたしは 牛[ぎゅう]どん。", mm: "ကျွန်တော့်ကို အမဲသားထမင်းပွဲ ပေးပါ။" },
+      { sp: "店[みせ]の 人[ひと]", jp: "てんぷら定食[ていしょく]と 牛[ぎゅう]どんですね。少々[しょうしょう] お待[ま]ち ください。", mm: "တန်ပူရာအစုံပွဲနဲ့ အမဲသားထမင်းပွဲနော်။ ခဏလောက် စောင့်ပေးပါခင်ဗျာ။" },
+      { sp: "店[みせ]の 人[ひと]", jp: "1,680円[えん]で ございます。", mm: "စုစုပေါင်း ၁,၆၈၀ ယန်း ကျသင့်ပါတယ်ခင်ဗျာ။" },
+      { sp: "ミラー", jp: "すみません。別々[べつべつ]に お願[ねが]いします。", mm: "တစ်ဆိတ်လောက်ပါ။ သီးခြားစီ ရှင်းပါမယ်ခင်ဗျာ။" },
+      { sp: "店[みせ]の 人[ひと]", jp: "はい。てんぷら定食[ていしょく]は 980円[えん]、牛[ぎゅう]どんは 700円[えん]です。", mm: "ဟုတ်ကဲ့ပါ။ တန်ပူရာအစုံပွဲက ၉၈၀ ယန်း၊ အမဲသားထမင်းပွဲက ၇၀၀ ယန်း ဖြစ်ပါတယ်။" }
+    ],
+    renshuA: [
+      { num: 1, prefix: "わたしは", slots: ["車[くるま]", "うち", "友達[ともだち]"], suffix: "が 欲[ほ]しいです。", explain: "【N が 欲[ほ]しいです】 အရာဝတ္ထု လိုချင်သည့်အခါ が 欲しいです ကို သုံးပါသည်။" },
+      { num: 2, prefix: "わたしは", slots: ["カメラを 買[か]いたいです。", "家族[かぞく]に 会[あ]いたいです。", "外国[がいこく]で 働[はたら]きたいです。"], suffix: "", explain: "【Vます形 ＋ たいです】 ပြုလုပ်လိုသော ဆန္ဒကို ပြောလိုသည့်အခါ ကြိယာます ကိုဖြုတ်၍ たいです ကပ်ရပါသည်။" },
+      { num: 3, prefix: "〜たいの 活用：", slots: ["行[い]きたいです ↔ 行[い]きたくないです", "食[た]べたいです ↔ 食[た]べたくないです", "結婚[けっこん]したいです ↔ 結婚[けっこん]したくないです"], suffix: "", explain: "【〜たくないです】 ～たい သည် い-adj ကဲ့သို့ ပြောင်းလဲပါသည်။" },
+      { num: 4, prefix: "わたしは 京都[きょうと]へ", slots: ["遊[あそ]びに 行[い]きます。", "日本料理[にほんりょうり]を 食[た]べに 行[い]きます。", "買[か]い物[もの]に 行[い]きます。", "美術[びじゅつ]の 勉強[べんきょう]に 行[い]きます。"], suffix: "", explain: "【Vます形 / 動作名詞 ＋ に 行[い]きます・来[き]ます・帰[かえ]ります】 ရည်ရွယ်ချက် (လုပ်ရန် သွားသည်) ကို ပြပါသည်။" }
+    ],
+    renshuB: [
+      { icon: "📷💻🚗💴", caption: "1 & 2. 欲しいです / どんな〜が 欲しいですか", desc: "2. 1) 車(赤い) / 2) 靴(アキックス) / 3) 時計(日本) / 4) うち(広い)", q: "2. 1) 車[くるま](赤[あか]い) / 2) 靴[くつ](アキックス) / 3) 時計[とけい](日本[にほん]) / 4) うち(広[ひろ]い)", a: "1) 赤[あか]い 車[くるま]が 欲[ほ]しいです。 / 2) アキックスの 靴[くつ]が 欲[ほ]しいです。 / 3) 日本[にほん]の 時計[とけい]が 欲[ほ]しいです。 / 4) 広[ひろ]い うちが 欲[ほ]しいです。" },
+      { icon: "🍲🌊🍺🎆⚽", caption: "5. 〜に 行[い]きます", desc: "1) デパート(お土産を買います) / 2) コンビニ(荷物を送ります) / 3) 図書館(本を借ります) / 4) 駅(友達を迎えます)", q: "5. 1)〜4) の 絵[え]を 見[み]て 文[ぶん]を 作[つく]って ください。", a: "1) デパートへ お土産[みやげ]を 買[か]いに 行[い]きます。 / 2) コンビニへ 荷物[にもつ]を 送[おく]りに 行[い]きます。 / 3) 図書館[としょかん]へ 本[ほん]を 借[か]りに 行[い]きます。 / 4) 駅[えき]へ 友達[ともだち]を 迎[むか]えに 行[い]きます。" }
+    ],
+    renshuC: [
+      { num: 1, icon: "🏠⏰💴", caption: "練習[れんしゅう]C 1：今[いま] 何[なに]が 欲[ほ]しいですか", dialogue: "A: すみません。「おはようテレビ」ですが、今[いま] 何[なに]が いちばん 欲[ほ]しいですか。\nB: 広[ひろ]い うちが 欲[ほ]しいです。今[いま]の うちは 狭[せま]いですから。", variations: ["1) 【時間[じかん]が 欲[ほ]しいです】", "2) 【お金[かね]が 欲[ほ]しいです】"] },
+      { num: 2, icon: "🥤🍰🍜", caption: "練習[れんしゅう]C 2：のどが かわきました / おなかが すきました", dialogue: "A: のどが かわきましたね。 / B: ええ、何[なに]か 飲[の]みたいですね。\nA: あそこで 何[なに]か 飲[の]みませんか。 / B: ええ、そう しましょう。", variations: ["1) 【おなかが すきましたね・食[た]べます】", "2) 【疲[つか]れましたね・休[やす]みます】"] },
+      { num: 3, icon: "🦌🌸⛷️", caption: "練習[れんしゅう]C 3：休[やす]みの 報告[ほうこく]", dialogue: "A: 週末[しゅうまつ]は 何[なに]を しましたか。 / B: 奈良[なら]へ 遊[あそ]びに 行[い]きました。\nA: どうでしたか。 / B: とても 楽[たの]しかったです。", variations: ["1) 【春休[はるやす]み・京都[きょうと]へ お花見[はなみ]に 行[い]きました】", "2) 【お正月[しょうがつ]・北海道[ほっかいどう]へ スキーに 行[い]きました】"] }
+    ],
+    readingPassage: {
+      title: "問題6 読解長文：犬[いぬ]の 生活[せいかつ] (トモ)",
+      text: "わたしは トモです。サントスさんの うちに います。わたしは 毎朝[まいあさ] 奥[おく]さんと 散歩[さんぽ]に 行[い]きます。8時[じ]ごろ テレーザちゃんと 学校[がっこう]へ 行[い]きます。それから うちへ 帰[かえ]ります。そして、奥[おく]さんと 買[か]い物[もの]に 行[い]きます。午後[ごご] 学校[がっこう]へ テレーザちゃんを 迎[むか]えに 行[い]きます。それから いっしょに 公園[こうえん]へ 遊[あそ]びに 行[い]きます。\n週末[しゅうまつ]は テレーザちゃんの 学校[がっこう]と サントスさんの 会社[かいしゃ]は 休[やす]みです。サントスさんの 家族[かぞく]は 遠[とお]い 所[ところ]へ 車[くるま]で 遊[あそ]びに 行[い]きます。わたしも いっしょに 行[い]きます。とても 疲[つか]れます。\nサントスさんの うちに 猫[ねこ]も います。猫[ねこ]は 毎日[まいにち] 何[なに]も しません。どこも 行[い]きません。\nわたしは 朝[あさ]から 晩[ばん]まで 忙[いそが]しいです。休[やす]みが 全然[ぜんぜん] ありません。わたしは 猫[ねこ]と いっしょに 休[やす]みたいです。"
+    },
+    mondai: [
+      { q: "問題3-1: 用事[ようじ]が ありますから、5時[じ]に うちへ（ ）です。", opts: ["帰[かえ]りたい", "行[い]きたい", "飲[の]みたい", "寝[ね]たい"], ans: 0 },
+      { q: "問題3-2: あしたは 休[やす]みですから、昼[ひる]まで（ ）です。", opts: ["寝[ね]たい", "帰[かえ]りたい", "したい", "飲[の]みたい"], ans: 0 },
+      { q: "問題3-4: 疲[つか]れましたから、何[なに]も（ ）です。", opts: ["したくない", "行[い]きたい", "食[た]べたい", "飲[の]みたい"], ans: 0 },
+      { q: "問題4-1: 図書館[としょかん]へ 本[ほん]を（ ）に 行[い]きます。", opts: ["借[か]り", "買[か]い", "飲[の]み", "泳[およ]ぎ"], ans: 0 },
+      { q: "問題5-1: わたしは 大[おお]きい うち（ ）欲[ほ]しいです。", opts: ["が", "を", "に", "で"], ans: 0 },
+      { q: "問題5-2: きょうは 雨[あめ]ですから、どこ（ ）行[い]きたくないです。", opts: ["へも", "にも", "でも", "とも"], ans: 0 },
+      { q: "問題5-4: 日本[にほん]（ ）日本語[にほんご]（ ）勉強[べんきょう]（ ）来[き]ました。", opts: ["へ / の / に", "に / を / で", "で / の / に", "へ / を / に"], ans: 0 },
+      { q: "問題6-1 (長文): わたしは 奥[おく]さんと 散歩[さんぽ]や 買[か]い物[もの]に 行[い]きますか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 0 },
+      { q: "問題6-2 (長文): テレーザちゃんは わたしと いっしょに 学校[がっこう]から 帰[かえ]りますか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 0 },
+      { q: "問題6-3 (長文): サントスさんの 家族[かぞく]は 週末[しゅうまつ] 近[ちか]くの 公園[こうえん]へ 遊[あそ]びに 行[い]きますか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 1 },
+      { q: "問題6-4 (長文): 猫[ねこ]は わたしより 暇[ひま]ですか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 0 },
+      { q: "問題6-5 (長文): 犬[いぬ]の 生活[せいかつ]は 猫[ねこ]の 生活[せいかつ]より 休[やす]みが 多[おお]いですか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 1 }
+    ]
+  },
+  {
+    num: 14,
+    title: "第14課：みどり町[まち]まで お願[ねが]いします (ကြိယာ て-Form နှင့် တောင်းဆိုခြင်း)",
+    bunkei: [
+      { jp: "ちょっと 待[ま]って ください。", mm: "ခဏလောက် စောင့်ပေးပါ။" },
+      { jp: "荷物[にもつ]を 持[も]ちましょうか。", mm: "ပစ္စည်းတွေ သယ်ပေးရမလား။" },
+      { jp: "ミラーさんは 今[いま] 電話[でんわ]を かけて います。", mm: "မီလာစံသည် အခု ဖုန်းဆက်နေပါသည်။" }
+    ],
+    reibun: [
+      { jp: "ボールペンで 名前[なまえ]を 書[か]いて ください。……はい、わかりました。", mm: "ဘောပင်ဖြင့် နာမည် ရေးပေးပါ။ ...ဟုတ်ကဲ့၊ နားလည်ပါပြီ။" },
+      { jp: "すみませんが、この漢字[かんじ]の 読[よ]み方[かた]を 教[おし]えて ください。……「じゅうしょ」ですよ。", mm: "တစ်ဆိတ်လောက်ပါ၊ ဒီခန်းဂျိရဲ့ အသံထွက်ကို ပြောပြပေးပါ။ ...'ဂျူးရှော' ပါ။" },
+      { jp: "暑[あつ]いですね。窓[まど]を 開[あ]けましょうか。……すみません。お願[ねが]いします。", mm: "ပူတယ်နော်။ ပြတင်းပေါက် ဖွင့်ပေးရမလား။ ...ကျေးဇူးပြုပြီး ဖွင့်ပေးပါ။" },
+      { jp: "駅[えき]まで 迎[むか]えに 行[い]きましょうか。……タクシーで 行[い]きますから、けっこうです。", mm: "ဘူတာအထိ လာကြိုပေးရမလား။ ...တက္ကစီနဲ့ လာမှာမို့ ရပါပြီ။" },
+      { jp: "佐藤[さとう]さんは どこですか。……今[いま] 会議室[かいぎしつ]で 松本[まつもと]さんと 話[はな]して います。", mm: "ဆာတိုးစံ ဘယ်မှာလဲ။ ...အခု အစည်းအဝေးခန်းထဲမှာ မဆွတ်မိုတိုစံနဲ့ စကားပြောနေပါတယ်။" },
+      { jp: "雨[あめ]が 降[ふ]って いますか。……いいえ、降[ふ]って いません。", mm: "မိုးရွာနေပါသလား။ ...ဟင့်အင်း၊ မရွာပါ။" }
+    ],
+    kaiwaTitle: "会話[かいわ]：みどり町[まち]まで お願[ねが]いします",
+    kaiwa: [
+      { sp: "カリナ", jp: "みどり町[まち]まで お願[ねが]いします。", mm: "မိဒိုရိမြို့နယ်အထိ မောင်းပေးပါရှင်။" },
+      { sp: "運転手[うんてんしゅ]", jp: "はい。", mm: "ဟုတ်ကဲ့ပါ။" },
+      { sp: "カリナ", jp: "すみません。あの 信号[しんごう]を 右[みぎ]へ 曲[ま]がって ください。", mm: "တစ်ဆိတ်လောက်ပါ။ ဟိုမီးပွိုင့်ကို ညာဘက် ကွေ့ပေးပါ။" },
+      { sp: "運転手[うんてんしゅ]", jp: "右[みぎ]ですね。", mm: "ညာဘက်နော်။" },
+      { sp: "カリナ", jp: "ええ。", mm: "ဟုတ်ကဲ့ရှင့်။" },
+      { sp: "運転手[うんてんしゅ]", jp: "まっすぐですか。", mm: "တည့်တည့်လားခင်ဗျာ။" },
+      { sp: "カリナ", jp: "ええ、まっすぐ 行[い]って ください。", mm: "ဟုတ်ကဲ့၊ တည့်တည့် မောင်းပေးပါ။" },
+      { sp: "カリナ", jp: "あの 花屋[はなや]の 前[まえ]で 止[と]めて ください。", mm: "ဟိုပန်းဆိုင်ရှေ့မှာ ရပ်ပေးပါရှင်။" },
+      { sp: "運転手[うんてんしゅ]", jp: "はい。1,800円[えん]です。", mm: "ဟုတ်ကဲ့ပါ။ ၁,၈၀၀ ယန်း ကျပါတယ်ခင်ဗျာ။" },
+      { sp: "カリナ", jp: "これで お願[ねが]いします。", mm: "ဒါနဲ့ ရှင်းပါမယ်ရှင်။" },
+      { sp: "運転手[うんてんしゅ]", jp: "3,200円[えん]の お釣[つ]りです。ありがとう ございました。", mm: "၃,၂၀၀ ယန်း ပြန်အမ်းငွေပါ။ ကျေးဇူးတင်ပါတယ်ခင်ဗျာ။" }
+    ],
+    renshuA: [
+      { num: 1, prefix: "て形[けい]の グループ：", slots: ["Ⅰ：書きます→書いて / 急ぎます→急いで / 飲みます→飲んで", "Ⅰ：行きます→行って / 買います→買って / 貸します→貸して", "Ⅱ：食べます→食べて / 寝ます→寝て / 見ます→見て", "Ⅲ：来ます→来て / します→して"], suffix: "", explain: "【て形】 ကြိယာအုပ်စု ၃ ခု၏ て-Form ပြောင်းလဲပုံ ဇယား ဖြစ်ပါသည်။" },
+      { num: 2, prefix: "〜て ください：", slots: ["問題[もんだい]を 読[よ]んで ください。", "すみませんが、塩[しお]を 取[と]って ください。", "どうぞ たくさん 食[た]べて ください。"], suffix: "", explain: "【〜て ください】 တောင်းဆိုခြင်း၊ ညွှန်ကြားခြင်းနှင့် တိုက်တွန်းခြင်းတို့တွင် သုံးပါသည်။" },
+      { num: 3, prefix: "〜ましょうか：", slots: ["手伝[てつだ]いましょうか。", "迎[むか]えに 行[い]きましょうか。", "窓[まど]を 閉[し]めましょうか。"], suffix: "", explain: "【Vます形 ＋ ましょうか】 '〜ပေးရမလား' ဟု ကူညီရန် ကမ်းလှမ်းသည့်အခါ သုံးပါသည်။" },
+      { num: 4, prefix: "ミラーさんは 今[いま]", slots: ["レポートを 読[よ]んで います。", "テレビを 見[み]て います。", "日本語[にほんご]を 勉強[べんきょう]して います。"], suffix: "", explain: "【〜て います (現在進行)】 လက်ရှိအချိန်တွင် ပြုလုပ်နေဆဲ အခြေအနေကို ပြပါသည်။" }
+    ],
+    renshuB: [
+      { icon: "🛂📋🖨️🚌📄", caption: "1 & 3. 〜て ください", desc: "1. 1) 住所と名前を書きます / 2) これをコピーします / 3) 次のバスに乗ります / 4) レポートを出します", q: "1. 1)〜4) を 「〜て ください」に して ください。", a: "1) 住所[じゅうしょ]と 名前[なまえ]を 書[か]いて ください。 / 2) これを コピーして ください。 / 3) 次[つぎ]の バスに 乗[の]って ください。 / 4) レポートを 出[だ]して ください。" },
+      { icon: "📱☕💃🚌🎣", caption: "7. 〜て います (公園の絵を見て答える)", desc: "1) 山田さん / 2) サントスさん / 3) ワンさん", q: "7. 1) 山田[やまだ]さんは 何[なに]を して いますか。 / 2) サントスさんは どこで 寝[ね]て いますか。 / 3) ワンさんは 何[なに]を 読[よ]んで いますか。", a: "1) ダンスを して います。 / 2) 木[き]の 下[した]で 寝[ね]て います。 / 3) 新聞[しんぶん]を 読[よ]んで います。" }
+    ],
+    renshuC: [
+      { num: 1, icon: "🖊️🧂📖", caption: "練習[れんしゅう]C 1：ちょっと 〜て ください", dialogue: "A: すみません。ちょっと ボールペンを 貸[か]して ください。\nB: はい、どうぞ。", variations: ["1) 【塩[しお]を 取[と]って ください】", "2) 【このカタログを 見[み]せて ください】"] },
+      { num: 2, icon: "🛍️❄️🚕", caption: "練習[れんしゅう]C 2：〜ましょうか", dialogue: "A: 荷物[にもつ]が 多[おお]いですね。1つ 持[も]ちましょうか。\nB: すみません。お願[ねが]いします。", variations: ["1) 【寒[さむ]いですね・エアコンを 消[け]しましょうか】", "2) 【雨[あめ]ですね・タクシーを 呼[よ]びましょうか】"] },
+      { num: 3, icon: "📷🎁🗺️", caption: "練習[れんしゅう]C 3：〜て います", dialogue: "A: あれ？ ミラーさんが いませんね。\nB: あちらで 写真[しゃしん]を 撮[と]って います。\nA: すみませんが、呼[よ]んで ください。", variations: ["1) 【お土産[みやげ]を 買[か]って います】", "2) 【地図[ちず]を 見[み]て います】"] }
+    ],
+    readingPassage: {
+      title: "問題7 読解長文：山田友子[やまだともこ]さんからの メール",
+      text: "マリアさん\nお元気[げんき]ですか。毎日[まいにち] 暑[あつ]いですね。わたしと 太郎[たろう]は 今[いま] 両親[りょうしん]の うちに います。両親[りょうしん]の うちは 海[うみ]の 近[ちか]くに あります。太郎[たろう]は 毎日[まいにち] 泳[およ]ぎに 行[い]きます。時々[ときどき] 釣[つ]りも します。ここの 魚[さかな]は おいしいです。週末[しゅうまつ]に 夫[おっと]も 来[き]ます。\nマリアさんも ジョゼさん、テレーザちゃんと いっしょに 遊[あそ]びに 来[き]て ください。駅[えき]まで 車[くるま]で 迎[むか]えに 行[い]きます。\nいつ 来[き]ますか。メールを ください。待[ま]って います。\n山田友子[やまだともこ]"
+    },
+    mondai: [
+      { q: "問題4-1: て形：行きます →（ ）", opts: ["行って", "行いて", "行きって", "行んで"], ans: 0 },
+      { q: "問題4-2: て形：急ぎます →（ ）", opts: ["急いで", "急いて", "急ぎて", "急んで"], ans: 0 },
+      { q: "問題4-13: て形：来ます →（ ）", opts: ["来て", "来って", "きいて", "こて"], ans: 0 },
+      { q: "問題5-1: 時間[じかん]が ありませんから、（ ）ください。", opts: ["急[いそ]いで", "急[いそ]ぎましょう", "急[いそ]ぎ", "急[いそ]ぐ"], ans: 0 },
+      { q: "問題5-3: 荷物[にもつ]が 多[おお]いですね。1つ（ ）ましょうか。", opts: ["持[も]ち", "持[も]って", "持[も]つ", "持[も]た"], ans: 0 },
+      { q: "問題6-1: テレーザちゃんは どこですか。……2階[かい]です。太郎[たろう]ちゃんと（ ）いますよ。", opts: ["遊[あそ]んで", "泳[およ]いで", "降[ふ]って", "食[た]べて"], ans: 0 },
+      { q: "問題6-2: 雨[あめ]が（ ）いますね。タクシーを 呼[よ]びましょうか。", opts: ["降[ふ]って", "泳[およ]いで", "して", "食[た]べて"], ans: 0 },
+      { q: "問題7-1 (長文): この メールを もらいました。", opts: ["D: マリア・サントス", "A: 山田友子[やまだともこ]", "B: 山田太郎[やまだたろう]", "C: 山田一郎[やまだいちろう]"], ans: 0 },
+      { q: "問題7-2 (長文): 毎日[まいにち] 泳[およ]ぎます。", opts: ["B: 山田太郎[やまだたろう]", "A: 山田友子[やまだともこ]", "C: 山田一郎[やまだいちろう]", "D: マリア・サントス"], ans: 0 },
+      { q: "問題7-3 (長文): 週末[しゅうまつ]に 友子[ともこ]さんの 両親[りょうしん]の うちへ 来[き]ます。", opts: ["C: 山田一郎[やまだいちろう]", "A: 山田友子[やまだともこ]", "B: 山田太郎[やまだたろう]", "D: マリア・サントス"], ans: 0 }
+    ]
+  },
+  {
+    num: 15,
+    title: "第15課：ご家族[かぞく]は？ (ခွင့်ပြုချက် 〜てもいいです နှင့် တားမြစ်ချက်)",
+    bunkei: [
+      { jp: "写真[しゃしん]を 撮[と]っても いいですか。", mm: "ဓာတ်ပုံ ရိုက်လို့ ရပါသလား။" },
+      { jp: "サントスさんは 電子辞書[でんしじしょ]を 持[も]って います。", mm: "ဆန်းတို့စ်စံသည် အီလက်ထရောနစ်အဘိဓာန် ကိုင်ဆောင်ထားပါသည်။" }
+    ],
+    reibun: [
+      { jp: "この カタログを もらっても いいですか。……ええ、いいですよ。どうぞ。", mm: "ဒီကတ်တလောက်ကို ယူလို့ ရပါသလား။ ...အင်း၊ ရပါတယ်။ ယူပါ။" },
+      { jp: "この 辞書[じしょ]を 借[か]りても いいですか。……すみません、ちょっと……。今[いま] 使[つか]って います。", mm: "ဒီအဘိဓာန်ကို ငှားလို့ ရပါသလား။ ...တစ်ဆိတ်လောက်ပါ၊ နည်းနည်း...။ အခု သုံးနေလို့ပါ။" },
+      { jp: "ここで 遊[あそ]んでは いけません。……はい。", mm: "ဒီနေရာမှာ မကစားရပါ။ ...ဟုတ်ကဲ့။" },
+      { jp: "市役所[しやくしょ]の 電話番号[でんわばんごう]を 知[し]って いますか。……いいえ、知[し]りません。", mm: "မြို့တော်ခန်းမရဲ့ ဖုန်းနံပါတ်ကို သိပါသလား။ ...ဟင့်အင်း၊ မသိပါ။" },
+      { jp: "マリアさんは どこに 住[す]んで いますか。……大阪[おおさか]に 住[す]んで います。", mm: "မာရီယာစံသည် ဘယ်မှာ နေထိုင်ပါသလဲ။ ...အိုဆာကာတွင် နေထိုင်ပါသည်။" },
+      { jp: "ワンさんは 結婚[けっこん]して いますか。……いいえ、独身[どくしん]です。", mm: "ဝမ်စံသည် အိမ်ထောင်ကျပြီးပြီလား။ ...ဟင့်အင်း၊ လူပျိုပါ။" },
+      { jp: "お仕事[しごと]は 何[なん]ですか。……教師[きょうし]です。高校[こうこう]で 教[おし]えて います。", mm: "အလုပ်အကိုင်က ဘာပါလဲ။ ...ဆရာပါ။ အထက်တန်းကျောင်းမှာ စာသင်နေပါတယ်။" }
+    ],
+    kaiwaTitle: "会話[かいわ]：ご家族[かぞく]は？",
+    kaiwa: [
+      { sp: "木村[きむら]", jp: "いい 映画[えいが]でしたね。", mm: "ကောင်းတဲ့ ရုပ်ရှင်ပဲနော်။" },
+      { sp: "ミラー", jp: "ええ。わたしは 家族[かぞく]を 思[おも]い出[だ]しました。", mm: "ဟုတ်ကဲ့။ ကျွန်တော် မိသားစုကို သတိရသွားပါတယ်။" },
+      { sp: "木村[きむら]", jp: "そうですか。ミラーさんの ご家族[かぞく]は？", mm: "ဟုတ်ကဲ့လား။ မီလာစံရဲ့ မိသားစုကရော?" },
+      { sp: "ミラー", jp: "両親[りょうしん]と 姉[あね]が 1人[ひとり] います。", mm: "မိဘနှစ်ပါးနဲ့ အစ်မ ၁ ယောက် ရှိပါတယ်။" },
+      { sp: "木村[きむら]", jp: "どちらに いらっしゃいますか。", mm: "ဘယ်မှာ နေထိုင်ကြပါသလဲ။" },
+      { sp: "ミラー", jp: "両親[りょうしん]は ニューヨークの 近[ちか]くに 住[す]んで います。姉[あね]は ロンドンで 働[はたら]いて います。木村[きむら]さんの ご家族[かぞく]は？", mm: "မိဘတွေက နယူးယောက်အနီးမှာ နေပါတယ်။ အစ်မက လန်ဒန်မှာ အလုပ်လုပ်နေပါတယ်။ ကီမူရာစံရဲ့ မိသားစုကရော?" },
+      { sp: "木村[きむら]", jp: "3人[にん]です。父[ちち]は 銀行員[ぎんこういん]です。母[はは]は 高校[こうこう]で 英語[えいご]を 教[おし]えて います。", mm: "၃ ယောက်ပါ။ အဖေက ဘဏ်ဝန်ထမ်းပါ။ အမေက အထက်တန်းကျောင်းမှာ အင်္ဂလိပ်စာ သင်နေပါတယ်။" }
+    ],
+    renshuA: [
+      { num: 1, prefix: "", slots: ["鉛筆[えんぴつ]で 書[か]いても いいですか。", "この ホッチキスを 使[つか]っても いいですか。", "ここに 座[すわ]っても いいですか。"], suffix: "", explain: "【〜ても いいですか】 '〜လို့ ရပါသလား' ဟု ခွင့်တောင်းသည့် ပုံစံ ဖြစ်ပါသည်။" },
+      { num: 2, prefix: "", slots: ["お酒[さけ]を 飲[の]んでは いけません。", "ここで 写真[しゃしん]を 撮[と]っては いけません。", "ここに 車[くるま]を 止[と]めては いけません。"], suffix: "", explain: "【〜ては いけません】 စည်းကမ်းအရ '〜မလုပ်ရပါ' ဟု တားမြစ်သည့် ပုံစံ ဖြစ်ပါသည်။" },
+      { num: 3, prefix: "わたしは", slots: ["京都[きょうと]に 住[す]んで います。", "マリアさんを 知[し]って います。", "結婚[けっこん]して います。"], suffix: "", explain: "【〜て います (状態・結果)】 နေထိုင်သည် (住んでいます)၊ သိသည် (知っています)၊ အိမ်ထောင်ကျသည် (結婚しています) စသည့် အခြေအနေများကို ပြပါသည်။" },
+      { num: 4, prefix: "わたしは", slots: ["IMCで 働[はたら]いて います。", "会社[かいしゃ]で 英語[えいご]を 教[おし]えて います。", "日本語学校[にほんごがっこう]で 日本語[にほんご]を 勉強[べんきょう]して います。"], suffix: "", explain: "【〜て います (習慣・職業)】 အသက်မွေးဝမ်းကျောင်း အလုပ်အကိုင်နှင့် ပုံမှန်လုပ်ဆောင်နေမှုကို ပြပါသည်။" }
+    ],
+    renshuB: [
+      { icon: "🪑📦📄🖊️", caption: "2. 〜ても いいですか (許可・断り)", desc: "1) ここに座ります(はい) / 2) 荷物を置きます(いいえ) / 3) 資料を見ます(はい) / 4) ボールペンを使います(いいえ)", q: "2. 1)〜4) について 質問[しつもん]と 答[こた]えを 作[つく]って ください。", a: "1) ここに 座[すわ]っても いいですか。…ええ、いいですよ。 / 2) 荷物[にもつ]を 置[お]いても いいですか。…すみません、ちょっと……。 / 3) 資料[しりょう]を 見[み]ても いいですか。…ええ、いいですよ。 / 4) ボールペンを 使[つか]っても いいですか。…すみません、ちょっと……。" },
+      { icon: "🚭📵🏃🚗🚪", caption: "3. 〜ては いけません (禁止サイン)", desc: "1) ここで写真を撮ります / 2) ここで遊びます / 3) ここに車を止めます / 4) ここに入ります", q: "3. 1)〜4) の 絵[え]を 見[み]て 注意[ちゅうい]して ください。", a: "1) ここで 写真[しゃしん]を 撮[と]っては いけません。 / 2) ここで 遊[あそ]んでは いけません。 / 3) ここに 車[くるま]を 止[と]めては いけません。 / 4) ここに 入[はい]っては いけません。" }
+    ],
+    renshuC: [
+      { num: 1, icon: "📑🗺️⏰", caption: "練習[れんしゅう]C 1：この〜、もらっても いいですか", dialogue: "A: ちょっと すみません。 / B: はい。\nA: この カタログ、もらっても いいですか。 / B: ええ、どうぞ。", variations: ["1) 【この 地図[ちず]】", "2) 【この 時刻表[じこくひょう]】"] },
+      { num: 2, icon: "🦷🏫🏛️", caption: "練習[れんしゅう]C 2：知[し]って いますか", dialogue: "A: あのう、いい 歯医者[はいしゃ]を 知[し]って いますか。 / B: ええ。\nA: すみませんが、教[おし]えて ください。 / B: いいですよ。", variations: ["1) 【さくら大学[だいがく]の 住所[じゅうしょ]】", "2) 【市役所[しやくしょ]の 電話番号[でんわばんごう]】"] },
+      { num: 3, icon: "🎤🇺🇸🇬🇧🇮🇩", caption: "練習[れんしゅう]C 3：インタビュー", dialogue: "A: お仕事[しごと]は？\nB: 会社員[かいしゃいん]です。コンピューターソフトの 会社[かいしゃ]で 働[はたら]いて います。", variations: ["1) 【ワット・イギリス・さくら大学で英語を教えています】", "2) 【カリナ・インドネシア・富士大学で美術を勉強しています】"] }
+    ],
+    readingPassage: {
+      title: "問題8 読解長文：わたしは だれですか",
+      text: "わたしは とても 寒[さむ]い 所[ところ]に 住[す]んで います。わたしは 赤[あか]い 服[ふく]が 好[す]きです。赤[あか]い 服[ふく]は 暖[あたた]かいです。わたしは 1年[ねん]に 1日[にち]だけ 働[はたら]きます。12月[がつ] 24日[にち]です。24日[にち]の 夜[よる] すてきな プレゼントを 子[こ]どもに あげます。\nわたしは 独身[どくしん]です。子[こ]どもが いませんが、子[こ]どもが 好[す]きです。子[こ]どもは みんな わたしを 知[し]って います。そして 12月[がつ] 24日[にち]の 夜[よる] わたしの プレゼントを 待[ま]って います。わたしの 仕事[しごと]は とても 楽[たの]しいです。"
+    },
+    mondai: [
+      { q: "問題4-1: たばこを 吸[す]いたいです。→（ ）", opts: ["たばこを 吸[す]っても いいですか。", "たばこを 吸[す]っては いけません。", "たばこを 吸[す]わないで ください。", "たばこを 吸[す]っています。"], ans: 0 },
+      { q: "問題5-1: あの 部屋[へや]を 使[つか]っても いいですか。……すみません、今[いま] 会議[かいぎ]を（ ）いますから。", opts: ["して", "使って", "待って", "食べて"], ans: 0 },
+      { q: "問題6-1: 図書館[としょかん]で 食[た]べ物[もの]を 食[た]べて います。→ 図書館[としょかん]で 食[た]べ物[もの]を（ ）。", opts: ["食[た]べては いけません", "食[た]べても いいです", "食[た]べました", "食[た]べたいです"], ans: 0 },
+      { q: "問題7-1: ミラーさんは 大阪[おおさか]に（ ）います。", opts: ["住[す]んで", "持[も]って", "作[つく]って", "結婚[けっこん]して"], ans: 0 },
+      { q: "問題7-3: ミラーさんは（ ）いません。独身[どくしん]です。", opts: ["結婚[けっこん]して", "住[す]んで", "持[も]って", "働[はたら]いて"], ans: 0 },
+      { q: "問題8-1 (長文): この 人[ひと]は 結婚[けっこん]して いますか。", opts: ["いいえ、結婚[けっこん]して いません（独身[どくしん]です）。", "はい、結婚[けっこん]して います。", "子[こ]どもが 2人[ふたり] います。", "わかりません。"], ans: 0 },
+      { q: "問題8-2 (長文): この 人[ひと]は いつ 仕事[しごと]を しますか。", opts: ["12月[がつ] 24日[にち]に 仕事[しごと]を します。", "毎日[まいにち] 仕事[しごと]を します。", "日曜日[にちようび]に 仕事[しごと]を します。", "1月[がつ] 1日[ついたち]に 仕事[しごと]を します。"], ans: 0 },
+      { q: "問題8-3 (長文): この 人[ひと]は 12月[がつ] 24日[にち]の 夜[よる]に 何[なに]を しますか。", opts: ["すてきな プレゼントを 子[こ]どもに あげます。", "赤い 服を 買います。", "パーティーを します。", "早く 寝ます。"], ans: 0 },
+      { q: "問題8-4 (長文): この 人[ひと]の 名前[なまえ]を 知[し]って いますか。", opts: ["はい、サンタクロースです。", "ミラーさんです。", "ワット先生です。", "サントスさんです。"], ans: 0 }
+    ]
+  },
+  {
+    num: 16,
+    title: "第16課：使[つか]い方[かた]を 教[おし]えて ください (လုပ်ဆောင်ချက် အစဉ်လိုက် ဆက်စပ်ခြင်း)",
+    bunkei: [
+      { jp: "朝[あさ] ジョギングを して、シャワーを 浴[あ]びて、会社[かいしゃ]へ 行[い]きます。", mm: "မနက် အပြေးလေ့ကျင့်ပြီး ရေချိုးကာ ကုမ္ပဏီသို့ သွားပါသည်။" },
+      { jp: "コンサートが 終[お]わってから、レストランで 食事[しょくじ]しました。", mm: "ဖျော်ဖြေပွဲ ပြီးဆုံးပြီးနောက် စားသောက်ဆိုင်တွင် ထမင်းစားခဲ့ပါသည်။" },
+      { jp: "大阪[おおさか]は 食[た]べ物[もの]が おいしいです。", mm: "အိုဆာကာသည် အစားအသောက် အရသာရှိပါသည်။" },
+      { jp: "この部屋[へや]は 広[ひろ]くて、明[あか]るいです。", mm: "ဒီအခန်းသည် ကျယ်ဝန်းပြီး လင်းထိန်ပါသည်။" }
+    ],
+    reibun: [
+      { jp: "きのう 図書館[としょかん]へ 行[い]って、本[ほん]を 借[か]りて、それから 友達[ともだち]に 会[あ]いました。", mm: "မနေ့က စာကြည့်တိုက်သွားပြီး စာအုပ်ငှားကာ အဲဒီနောက် သူငယ်ချင်းနှင့် တွေ့ခဲ့ပါသည်။" },
+      { jp: "大学[だいがく]まで どうやって 行[い]きますか。……京都駅[きょうとえき]から 16番[ばん]の バスに 乗[の]って、大学前[だいがくまえ]で 降[お]ります。", mm: "တက္ကသိုလ်အထိ ဘယ်လို သွားပါသလဲ။ ...ကျိုတိုဘူတာမှ နံပါတ် ၁၆ ဘတ်စ်ကားစီးပြီး တက္ကသိုလ်ရှေ့မှတ်တိုင်တွင် ဆင်းပါသည်။" },
+      { jp: "今[いま]から 大阪城[おおさかじょう]を 見学[けんがく]しますか。……いいえ。昼[ひる]ごはんを 食[た]べてから、見学[けんがく]します。", mm: "အခုကစပြီး အိုဆာကာရဲတိုက်ကို လေ့လာကြည့်ရှုမလား။ ...ဟင့်အင်း။ နေ့လယ်စာ စားပြီးမှ လေ့လာကြည့်ရှုပါမည်။" },
+      { jp: "マリアさんは どの 人[ひと]ですか。……あの 髪[かみ]が 長[なが]い 人[ひと]です。", mm: "မာရီယာစံသည် ဘယ်တစ်ယောက်လဲ။ ...ဟို ဆံပင်ရှည်တဲ့ တစ်ယောက်ပါ။" },
+      { jp: "太郎[たろう]ちゃんの 自転車[じてんしゃ]は どれですか。……あの 青[あお]くて、新[あたら]しい 自転車[じてんしゃ]です。", mm: "တာရိုးလေးရဲ့ စက်ဘီးက ဘယ်ဟာလဲ။ ...ဟို အပြာရောင်ဖြစ်ပြီး အသစ်စက်စက် စက်ဘီးပါ။" },
+      { jp: "奈良[なら]は どんな 町[まち]ですか。……静[しず]かで、きれいな 町[まち]です。", mm: "နာရမြို့က ဘယ်လို မြို့လဲ။ ...တိတ်ဆိတ်ပြီး လှပတဲ့ မြို့ပါ။" }
+    ],
+    kaiwaTitle: "会話[かいわ]：使[つか]い方[かた]を 教[おし]えて ください",
+    kaiwa: [
+      { sp: "マリア", jp: "すみませんが、ちょっと 使[つか]い方[かた]を 教[おし]えて ください。", mm: "တစ်ဆိတ်လောက်ပါရှင်၊ အသုံးပြုပုံလေး ပြောပြပေးပါ။" },
+      { sp: "銀行員[ぎんこういん]", jp: "お引[ひ]き出[だ]しですか。まず ここを 押[お]して、それから キャッシュカードを 入[い]れて ください。", mm: "ငွေထုတ်မလို့လားခင်ဗျာ။ အရင်ဆုံး ဒီနေရာကို နှိပ်ပြီး အဲဒီနောက် ATM ကတ်ကို ထည့်ပါ။" },
+      { sp: "マリア", jp: "はい。押[お]しました。", mm: "ဟုတ်ကဲ့။ နှိပ်လိုက်ပါပြီ။" },
+      { sp: "銀行員[ぎんこういん]", jp: "次[つぎ]に キャッシュカードを ここに 入[い]れて、暗証番号[あんしょうばんごう]を 押[お]して ください。じゃ、金額[きんがく]を 押[お]して ください。", mm: "ပြီးရင် ATM ကတ်ကို ဒီထဲထည့်ပြီး လျှို့ဝှက်နံပါတ် ရိုက်ထည့်ပါ။ ကဲ၊ ငွေပမာဏကို နှိပ်ပါခင်ဗျာ။" },
+      { sp: "マリア", jp: "5万円[まんえん]ですが、5……。", mm: "၅ သောင်းယန်းပါ၊ 5..." },
+      { sp: "銀行員[ぎんこういん]", jp: "この 「万[まん]」「円[えん]」を 押[お]します。それから この 「確認[かくにん]」ボタンを 押[お]して ください。", mm: "ဒီ '万' နဲ့ '円' ခလုတ်ကို နှိပ်ပါ။ အဲဒီနောက် ဒီ 'အတည်ပြုမည်' ခလုတ်ကို နှိပ်လိုက်ပါ။" },
+      { sp: "マリア", jp: "はい。どうも ありがとう ございました。", mm: "ဟုတ်ကဲ့။ ကျေးဇူးအများကြီး တင်ပါတယ်ရှင်။" }
+    ],
+    renshuA: [
+      { num: 1, prefix: "", slots: ["あした 神戸[こうべ]へ 行[い]って、映画[えいが]を 見[み]て、買[か]い物[もの]します。", "きのうの 晩[ばん] 本[ほん]を 読[よ]んで、CDを 聞[き]いて、寝[ね]ました。"], suffix: "", explain: "【Vて、Vて、V】 အချိန်အစဉ်လိုက် ပြုလုပ်သော လုပ်ဆောင်ချက်များကို て-Form ဖြင့် ဆက်စပ်ပြောဆိုပါသည်။" },
+      { num: 2, prefix: "", slots: ["うちへ 帰[かえ]って から、晩[ばん]ごはんを 食[た]べます。", "仕事[しごと]が 終[お]わって から、泳[およ]ぎに 行[い]きました。"], suffix: "", explain: "【Vて から】 '〜ပြီးနောက်' ဟု အဓိပ္ပာယ်ရပြီး ရှေ့လုပ်ဆောင်ချက် ပြီးဆုံးမှ နောက်တစ်ခု လုပ်ကြောင်း အလေးပေးပြောဆိုပါသည်။" },
+      { num: 3, prefix: "カリナさんは", slots: ["背[せ]が 高[たか]いです。", "目[め]が 大[おお]きいです。", "髪[かみ]が 短[みじか]いです。"], suffix: "", explain: "【N1 は N2 が 形容詞】 ခန္ဓာကိုယ်အစိတ်အပိုင်းနှင့် ဂုဏ်သတ္တိများကို ဖော်ပြရာတွင် သုံးပါသည်။" },
+      { num: 4, prefix: "ミラーさんは", slots: ["若[わか]くて、元気[げんき]です。", "頭[あたま]が よくて、おもしろいです。", "ハンサムで、親切[しんせつ]です。", "28歳[さい]で、独身[どくしん]です。"], suffix: "", explain: "【い形〜くて / な形・名詞〜で】 နာမဝိသေသန ၂ ခု ဆက်စပ်ရာတွင် い-adj ကို ～くて၊ な-adj နှင့် နာမ်ကို ～で ပြောင်းရပါသည်။" }
+    ],
+    renshuB: [
+      { icon: "🚃🚇🏦🥪", caption: "1 & 3. 〜て、〜 / 〜てから", desc: "3. 1) お金を下ろします・買い物に行きます / 2) きのう仕事が終わりました・飲みに行きました / 3) 日本へ来ました・日本語の勉強を始めました / 4) お金を入れます・ボタンを押してください", q: "3. 1)〜4) を 「〜てから」を 使[つか]って つないで ください。", a: "1) お金[かね]を 下[お]ろしてから、買[か]い物[もの]に 行[い]きます。 / 2) きのう 仕事[しごと]が 終[お]わってから、飲[の]みに 行[い]きました。 / 3) 日本[にほん]へ 来[き]てから、日本語[にほんご]の 勉強[べんきょう]を 始[はじ]めました。 / 4) お金[かね]を 入[い]れてから、ボタンを 押[お]して ください。" },
+      { icon: "🏠🌊🏙️👨", caption: "6. 形容詞[けいようし]の 接続[せつぞく]", desc: "1) わたしの部屋・狭い・暗い / 2) 沖縄の海・青い・きれい / 3) 東京・にぎやか・おもしろい / 4) ワットさん・45歳・独身", q: "6. 1)〜4) の 2つの 文[ぶん]を 1つに して ください。", a: "1) わたしの 部屋[へや]は 狭[せま]くて、暗[くら]いです。 / 2) 沖縄[おきなわ]の 海[うみ]は 青[あお]くて、きれいです。 / 3) 東京[とうきょう]は にぎやかで、おもしろいです。 / 4) ワットさんは 45歳[さい]で、独身[どくしん]です。" }
+    ],
+    renshuC: [
+      { num: 1, icon: "⛩️🍽️🖼️", caption: "練習[れんしゅう]C 1：きのうの 行動[こうどう]", dialogue: "A: きのうは どこか 行[い]きましたか。 / B: ええ、京都[きょうと]へ 行[い]きました。\nA: そうですか。京都[きょうと]で 何[なに]を しましたか。 / B: 友達[ともだち]に 会[あ]って、食事[しょくじ]して、それから お寺[てら]を 見[み]ました。", variations: ["1) 【美術館[びじゅつかん]へ行って、絵を見て、お茶を飲みました】", "2) 【デパートへ行って、買い物して、映画を見ました】"] },
+      { num: 2, icon: "🇯🇵📖🏢", caption: "練習[れんしゅう]C 2：〜てから、始[はじ]めました", dialogue: "A: 日本語[にほんご]が 上手[じょうず]ですね。どのくらい 勉強[べんきょう]しましたか。\nB: 1年[ねん]ぐらいです。日本[にほん]へ 来[き]てから、始[はじ]めました。", variations: ["1) 【大学[だいがく]に 入[はい]ってから、始[はじ]めました】", "2) 【IMCに 入[はい]ってから、始[はじ]めました】"] },
+      { num: 3, icon: "🇮🇩🇲🇽🇩🇪", caption: "練習[れんしゅう]C 3：出身地[しゅっしんち]の 紹介[しょうかい]", dialogue: "A: インドネシアの バンドンから 来[き]ました。 / B: バンドン？ どんな 所[ところ]ですか。\nA: そうですね。緑[みどり]が 多[おお]くて、きれいな 所[ところ]です。", variations: ["1) 【メキシコ・ベラクルス・海が近くて、にぎやかな所】", "2) 【ドイツ・フランケン・ワインが有名で、静かな所】"] }
+    ],
+    readingPassage: {
+      title: "問題7 読解長文：大阪[おおさか]、神戸[こうべ]、京都[きょうと]、奈良[なら]",
+      text: "大阪[おおさか]は 大[おお]きくて、にぎやかな 町[まち]です。おもしろい 人[ひと]が 多[おお]くて、食[た]べ物[もの]が おいしいです。\n神戸[こうべ]と 京都[きょうと]と 奈良[なら]は 大阪[おおさか]から 近[ちか]いです。4つの 町[まち]の 中[なか]で 奈良[なら]が いちばん 古[ふる]いです。奈良[なら]と 京都[きょうと]は 古[ふる]い お寺[てら]や 神社[じんじゃ]が 多[おお]いですから、外国人[がいこくじん]も 遊[あそ]びに 来[き]ます。\n神戸[こうべ]は すてきな 町[まち]です。前[まえ]に 海[うみ]が あって、うしろに 山[やま]が あります。若[わか]い 人[ひと]は 神戸[こうべ]が 好[す]きです。"
+    },
+    mondai: [
+      { q: "問題4-1: デパートへ（ ）、買[か]い物[もの]して、それから 映画[えいが]を 見[み]ます。", opts: ["行[い]って", "乗[の]って", "浴[あ]びて", "閉[し]めて"], ans: 0 },
+      { q: "問題4-2: 銀行[ぎんこう]で お金[かね]を（ ）から、買[か]い物[もの]に 行[い]きます。", opts: ["下[お]ろして", "乗[の]って", "浴[あ]びて", "閉[し]めて"], ans: 0 },
+      { q: "問題4-4: シャワーを（ ）から、プールに 入[はい]って ください。", opts: ["浴[あ]びて", "閉[し]めて", "乗[の]って", "行[い]って"], ans: 0 },
+      { q: "問題5-2: 佐藤[さとう]さんは 頭[あたま]が（ ）、すてきな 人[ひと]です。", opts: ["よくて", "多くて", "軽くて", "にぎやかで"], ans: 0 },
+      { q: "問題5-3: 新[あたら]しい パソコンは（ ）、便利[べんり]です。", opts: ["軽[かる]くて", "よくて", "多くて", "学生で"], ans: 0 },
+      { q: "問題6-2: 大阪駅[おおさかえき]から JR（ ）乗[の]って、京都駅[きょうとえき]（ ）降[お]ります。", opts: ["に / で", "を / に", "で / に", "に / を"], ans: 0 },
+      { q: "問題6-8: 大学[だいがく]（ ）出[で]てから、父[ちち]の 会社[かいしゃ]（ ）働[はたら]きました。", opts: ["を / で", "に / で", "から / に", "を / に"], ans: 0 },
+      { q: "問題7-1 (長文): 近[ちか]くに 山[やま]と 海[うみ]が あります。どこの 町[まち]ですか。", opts: ["神戸[こうべ]", "大阪[おおさか]", "京都[きょうと]", "奈良[なら]"], ans: 0 },
+      { q: "問題7-2 (長文): 古[ふる]い お寺[てら]や 神社[じんじゃ]が たくさん あります。どの 町[まち]ですか。", opts: ["京都[きょうと]と 奈良[なら]", "大阪[おおさか]と 神戸[こうべ]", "神戸[こうべ]と 奈良[なら]", "大阪[おおさか]と 京都[きょうと]"], ans: 0 },
+      { q: "問題7-3 (長文): いちばん 古[ふる]い 町[まち]です。どこですか。", opts: ["奈良[なら]", "京都[きょうと]", "大阪[おおさか]", "神戸[こうべ]"], ans: 0 },
+      { q: "問題7-4 (長文): 食[た]べ物[もの]が おいしくて、にぎやかです。どこですか。", opts: ["大阪[おおさか]", "奈良[なら]", "神戸[こうべ]", "京都[きょうと]"], ans: 0 }
+    ]
+  },
+  {
+    num: 17,
+    title: "第17課：どう しましたか (〜ないでください နှင့် မဖြစ်မနေ လုပ်ရမည့်ပုံစံ)",
+    bunkei: [
+      { jp: "写真[しゃしん]を 撮[と]らないで ください。", mm: "ဓာတ်ပုံ မရိုက်ပါနှင့်။" },
+      { jp: "パスポートを 見[み]せなければ なりません。（見せないと いけません）", mm: "နိုင်ငံကူးလက်မှတ်ကို မဖြစ်မနေ ပြသရပါမည်။" },
+      { jp: "日曜日[にちようび]は 早[はや]く 起[お]きなくても いいです。", mm: "တနင်္ဂနွေနေ့တွင် စောစော မထလည်း ရပါသည်။" }
+    ],
+    reibun: [
+      { jp: "そこに 車[くるま]を 止[と]めないで ください。……すみません。", mm: "အဲဒီနေရာမှာ ကား မရပ်ပါနှင့်။ ...တောင်းပန်ပါတယ်။" },
+      { jp: "もう 12時[じ]ですよ。一人[ひとり]で 大丈夫[だいじょうぶ]ですか。……ええ、心配[しんぱい]しないで ください。タクシーで 帰[かえ]りますから。", mm: "၁၂ နာရီတောင် ထိုးပြီနော်။ တစ်ယောက်တည်း အဆင်ပြေရဲ့လား။ ...အင်း၊ စိတ်မပူပါနဲ့။ တက္ကစီနဲ့ ပြန်မှာမို့လို့ပါ။" },
+      { jp: "今晩[こんばん] 飲[の]みに 行[い]きませんか。……すみません。あしたから ホンコンへ 出張[しゅっちょう]しなければ なりません。", mm: "ဒီည သွားမသောက်ချင်ဘူးလား။ ...တောင်းပန်ပါတယ်။ မနက်ဖြန်ကစပြီး ဟောင်ကောင်ကို အလုပ်ကိစ္စ ခရီးထွက်ရမှာမို့လို့ပါ။" },
+      { jp: "子[こ]どもも お金[かね]を 払[はら]わなければ なりませんか。……いいえ、払[はら]わなくても いいです。", mm: "ကလေးလည်း ပိုက်ဆံ ပေးရပါသလား။ ...ဟင့်အင်း၊ မပေးလည်း ရပါသည်။" },
+      { jp: "レポートは いつまでに 出[だ]さなければ なりませんか。……金曜日[きんようび]までに 出[だ]して ください。", mm: "အစီရင်ခံစာကို ဘယ်နေ့နောက်ဆုံးထားပြီး တင်ရပါမလဲ။ ...သောကြာနေ့ နောက်ဆုံးထားပြီး တင်ပေးပါ။" }
+    ],
+    kaiwaTitle: "会話[かいわ]：どう しましたか",
+    kaiwa: [
+      { sp: "医者[いしゃ]", jp: "どう しましたか。", mm: "ဘာဖြစ်လို့ပါလဲ။" },
+      { sp: "松本[まつもと]", jp: "きのうから のどが 痛[いた]くて、熱[ねつ]も 少[すこ]し あります。", mm: "မနေ့ကတည်းက လည်ချောင်းနာပြီး ကိုယ်လည်း နည်းနည်းပူနေပါတယ်။" },
+      { sp: "医者[いしゃ]", jp: "そうですか。ちょっと 口[くち]を 開[あ]けて ください。", mm: "ဟုတ်ကဲ့လား။ ခဏလောက် ပါးစပ် ဟပေးပါ။" },
+      { sp: "医者[いしゃ]", jp: "かぜですね。2、3日[にち] ゆっくり 休[やす]んで ください。", mm: "အအေးမိတာပါ။ ၂ ရက် ၃ ရက်လောက် ကောင်းကောင်း အနားယူပါ။" },
+      { sp: "松本[まつもと]", jp: "あのう、あしたから 東京[とうきょう]へ 出張[しゅっちょう]しなければ なりません。", mm: "ဟိုလေ၊ မနက်ဖြန်ကစပြီး တိုကျိုကို အလုပ်ကိစ္စ ခရီးသွားရမှာပါ။" },
+      { sp: "医者[いしゃ]", jp: "じゃ、きょうは 薬[くすり]を 飲[の]んで、早[はや]く 寝[ね]て ください。", mm: "ဒါဆို ဒီနေ့ ဆေးသောက်ပြီး စောစော အိပ်ပါ။" },
+      { sp: "松本[まつもと]", jp: "はい。", mm: "ဟုတ်ကဲ့။" },
+      { sp: "医者[いしゃ]", jp: "それから 今晩[こんばん]は おふろに 入[はい]らないで くださいね。", mm: "ပြီးတော့ ဒီည ရေမချိုးပါနဲ့နော်။" },
+      { sp: "松本[まつもと]", jp: "はい、わかりました。", mm: "ဟုတ်ကဲ့၊ နားလည်ပါပြီ။" },
+      { sp: "医者[いしゃ]", jp: "じゃ、お大事[だいじ]に。", mm: "ကဲ၊ ကျန်းမာရေး ဂရုစိုက်ပါ။" },
+      { sp: "松本[まつもと]", jp: "どうも ありがとう ございました。", mm: "ကျေးဇူးအများကြီး တင်ပါတယ်ခင်ဗျာ။" }
+    ],
+    renshuA: [
+      { num: 1, prefix: "ない形[けい]：", slots: ["Ⅰ：すいます→すわない / いきます→いかない / のみます→のまない", "Ⅱ：たべます→たべない / おきます→おきない / みます→みない", "Ⅲ：きます→こない / します→しない"], suffix: "", explain: "【ない形】 အုပ်စု (၁) ကြိယာများကို あ-လိုင်းသို့ ပြောင်း၍ ない ကပ်ရပါသည်။" },
+      { num: 2, prefix: "〜ないで ください：", slots: ["たばこを すわないで ください。", "ここに はいらないで ください。", "傘[かさ]を わすれないで ください。", "心配[しんぱい]しないで ください。"], suffix: "", explain: "【〜ないで ください】 '〜မလုပ်ပါနှင့်' ဟု ယဉ်ကျေးစွာ တားမြစ်တောင်းပန်ရာတွင် သုံးပါသည်။" },
+      { num: 3, prefix: "〜なければ なりません：", slots: ["本[ほん]を かえさなければ なりません。", "薬[くすり]を のまなければ なりません。", "残業[ざんぎょう]しなければ なりません。"], suffix: "", explain: "【〜なければ なりません】 'မဖြစ်မနေ 〜ရပါမည်' ဟူသော တာဝန်ဝတ္တရားကို ပြပါသည်။" },
+      { num: 4, prefix: "〜なくても いいです：", slots: ["名前[なまえ]を かかなくても いいです。", "靴[くつ]を ぬがなくても いいです。", "あした こなくても いいです。"], suffix: "", explain: "【〜なくても いいです】 '〜မလုပ်လည်း ရပါသည်' ဟု ခွင့်ပြုပေးသည့် ပုံစံ ဖြစ်ပါသည်။" }
+    ],
+    renshuB: [
+      { icon: "🚲🚗📸🏃", caption: "1. 〜ないで ください (禁止標識)", desc: "1) ここに車を止めません / 2) ここに入りません / 3) ここで写真を撮りません / 4) ここで遊びません", q: "1. 1)〜4) の 絵[え]を 見[み]て 「〜ないで ください」で 言[い]って ください。", a: "1) ここに 車[くるま]を 止[と]めないで ください。 / 2) ここに 入[はい]らないで ください。 / 3) ここで 写真[しゃしん]を 撮[と]らないで ください。 / 4) ここで 遊[あそ]ばないで ください。" },
+      { icon: "🏥🛂⏰📚", caption: "3. 〜なければ なりません", desc: "1) あした病院へ行きます / 2) パスポートを見せます / 3) 毎朝5時に起きます / 4) 土曜日までに本を返します", q: "3. 1)〜4) を 「〜なければ なりません」に して ください。", a: "1) あした 病院[びょういん]へ 行[い]かなければ なりません。 / 2) パスポートを 見[み]せなければ なりません。 / 3) 毎朝[まいあさ] 5時[じ]に 起[お]きなければ なりません。 / 4) 土曜日[どようび]までに 本[ほん]を 返[かえ]さなければ なりません。" }
+    ],
+    renshuC: [
+      { num: 1, icon: "🛁🍺💼", caption: "練習[れんしゅう]C 1：〜ないで くださいね", dialogue: "A: はい、終[お]わりましたよ。2、3日[にち] おふろに 入[はい]らないで くださいね。\nB: はい、わかりました。ありがとう ございました。", variations: ["1) 【2、3時間[じかん] お酒[さけ]を 飲[の]まないで くださいね】", "2) 【1週間[しゅうかん]ぐらい 仕事[しごと]を しないで くださいね】"] },
+      { num: 2, icon: "🏥📄⚽", caption: "練習[れんしゅう]C 2：これから 〜なければ なりません", dialogue: "A: 昼[ひる]ごはんを 食[た]べに 行[い]きませんか。\nB: すみません。これから 病院[びょういん]へ 行[い]かなければ なりません。", variations: ["1) 【レポートを 書[か]かなければ なりません】", "2) 【サッカーの 練習[れんしゅう]を しなければ なりません】"] },
+      { num: 3, icon: "✍️👞🏥", caption: "練習[れんしゅう]C 3：〜なくても いいです", dialogue: "A: 名前[なまえ]を 書[か]いて ください。住所[じゅうしょ]は 書[か]かなくても いいです。\nB: はい。", variations: ["1) 【靴[くつ]を 脱[ぬ]がないで ください・スリッパは 履[は]かなくても いいです】", "2) 【保険証[ほけんしょう]を 見[み]せて ください・お金[かね]は 払[はら]わなくても いいです】"] }
+    ],
+    readingPassage: {
+      title: "問題6 読解長文：日本語[にほんご]の 試験[しけん] (12月9日 午前9:00〜12:00)",
+      text: "① 8時[じ]40分[ぷん]までに 教室[きょうしつ]に 入[はい]って ください。\n② 机[つくえ]の 番号[ばんごう]を 見[み]て、あなたの 番号[ばんごう]の 所[ところ]に 座[すわ]って ください。\n③ 鉛筆[えんぴつ]と 消[け]しゴムだけ 机[つくえ]の 上[うえ]に 置[お]いて ください。\n④ 「問題[もんだい]」は 全部[ぜんぶ]で 9枚[まい] あります。いちばん 上[うえ]の 紙[かみ]に あなたの 番号[ばんごう]と 名前[なまえ]を 書[か]いて ください。\n⑤ 答[こた]えは 鉛筆[えんぴつ]で 書[か]いて ください。ボールペンは 使[つか]わないで ください。"
+    },
+    mondai: [
+      { q: "問題3-1: ない形：行きます →（ ）", opts: ["行かない", "行きない", "行ない", "行わない"], ans: 0 },
+      { q: "問題3-2: ない形：脱ぎます →（ ）", opts: ["脱がない", "脱ぎない", "脱かない", "脱わない"], ans: 0 },
+      { q: "問題3-15: ない形：来ます →（ ）", opts: ["こない", "きない", "くない", "こらない"], ans: 0 },
+      { q: "問題4-1: 危[あぶ]ないですから、そちらへ（ ）ください。", opts: ["行[い]かないで", "行[い]きないで", "行[い]かなくて", "行[い]かない"], ans: 0 },
+      { q: "問題4-2: この 資料[しりょう]は 大切[たいせつ]ですから、（ ）ください。", opts: ["なくさないで", "なくしなくて", "なくしない", "なくさない"], ans: 0 },
+      { q: "問題5-1: 肉[にく]や 魚[さかな]は 冷蔵庫[れいぞうこ]に（入れます →  ）。", opts: ["入[い]れなければ なりません", "入[い]れないで ください", "入[い]れなくても いいです", "入[い]れます"], ans: 0 },
+      { q: "問題5-2: あしたは 病院[びょういん]へ（来ます →  ）。あさって 来[き]て ください。", opts: ["来[こ]なくても いいです", "来[こ]なければ なりません", "来[き]ないで ください", "来[き]ます"], ans: 0 },
+      { q: "問題6-1 (長文): 8時[じ]40分[ぷん]までに 教室[きょうしつ]へ 来[こ]なければ なりませんか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 0 },
+      { q: "問題6-2 (長文): 机[つくえ]の 番号[ばんごう]を 確認[かくにん]してから、座[すわ]りますか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 0 },
+      { q: "問題6-3 (長文): 机[つくえ]の 上[うえ]に かばんを 置[お]いても いいですか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 1 },
+      { q: "問題6-4 (長文): 「問題[もんだい]」の 紙[かみ]に あなたの 番号[ばんごう]は 書[か]かなくても いいですか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 1 },
+      { q: "問題6-5 (長文): 答[こた]えは 鉛筆[えんぴつ]で 書[か]かなければ なりませんか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 0 }
+    ]
+  },
+  {
+    num: 18,
+    title: "第18課：趣味[しゅみ]は 何[なん]ですか (ကြိယာ အဘိဓာန်ပုံစံ 辞書形 နှင့် စွမ်းဆောင်နိုင်မှု)",
+    bunkei: [
+      { jp: "ミラーさんは 漢字[かんじ]を 読[よ]む ことが できます。", mm: "မီလာစံသည် ခန်းဂျိစာလုံးကို ဖတ်နိုင်ပါသည်။" },
+      { jp: "わたしの 趣味[しゅみ]は 映画[えいが]を 見[み]る ことです。", mm: "ကျွန်တော့်၏ ဝါသနာသည် ရုပ်ရှင်ကြည့်ခြင်း ဖြစ်ပါသည်။" },
+      { jp: "寝[ね]る まえに、日記[にっき]を 書[か]きます。", mm: "မအိပ်မီ ဒိုင်ယာရီ ရေးပါသည်။" }
+    ],
+    reibun: [
+      { jp: "車[くるま]の 運転[うんてん]が できますか。……はい、できます。", mm: "ကားမောင်းတတ်ပါသလား။ ...ဟုတ်ကဲ့၊ မောင်းတတ်ပါသည်။" },
+      { jp: "マリアさんは 自転車[じてんしゃ]に 乗[の]る ことが できますか。……いいえ、できません。", mm: "မာရီယာစံသည် စက်ဘီး စီးတတ်ပါသလား။ ...ဟင့်အင်း၊ မစီးတတ်ပါ။" },
+      { jp: "大阪城[おおさかじょう]は 何時[なんじ]まで 見学[けんがく]が できますか。……5時[じ]までです。", mm: "အိုဆာကာရဲတိုက်ကို ဘယ်နှစ်နာရီအထိ လေ့လာကြည့်ရှုနိုင်ပါသလဲ။ ...၅ နာရီအထိပါ။" },
+      { jp: "カードで 払[はら]う ことが できますか。……すみませんが、現金[げんきん]で お願[ねが]いします。", mm: "ကတ်ဖြင့် ပေးချေနိုင်ပါသလား။ ...အားနာပေမယ့် ငွေသားဖြင့် ရှင်းပေးပါခင်ဗျာ။" },
+      { jp: "趣味[しゅみ]は 何[なん]ですか。……古[ふる]い 時計[とけい]を 集[あつ]める ことです。", mm: "ဝါသနာက ဘာလဲ။ ...နာရီအဟောင်းများ စုဆောင်းခြင်း ဖြစ်ပါသည်။" },
+      { jp: "日本[にほん]の 子[こ]どもは 学校[がっこう]に 入[はい]る まえに、ひらがなを 覚[おぼ]えなければ なりませんか。……いいえ、覚[おぼ]えなくても いいです。", mm: "ဂျပန်ကလေးတွေက ကျောင်းမဝင်ခင် ဟိရဂါန ကျက်မှတ်ထားရပါသလား။ ...ဟင့်အင်း၊ မကျက်ထားလည်း ရပါသည်။" },
+      { jp: "食事[しょくじ]の まえに、この 薬[くすり]を 飲[の]んで ください。……はい、わかりました。", mm: "ထမင်းမစားမီ ဒီဆေးကို သောက်ပါ။ ...ဟုတ်ကဲ့၊ နားလည်ပါပြီ။" }
+    ],
+    kaiwaTitle: "会話[かいわ]：趣味[しゅみ]は 何[なん]ですか",
+    kaiwa: [
+      { sp: "山田[やまだ]", jp: "サントスさんの 趣味[しゅみ]は 何[なん]ですか。", mm: "ဆန်းတို့စ်စံရဲ့ ဝါသနာက ဘာလဲခင်ဗျာ။" },
+      { sp: "サントス", jp: "写真[しゃしん]です。", mm: "ဓာတ်ပုံရိုက်တာပါ။" },
+      { sp: "山田[やまだ]", jp: "どんな 写真[しゃしん]を 撮[と]りますか。", mm: "ဘယ်လို ဓာတ်ပုံမျိုးတွေ ရိုက်ပါသလဲ။" },
+      { sp: "サントス", jp: "動物[どうぶつ]の 写真[しゃしん]です。特[とく]に 馬[うま]が 好[す]きです。", mm: "တိရစ္ဆာန်ပုံလေးတွေပါ။ အထူးသဖြင့် မြင်းတွေကို ကြိုက်ပါတယ်။" },
+      { sp: "山田[やまだ]", jp: "へえ、それは おもしろいですね。日本[にほん]へ 来[き]てから、馬[うま]の 写真[しゃしん]を 撮[と]りましたか。", mm: "ဟာ၊ စိတ်ဝင်စားဖို့ ကောင်းတယ်နော်။ ဂျပန်ကို ရောက်ပြီးနောက် မြင်းပုံတွေ ရိုက်ဖြစ်သေးလား။" },
+      { sp: "サントス", jp: "いいえ。日本[にほん]では なかなか 馬[うま]を 見[み]る ことが できません。", mm: "ဟင့်အင်း။ ဂျပန်မှာ မြင်းကို တော်တော်နဲ့ မြင်ရဖို့ မလွယ်ဘူးလေ။" },
+      { sp: "山田[やまだ]", jp: "北海道[ほっかいどう]に 馬[うま]が たくさん いますよ。", mm: "ဟော့ကိုင်းဒိုးမှာ မြင်းတွေ အများကြီး ရှိတယ်နော်။" },
+      { sp: "サントス", jp: "ほんとうですか。じゃ、夏休[なつやす]みに ぜひ 行[い]きたいです。", mm: "တကယ်လားခင်ဗျာ။ ဒါဆို နွေရာသီပိတ်ရက်မှာ မဖြစ်မနေ သွားချင်ပါတယ်။" }
+    ],
+    renshuA: [
+      { num: 1, prefix: "辞書形[じしょけい]：", slots: ["Ⅰ：かいます→かう / かきます→かく / およぎます→およぐ", "Ⅱ：ねます→ねる / たべます→たべる / みます→みる", "Ⅲ：きます→くる / します→する"], suffix: "", explain: "【辞書形】 အုပ်စု (၁) ကြိယာများကို う-လိုင်းသို့ ပြောင်းရပြီး အုပ်စု (၂) တွင် ます ဖြုတ်၍ る ကပ်ရပါသည်။" },
+      { num: 2, prefix: "ミラーさんは", slots: ["日本語[にほんご]が できます。", "車[くるま]の 運転[うんてん]が できます。", "漢字[かんじ]を 読[よ]む ことが できます。", "ピアノを 弾[ひ]く ことが できます。"], suffix: "", explain: "【N / V辞書形こと が できます】 စွမ်းဆောင်နိုင်မှုနှင့် ခွင့်ပြုချက်ကို ပြောဆိုရာတွင် သုံးပါသည်။" },
+      { num: 4, prefix: "わたしの 趣味[しゅみ]は", slots: ["スポーツ です。", "旅行[りょこう] です。", "動物[どうぶつ]の 写真[しゃしん]を 撮[と]る こと です。", "馬[うま]に 乗[の]る こと です。"], suffix: "", explain: "【趣味は 〜ことです】 ဝါသနာကို ကြိယာဖြင့် ပြောလိုလျှင် 辞書形 ＋ こと です ဟု သုံးရပါသည်။" },
+      { num: 5, prefix: "", slots: ["寝[ね]る まえに、本[ほん]を 読[よ]みます。", "日本[にほん]へ 来[く]る まえに、日本語[にほんご]を 勉強[べんきょう]しました。", "食事[しょくじ]の まえに、手[て]を 洗[あら]います。", "5年[ねん] まえに、日本[にほん]へ 来[き]ました。"], suffix: "", explain: "【V辞書形 / Nの / 期間 ＋ まえに】 '〜မတိုင်မီ / လွန်ခဲ့သော 〜က' ဟု အဓိပ္ပာယ်ရပါသည်။" }
+    ],
+    renshuB: [
+      { icon: "🎹🇯🇵🏊🍺", caption: "2. 〜ことが できますか", desc: "1) ピアノを弾きます(はい) / 2) 日本語の新聞を読みます(いいえ) / 3) 100メートル泳ぎます(はい) / 4) たくさんビールを飲みます(いいえ)", q: "2. 1)〜4) について 質問[しつもん]と 答[こた]えを 作[つく]って ください。", a: "1) ピアノを 弾[ひ]く ことが できますか。…はい、できます。 / 2) 日本語[にほんご]の 新聞[しんぶん]を 読[よ]む ことが できますか。…いいえ、できません。 / 3) 100メートル 泳[およ]ぐ ことが できますか。…はい、できます。 / 4) たくさん ビールを 飲[の]む ことが できますか。…いいえ、できません。" },
+      { icon: "🎨⛷️📷🎤🚗", caption: "6. 趣味[しゅみ]は 〜ことです", desc: "1) スキーをします / 2) 写真を撮ります / 3) 歌を歌います / 4) 車を運転します", q: "6. 1)〜4) の 絵[え]を 見[み]て 「趣味[しゅみ]は 〜ことです」で 言[い]って ください。", a: "1) スキーを することです。 / 2) 写真[しゃしん]を 撮[と]ることです。 / 3) 歌[うた]を 歌[うた]うことです。 / 4) 車[くるま]を 運転[うんてん]することです。" }
+    ],
+    renshuC: [
+      { num: 1, icon: "🚬🏢", caption: "練習[れんしゅう]C 1：〜ことが できますか", dialogue: "A: あのう、ここで たばこを 吸[す]う ことが できますか。\nB: すみません。外[そと]で お願[ねが]いします。\nA: わかりました。", variations: ["1) 【庭[にわ]で 昼[ひる]ごはんを 食[た]べる ことが できますか】", "2) 【ここで 電話[でんわ]を かける ことが できますか】"] },
+      { num: 2, icon: "🎬🎵🎨", caption: "練習[れんしゅう]C 2：趣味[しゅみ]の 会話[かいわ]", dialogue: "A: 趣味[しゅみ]は 何[なん]ですか。 / B: 映画[えいが]を 見[み]る ことです。\nA: どんな 映画[えいが]を 見[み]ますか。 / B: フランス映画[えいが]です。", variations: ["1) 【音楽[おんがく]を 聞[き]く こと・ビートルズの 音楽[おんがく]】", "2) 【絵[え]を かく こと・山[やま]の 絵[え]】"] },
+      { num: 3, icon: "📄📑", caption: "練習[れんしゅう]C 3：〜まえに、〜てください", dialogue: "A: この 資料[しりょう]、コピーしましょうか。\nB: あ、ちょっと 待[ま]って ください。コピーする まえに、部長[ぶちょう]に 見[み]せて ください。", variations: ["1) 【レポートを 送[おく]る まえに、課長[かちょう]に 見[み]せて ください】", "2) 【カタログを 捨[す]てる まえに、わたしに 見[み]せて ください】"] }
+    ],
+    readingPassage: {
+      readingPassage: {
+      title: "問題7 読解長文：子[こ]ども図書館[としょかん] — 本[ほん]の 借[か]り方[かた]",
+      text: "・受付[うけつけ]で カードを 作[つく]って ください。\n・受付[うけつけ]へ 本[ほん]を 持[も]って 来[き]て、カードを 見[み]せて ください。\n・本[ほん]は 2週間[しゅうかん] 借[か]りる ことが できます。\n・辞書[じしょ]と 新聞[しんぶん]と 新[あたら]しい 雑誌[ざっし]は 借[か]りる ことが できません。\n【コピーが できます (1枚[まい] 10円[えん])】\n・図書館[としょかん]の 本[ほん]を コピーする ことが できます。\n・コピーは 受付[うけつけ]で しますから、本[ほん]を 受付[うけつけ]へ 持[も]って 来[き]て ください。"
+    },
+    mondai: [
+      { q: "問題3-1: 辞書形：弾きます →（ ）", opts: ["弾く", "弾ぐ", "弾す", "弾る"], ans: 0 },
+      { q: "問題3-14: 辞書形：来ます →（ ）", opts: ["くる", "きる", "こる", "くす"], ans: 0 },
+      { q: "問題4-1: わたしは 自転車[じてんしゃ]に（ ）ことが できません。", opts: ["乗[の]る", "弾[ひ]く", "予約[よやく]する", "換[か]える"], ans: 0 },
+      { q: "問題4-2: 電話[でんわ]で 飛行機[ひこうき]の チケットを（ ）ことが できます。", opts: ["予約[よやく]する", "乗[の]る", "かく", "弾[ひ]く"], ans: 0 },
+      { q: "問題5-1: 朝[あさ] うちで コーヒーを（飲みます →  ）、会社[かいしゃ]へ 行[い]きます。", opts: ["飲[の]んでから", "飲[の]むまえに", "飲[の]み", "飲[の]まないで"], ans: 0 },
+      { q: "問題5-2: 料理[りょうり]を（始めます →  ）、手[て]を 洗[あら]います。", opts: ["始[はじ]めるまえに", "始[はじ]めてから", "始[はじ]め", "始[はじ]めないで"], ans: 0 },
+      { q: "問題6-3: 会議[かいぎ]（ ）まえに、資料[しりょう]を コピーしなければ なりません。", opts: ["の", "を", "に", "で"], ans: 0 },
+      { q: "問題7-1 (長文・4月2日): きょう 本[ほん]を 借[か]ります。いつまでに 返[かえ]さなければ なりませんか。", opts: ["4月[がつ]16日[にち]までです（2週間[しゅうかん]）", "4月[がつ]9日[ここのか]までです", "4月[がつ]30日[にち]までです", "きょう中です"], ans: 0 },
+      { q: "問題5-1: 朝[あさ] うちで コーヒーを（飲みます →  ）、会社[かいしゃ]へ 行[い]きます。", opts: ["飲[の]んでから", "飲[の]むまえに", "飲[の]み", "飲[の]まないで"], ans: 0 },
+      { q: "問題5-2: 料理[りょうり]を（始めます →  ）、手[て]を 洗[あら]います。", opts: ["始[はじ]めるまえに", "始[はじ]めてから", "始[はじ]め", "始[はじ]めないで"], ans: 0 },
+      { q: "問題6-3: 会議[かいぎ]（ ）まえに、資料[しりょう]を コピーしなければ なりません。", opts: ["の", "を", "に", "で"], ans: 0 },
+      { q: "問題7-1 (長文・4月2日): きょう 本[ほん]を 借[か]ります。いつまでに 返[かえ]さなければ なりませんか。", opts: ["4月[がつ]16日[にち]までです（2週間[しゅうかん]）", "4月[がつ]9日[ここのか]までです", "4月[がつ]30日[にち]までです", "きょう中です"], ans: 0 },
+      { q: "問題7-2 (長文): 辞書[じしょ]を 借[か]りる ことが できますか。", opts: ["いいえ、できません。", "はい、できます。", "1週間できます。", "10円かかります。"], ans: 0 },
+      { q: "問題7-3 (長文): 本[ほん]を 自分[じぶん]で コピーしても いいですか。", opts: ["いいえ、いけません（受付[うけつけ]で します）。", "はい、いいです。", "無料です。", "できません。"], ans: 0 },
+      { q: "問題7-4 (長文): 4枚[まい] コピーしました。いくらですか。", opts: ["40円[えん]です。", "400円[えん]です。", "10円[えん]です。", "4円[えん]です。"], ans: 0 }
+    ]
+  },
+  
+    num: 19,
+    title: "第19課：ダイエットは あしたから します (အတွေ့အကြုံ 〜たことがある နှင့် 〜たり〜たり)",
+    bunkei: [
+      { jp: "相撲[すもう]を 見[み]た ことが あります。", mm: "ဆူမိုနပန်းပွဲ ကြည့်ဖူးပါသည်။" },
+      { jp: "休[やす]みの 日[ひ]は テニスを したり、散歩[さんぽ]に 行[い]ったり します。", mm: "အားလပ်ရက်တွင် တင်းနစ်ကစားလိုက်၊ လမ်းလျှောက်ထွက်လိုက် လုပ်ပါသည်။" },
+      { jp: "これから だんだん 暑[あつ]く なります。", mm: "အခုကစပြီး တဖြည်းဖြည်း ပူလာပါတော့မည်။" }
+    ],
+    reibun: [
+      { jp: "北海道[ほっかいどう]へ 行[い]った ことが ありますか。……はい、一度[いちど] あります。2年[ねん]まえに、友達[ともだち]と 行[い]きました。", mm: "ဟော့ကိုင်းဒိုးသို့ ရောက်ဖူးပါသလား။ ...ဟုတ်ကဲ့၊ တစ်ကြိမ် ရောက်ဖူးပါသည်။ လွန်ခဲ့သော ၂ နှစ်က သူငယ်ချင်းနှင့် သွားခဲ့ပါသည်။" },
+      { jp: "馬[うま]に 乗[の]った ことが ありますか。……いいえ、一度[いちど]も ありません。ぜひ 乗[の]りたいです。", mm: "မြင်း စီးဖူးပါသလား။ ...ဟင့်အင်း၊ တစ်ကြိမ်မျှ မစီးဖူးပါ။ မဖြစ်မနေ စီးကြည့်ချင်ပါသည်။" },
+      { jp: "冬休[ふゆやす]みは 何[なに]を しましたか。……京都[きょうと]の お寺[てら]や 神社[じんじゃ]を 見[み]たり、友達[ともだち]と パーティーを したり しました。", mm: "ဆောင်းရာသီပိတ်ရက်မှာ ဘာလုပ်ခဲ့သလဲ။ ...ကျိုတိုက ဘုရားကျောင်းတွေ ကြည့်လိုက်၊ သူငယ်ချင်းတွေနဲ့ ပါတီလုပ်လိုက် လုပ်ခဲ့ပါသည်။" },
+      { jp: "体[からだ]の 調子[ちょうし]は どうですか。……おかげさまで よく なりました。", mm: "ကိုယ်ခန္ဓာ အခြေအနေ ဘယ်လိုနေလဲ။ ...ကျေးဇူးကြောင့် နေကောင်းသွားပါပြီ။" },
+      { jp: "日本語[にほんご]が 上手[じょうず]に なりましたね。……ありがとう ございます。でも、まだまだです。", mm: "ဂျပန်စကား တော်တော် တတ်လာပြီနော်။ ...ကျေးဇူးတင်ပါတယ်။ ဒါပေမယ့် လိုပါသေးတယ်။" },
+      { jp: "テレーザちゃんは 何[なに]に なりたいですか。……医者[いしゃ]に なりたいです。", mm: "ထရေဇာလေးက ဘာဖြစ်ချင်သလဲ။ ...ဆရာဝန် ဖြစ်ချင်ပါသည်။" }
+    ],
+    kaiwaTitle: "会話[かいわ]：ダイエットは あしたから します",
+    kaiwa: [
+      { sp: "皆[みんな]", jp: "乾杯[かんぱい]。", mm: "ချီးယားစ် (Cheers)။" },
+      { sp: "松本良子[まつもとよしこ]", jp: "マリアさん、あまり 食[た]べませんね。", mm: "မာရီယာစံ၊ သိပ်မစားပါလားနော်။" },
+      { sp: "マリア", jp: "ええ。きのうから ダイエットを して います。", mm: "ဟုတ်ကဲ့။ မနေ့ကတည်းက ဝိတ်ချနေလို့ပါ။" },
+      { sp: "松本良子[まつもとよしこ]", jp: "そうですか。わたしも ダイエットを した ことが あります。", mm: "ဟုတ်ကဲ့လား။ ကျွန်မလည်း ဝိတ်ချဖူးပါတယ်။" },
+      { sp: "マリア", jp: "どんな ダイエットですか。", mm: "ဘယ်လိုမျိုး ဝိတ်ချခဲ့တာလဲရှင်။" },
+      { sp: "松本良子[まつもとよしこ]", jp: "毎日[まいにち] りんごだけ 食[た]べたり、水[みず]を たくさん 飲[の]んだり しました。でも、無理[むり]な ダイエットは 体[からだ]に よくないですね。", mm: "နေ့တိုင်း ပန်းသီးချည်းပဲ စားလိုက်၊ ရေတွေ အများကြီး သောက်လိုက် လုပ်ခဲ့တယ်။ ဒါပေမယ့် အတင်းအကျပ် ဝိတ်ချတာက ကျန်းမာရေးအတွက် မကောင်းဘူးနော်။" },
+      { sp: "マリア", jp: "そうですね。", mm: "ဟုတ်ပါတယ်နော်။" },
+      { sp: "松本良子[まつもとよしこ]", jp: "マリアさん、この アイスクリーム、おいしいですよ。", mm: "မာရီယာစံ၊ ဒီရေခဲမုန့်လေး အရမ်းစားကောင်းတယ်နော်။" },
+      { sp: "マリア", jp: "そうですか。……ダイエットは また あしたから します。", mm: "ဟုတ်လား။ ...ဝိတ်ချတာကို မနက်ဖြန်မှပဲ ပြန်စတော့မယ်။" }
+    ],
+    renshuA: [
+      { num: 1, prefix: "た形[けい]：", slots: ["Ⅰ：かきます→かいた / いきます→いった / のみます→のんだ", "Ⅱ：たべます→たべた / みます→みた", "Ⅲ：きます→きた / します→した"], suffix: "", explain: "【た形】 て-Form မှ て နေရာတွင် た၊ で နေရာတွင် だ ပြောင်းလိုက်ရုံဖြင့် た-Form ရရှိပါသည်။" },
+      { num: 2, prefix: "わたしは", slots: ["沖縄[おきなわ]へ 行[い]った ことが あります。", "富士山[ふじさん]に 登[のぼ]った ことが あります。", "すしを 食[た]べた ことが あります。"], suffix: "", explain: "【Vた ことが あります】 အတိတ်က အတွေ့အကြုံ (〜ဖူးပါသည်) ကို ပြောဆိုရာတွင် သုံးပါသည်။" },
+      { num: 3, prefix: "毎晩[まいばん]", slots: ["テレビを 見[み]たり、本[ほん]を 読[よ]んだり します。", "手紙[てがみ]を 書[か]いたり、音楽[おんがく]を 聞[き]いたり します。"], suffix: "", explain: "【〜たり、〜たり します】 လုပ်ဆောင်ချက်များစွာထဲမှ နမူနာထုတ်နုတ်ပြောဆိုရာတွင် သုံးပါသည်။" },
+      { num: 4, prefix: "テレーザちゃんは", slots: ["背[せ]が 高[たか]く なりました。", "元気[げんき]に なりました。", "10歳[さい]に なりました。"], suffix: "", explain: "【い形〜く / な形・名詞〜に なります】 အခြေအနေ ပြောင်းလဲလာခြင်း (〜ဖြစ်လာသည်) ကို ပြပါသည်။" }
+    ],
+    renshuB: [
+      { icon: "🏯🗻♨️🍶⛷️", caption: "1. 〜た ことが あります", desc: "1) 富士山に登りました / 2) 相撲を見ました / 3) お酒を飲みました / 4) スキーをしました", q: "1. 1)〜4) を 「〜た ことが あります」で 言[い]って ください。", a: "1) 富士山[ふじさん]に 登[のぼ]った ことが あります。 / 2) 相撲[すもう]を 見[み]た ことが あります。 / 3) お酒[さけ]を 飲[の]んだ ことが あります。 / 4) スキーを した ことが あります。" },
+      { icon: "🧹🧺🛍️📖🎣", caption: "5. 〜く・〜に なります", desc: "1) 暗くなります / 2) 強くなります / 3) 眠くなります / 4) きれいになります / 5) 上手になります / 6) 部長になります", q: "5. 1)〜6) の 絵[え]を 見[み]て 「〜なりました」で 言[い]って ください。", a: "1) 暗[くら]く なりました。 / 2) 強[つよ]く なりました。 / 3) 眠[ねむ]く なりました。 / 4) きれいに なりました。 / 5) 上手[じょうず]に なりました。 / 6) 部長[ぶちょう]に なりました。" }
+    ],
+    renshuC: [
+      { num: 1, icon: "🗻♨️🍲", caption: "練習[れんしゅう]C 1：〜た ことが ありますか", dialogue: "A: 富士山[ふじさん]に 登[のぼ]った ことが ありますか。 / B: ええ、先月[せんげつ] 登[のぼ]りました。\nA: どうでしたか。 / B: 楽[たの]しかったです。でも、大変[たいへん]でした。", variations: ["1) 【おふろに 入[はい]った ことが ありますか】", "2) 【すき焼きを 食[た]べた ことが ありますか】"] },
+      { num: 2, icon: "🐎🎣🎨", caption: "練習[れんしゅう]C 2：夏休[なつやす]みの 計画[けいかく]", dialogue: "A: 夏休[なつやす]みは 何[なに]を しますか。\nB: そうですね。馬[うま]に 乗[の]ったり、釣[つ]りを したり したいです。", variations: ["1) 【海[うみ]で 泳[およ]いだり、山[やま]に 登[のぼ]ったり したいです】", "2) 【絵[え]を かいたり、コンサートに 行[い]ったり したいです】"] },
+      { num: 3, icon: "🍁❄️🌸", caption: "練習[れんしゅう]C 3：季節[きせつ]の 変化[へんか]", dialogue: "A: 涼[すず]しく なりましたね。 / B: ええ。もう 秋[あき]ですね。\nA: ことしは ぜひ 紅葉[もみじ]を 見[み]に 行[い]きたいですね。", variations: ["1) 【寒[さむ]く なりましたね・冬・スキー】", "2) 【暖[あたた]かく なりましたね・春・お花見】"] }
+    ],
+    readingPassage: {
+      title: "問題7 読解長文：富士山[ふじさん]",
+      text: "富士山[ふじさん]を 見[み]た ことが ありますか。富士山[ふじさん]は 3,776メートルで、日本[にほん]で いちばん 高[たか]い 山[やま]です。静岡県[しずおかけん]と 山梨県[やまなしけん]の 間[あいだ]に あります。冬[ふゆ]は 雪[ゆき]が 降[ふ]りますから、白[しろ]く なります。夏[なつ]も 山[やま]の 上[うえ]に 雪[ゆき]が あります。7月[がつ]と 8月[がつ]だけ 富士山[ふじさん]に 登[のぼ]る ことが できます。夏[なつ]は 山[やま]の 上[うえ]に 郵便局[ゆうびんきょく]が ありますから、手紙[てがみ]を 出[だ]したり、電話[でんわ]を かけたり する ことが できます。\n夏[なつ]と 秋[あき]、いい 天気[てんき]の 朝[あさ] 富士山[ふじさん]は 赤[あか]く なります。とても きれいですから、日本人[にほんじん]は 写真[しゃしん]を 撮[と]ったり、絵[え]を かいたり します。葛飾北斎[かつしかほくさい]の 赤[あか]い 富士山[ふじさん]の 絵[え]は 有名[ゆうめい]です。"
+    },
+    mondai: [
+      { q: "問題3-1: た形：行きます →（ ）", opts: ["行った", "行いた", "行きった", "行んだ"], ans: 0 },
+      { q: "問題3-15: た形：来ます →（ ）", opts: ["きた", "くた", "こた", "きった"], ans: 0 },
+      { q: "問題4-1: ミラーさん、行[い]き方[かた]が わかりますか。……ええ、一度[いちど]（ ）ことが ありますから、大丈夫[だいじょうぶ]です。", opts: ["行[い]った", "来[き]た", "見[み]た", "聞[き]いた"], ans: 0 },
+      { q: "問題4-3: 趣味[しゅみ]は 何[なん]ですか。……絵[え]を（ ）り、音楽[おんがく]を（ ）り することです。", opts: ["かい / 聞[き]いた", "かいた / 聞[き]いた", "かき / 聞[き]き", "かく / 聞[き]く"], ans: 1 },
+      { q: "問題5-1: 掃除[そうじ]しましたから、部屋[へや]が（ ）なりました。", opts: ["きれいに", "暗[くら]く", "暑[あつ]く", "眠[ねむ]く"], ans: 0 },
+      { q: "問題5-2: 日本[にほん]は 冬[ふゆ] 5時[じ]ごろ（ ）なります。", opts: ["暗[くら]く", "きれいに", "暑[あつ]く", "雨[あめ]に"], ans: 0 },
+      { q: "問題6-1: 沖縄[おきなわ]へ 行[い]った こと（ ）ありますか。", opts: ["が", "を", "に", "で"], ans: 0 },
+      { q: "問題6-2: ことし 18歳[さい]（ ）なります。", opts: ["に", "く", "へ", "を"], ans: 0 },
+      { q: "問題7-1 (長文): 夏[なつ]の 富士山[ふじさん]は 全然[ぜんぜん] 雪[ゆき]が ありませんか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 1 },
+      { q: "問題7-2 (長文): 秋[あき]の いい 天気[てんき]の 朝[あさ]、富士山[ふじさん]は 赤[あか]く なりますか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 0 },
+      { q: "問題7-3 (長文): 冬[ふゆ]は 富士山[ふじさん]に 登[のぼ]る ことが できますか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 1 }
+    ]
+  },
+  {
+    num: 20,
+    title: "第20課：いっしょに 行[い]かない？ (ရင်းနှီးသော စကားပြောပုံစံ 普通形)",
+    bunkei: [
+      { jp: "サントスさんは パーティーに 来[こ]なかった。", mm: "ဆန်းတို့စ် ပါတီကို မလာခဲ့ဘူး။" },
+      { jp: "東京[とうきょう]は 人[ひと]が 多[おお]い。", mm: "တိုကျိုက လူများတယ်။" },
+      { jp: "沖縄[おきなわ]の 海[うみ]は きれいだった。", mm: "အိုကီနာဝါ ပင်လယ်က လှခဲ့တယ်။" },
+      { jp: "きょうは 僕[ぼく]の 誕生日[たんじょうび]だ。", mm: "ဒီနေ့က ငါ့မွေးနေ့ပဲ။" }
+    ],
+    reibun: [
+      { jp: "アイスクリーム[を] 食[た]べる？……うん、食[た]べる。", mm: "ရေခဲမုန့် စားမလား။ ...အင်း၊ စားမယ်။" },
+      { jp: "そこに はさみ[が] ある？……ううん、ない。", mm: "အဲဒီမှာ ကတ်ကြေး ရှိလား။ ...ဟင့်အင်း၊ မရှိဘူး။" },
+      { jp: "きのう 木村[きむら]さんに 会[あ]った？……ううん、会[あ]わなかった。", mm: "မနေ့က ကီမူရာစံနဲ့ တွေ့ခဲ့လား။ ...ဟင့်အင်း၊ မတွေ့ခဲ့ဘူး။" },
+      { jp: "その カレー[は] おいしい？……うん、辛[から]いけど、おいしい。", mm: "အဲဒီ ဟင်းက စားကောင်းလား။ ...အင်း၊ စပ်ပေမယ့် စားကောင်းတယ်။" },
+      { jp: "あした みんなで 京都[きょうと][へ] 行[い]かない？……うん、いいね。", mm: "မနက်ဖြန် အားလုံးအတူတူ ကျိုတို မသွားကြဘူးလား။ ...အင်း၊ ကောင်းသားပဲ။" },
+      { jp: "今[いま] 暇[ひま]？……うん、暇[ひま]だよ。何[なに]？ ちょっと 手伝[てつだ]って。", mm: "အခု အားလား။ ...အင်း၊ အားတယ်။ ဘာလဲ။ ခဏလောက် ကူညီပါဦး။" },
+      { jp: "辞書[じしょ][を] 持[も]って [い]る？……ううん、持[も]って [い]ない。", mm: "အဘိဓာန် ပါလား။ ...ဟင့်အင်း၊ မပါဘူး။" }
+    ],
+    kaiwaTitle: "会話[かいわ]：いっしょに 行[い]かない？",
+    kaiwa: [
+      { sp: "小林[こばやし]", jp: "夏休[なつやす]みは 国[くに]へ 帰[かえ]るの？", mm: "နွေရာသီပိတ်ရက် အိမ်ပြန်မှာလား။" },
+      { sp: "タワポン", jp: "ううん、帰[かえ]らない。友達[ともだち]と 富士山[ふじさん]に 登[のぼ]るんだ。", mm: "ဟင့်အင်း၊ မပြန်ဘူး။ သူငယ်ချင်းနဲ့ ဖူဂျီတောင် တက်မလို့။" },
+      { sp: "タワポン", jp: "小林[こばやし]くんも いっしょに 行[い]かない？", mm: "ကိုဘာယာရှိလည်း အတူတူ မလိုက်ဘူးလား။" },
+      { sp: "小林[こばやし]", jp: "いいね。いつ 行[い]くの？", mm: "ကောင်းသားပဲ။ ဘယ်တော့ သွားမှာလဲ။" },
+      { sp: "タワポン", jp: "うん。いつごろ？", mm: "အင်း။ ဘယ်တော့လောက်လဲ။" },
+      { sp: "小林[こばやし]", jp: "8月[がつ]の 初[はじ]めごろは どう？", mm: "ဩဂုတ်လ အစပိုင်းလောက်ဆို ဘယ်လိုလဲ။" },
+      { sp: "タワポン", jp: "いいよ。", mm: "ကောင်းသားပဲ။" },
+      { sp: "小林[こばやし]", jp: "じゃ、いろいろ 調[しら]べて、また 電話[でんわ]するよ。", mm: "ဒါဆို အသေးစိတ် စုံစမ်းပြီး ထပ်ဖုန်းဆက်လိုက်မယ်နော်။" },
+      { sp: "タワポン", jp: "ありがとう。待[ま]ってるよ。", mm: "ကျေးဇူးပဲ။ စောင့်နေမယ်နော်။" }
+    ],
+    renshuA: [
+      { num: 1, prefix: "丁寧形[ていねいけい] → 普通形[ふつうけい]：", slots: ["かきます→かく / かきません→かかない / かきました→かいた", "あります→ある / ありません→ない / ありました→あった", "おおきいです→おおきい / おおきくないです→おおきくない", "きれいです→きれいだ / あめです→あめだ"], suffix: "", explain: "【普通形 (Plain Form)】 သူငယ်ချင်းနှင့် ရင်းရင်းနှီးနှီး ပြောဆိုရာတွင် သုံးပါသည်။ な-adj နှင့် နာမ်တွင် です အစား だ ကို သုံးပါသည်။" }
+    ],
+    renshuB: [
+      { icon: "🗣️💬", caption: "1, 2, 3, 4. 丁寧形[ていねいけい] → 普通形[ふつうけい]", desc: "1. 1) あしたまた来ます / 2) きょうは何も買いません / 3) 少し疲れました / 4) きのう日記を書きませんでした", q: "1 & 3. 1) あした また 来[き]ます。 / 2) カリナさんは 絵[え]が 上手[じょうず]です。 / 3) きのうは 雨[あめ]でした。", a: "1) あした また 来[く]る。 / 2) カリナさんは 絵[え]が 上手[じょうず]だ。 / 3) きのうは 雨[あめ]だった。" }
+    ],
+    renshuC: [
+      { num: 1, icon: "🍲👘🎶", caption: "練習[れんしゅう]C 1：初[はじ]めて 〜たよ", dialogue: "A: きのう 初[はじ]めて すき焼[や]き[を] 食[た]べたよ。 / B: へえ、どこで？\nA: 田中[たなか]さんの うちで。 / B: どうだった？ / A: 甘[あま]かったけど、おいしかった。", variations: ["1) 【着物を着たよ・京都で】", "2) 【沖縄の音楽を聞いたよ・沖縄料理の店で】"] },
+      { num: 2, icon: "☕🍫🎷", caption: "練習[れんしゅう]C 2：〜が あるけど、〜ない？", dialogue: "A: コーヒー[が] 好[す]き？ / B: うん。\nA: ブラジルの コーヒー[が] あるけど、飲[の]まない？ / B: いいね。", variations: ["1) 【チョコレート・スイスのチョコレート・食べない？】", "2) 【ジャズ・いいCD・聞かない？】"] },
+      { num: 3, icon: "📍💴📖", caption: "練習[れんしゅう]C 3：〜知[し]って [い]る？", dialogue: "A: 田中君[たなかくん]の 住所[じゅうしょ][を] 知[し]って [い]る？ / B: うん。\nA: じゃ、ちょっと 教[おし]えて。 / B: いいよ。", variations: ["1) 【電車の値段・知ってる？】", "2) 【この漢字の読み方・知ってる？】"] }
+    ],
+    readingPassage: {
+      title: "問題6 読解長文：ミラーさんの 日記[にっき] (1月1日 金曜日 曇り)",
+      text: "田中君[たなかくん]、高橋君[たかはしくん]と いっしょに 京都[きょうと]の 神社[じんじゃ]へ 行[い]った。古[ふる]くて、大[おお]きい 神社[じんじゃ]だった。人[ひと]が 多[おお]くて、にぎやかだった。着物[きもの]の 女[おんな]の 人[ひと]が たくさん いた。とても きれいだった。田中君[たなかくん]と 高橋君[たかはしくん]は 神社[じんじゃ]の 前[まえ]の 箱[はこ]に お金[かね]を 入[い]れた。それから みんなで 写真[しゃしん]を 撮[と]ったり、お土産[みやげ]を 買[か]ったり した。天気[てんき]は あまり よくなかったが、暖[あたた]かかった。うちへ 帰[かえ]ってから、アメリカの 家族[かぞく]に 電話[でんわ]を かけた。みんな 元気[げんき]だった。"
+    },
+    mondai: [
+      { q: "問題3: 普通形（ない形）：あります →（ ）", opts: ["ない", "あらない", "ありない", "なかった"], ans: 0 },
+      { q: "問題3: 普通形（過去）：いいです →（ ）", opts: ["よかった", "いかった", "いいだった", "よくなかった"], ans: 0 },
+      { q: "問題3: 普通形（過去否定）：暇です →（ ）", opts: ["暇[ひま]じゃ なかった", "暇[ひま]くなかった", "暇[ひま]だった", "暇[ひま]じゃない"], ans: 0 },
+      { q: "問題4-1: 丁寧形へ：きのう 家族[かぞく]に 電話[でんわ]を かけましたか。→（ ）", opts: ["きのう 家族[かぞく]に 電話[でんわ]を かけた？", "きのう 家族[かぞく]に 電話[でんわ]を かける？", "きのう 家族[かぞく]に 電話[でんわ]を かけない？", "きのう 家族[かぞく]に 電話[でんわ]を かけて？"], ans: 0 },
+      { q: "問題4-10: 丁寧形へ：ここは きれいな 海[うみ]でした。→（ ）", opts: ["ここは きれいな 海[うみ]だった。", "ここは きれいな 海[うみ]だ。", "ここは きれいな 海[うみ]でした。", "ここは きれいな 海[うみ]じゃない。"], ans: 0 },
+      { q: "問題6-1 (長文・木村さんへのメール): 天気[てんき]は あまり よくなかったですが、（ ）。", opts: ["暖[あたた]かかったです", "寒[さむ]かったです", "雨[あめ]でした", "雪[ゆき]でした"], ans: 0 },
+      { q: "問題6-2 (長文): 神社[じんじゃ]は 人[ひと]が 多[おお]くて、（ ）。", opts: ["にぎやかでした", "静[しず]かでした", "小[ちい]さかったです", "新[あたら]しかったです"], ans: 0 },
+      { q: "問題6-3 (長文): 着物[きもの]の 女[おんな]の 人[ひと]を たくさん 見[み]ました。とても（ ）。", opts: ["きれいでした", "おもしろかったです", "忙[いそが]しかったです", "難[むずか]しかったです"], ans: 0 }
+    ]
+  },
+  {
+    num: 21,
+    title: "第21課：わたしも そう 思[おも]います (ထင်မြင်ချက် 〜と思います နှင့် 〜と言います)",
+    bunkei: [
+      { jp: "わたしは あした 雨[あめ]が 降[ふ]ると 思[おも]います。", mm: "ကျွန်တော် မနက်ဖြန် မိုးရွာမယ်လို့ ထင်ပါသည်။" },
+      { jp: "わたしは 父[ちち]に 留学[りゅうがく]したいと 言[い]いました。", mm: "ကျွန်တော် အဖေ့ကို နိုင်ငံခြားပညာတော်သင် သွားချင်တယ်လို့ ပြောခဲ့ပါသည်။" },
+      { jp: "疲[つか]れたでしょう？", mm: "ပင်ပန်းသွားပြီ မဟုတ်လား။" }
+    ],
+    reibun: [
+      { jp: "ミラーさんは どこに いますか。……たぶん もう 帰[かえ]ったと 思[おも]います。", mm: "မီလာစံ ဘယ်မှာ ရှိသလဲ။ ...ပြန်သွားလောက်ပြီလို့ ထင်ပါသည်။" },
+      { jp: "ミラーさんは この ニュースを 知[し]って いますか。……いいえ、知[し]らないと 思[おも]います。", mm: "မီလာစံ ဒီသတင်းကို သိပါသလား။ ...ဟင့်အင်း၊ မသိဘူးလို့ ထင်ပါသည်။" },
+      { jp: "仕事[しごと]と 家族[かぞく]と どちらが 大切[たいせつ]ですか。……どちらも 大切[たいせつ]だと 思[おも]います。", mm: "အလုပ်နှင့် မိသားစု ဘယ်ဟာက အရေးကြီးပါသလဲ။ ...နှစ်ခုလုံး အရေးကြီးတယ်လို့ ထင်ပါသည်။" },
+      { jp: "日本[にほん]に ついて どう 思[おも]いますか。……物価[ぶっか]が 高[たか]いと 思[おも]います。", mm: "ဂျပန်နိုင်ငံနဲ့ ပတ်သက်ပြီး ဘယ်လိုထင်ပါသလဲ။ ...ကုန်ဈေးနှုန်း ကြီးတယ်လို့ ထင်ပါသည်။" },
+      { jp: "かぐや姫[ひめ]は 「月[つき]へ 帰[かえ]らなければ なりません」と 言[い]いました。", mm: "မင်းသမီး ကာဂုယက 'လမင်းဆီသို့ ပြန်ရပါမည်' ဟု ပြောခဲ့ပါသည်။" },
+      { jp: "7月[がつ]に 京都[きょうと]で お祭[まつ]りが あるでしょう？……ええ、あります。", mm: "ဇူလိုင်လမှာ ကျိုတိုမှာ ပွဲတော်ရှိတယ် မဟုတ်လား။ ...ဟုတ်ကဲ့၊ ရှိပါတယ်။" }
+    ],
+    kaiwaTitle: "会話[かいわ]：わたしも そう 思[おも]います",
+    kaiwa: [
+      { sp: "松本[まつもと]", jp: "あ、サントスさん、久[ひさ]しぶりですね。", mm: "အာ၊ ဆန်းတို့စ်စံ၊ မတွေ့တာ ကြာပြီနော်။" },
+      { sp: "サントス", jp: "あ、松本[まつもと]さん、お元気[げんき]ですか。", mm: "အာ၊ မဆွတ်မိုတိုစံ၊ နေကောင်းရဲ့လားခင်ဗျာ။" },
+      { sp: "松本[まつもと]", jp: "ええ。ちょっと ビールでも 飲[の]みませんか。", mm: "ဟုတ်ကဲ့။ ဘီယာလေးဘာလေး နည်းနည်း သွားမသောက်ချင်ဘူးလား။" },
+      { sp: "サントス", jp: "いいですね。", mm: "ကောင်းသားပဲခင်ဗျာ။" },
+      { sp: "サントス", jp: "今晩[こんばん] 10時[じ]から 日本[にほん]と ブラジルの サッカーの 試合[しあい]が ありますね。", mm: "ဒီည ၁၀ နာရီကစပြီး ဂျပန်နဲ့ ဘရာဇီး ဘောလုံးပွဲ ရှိတယ်နော်။" },
+      { sp: "松本[まつもと]", jp: "ああ、そうですね。サントスさんは どちらが 勝[か]つと 思[おも]いますか。", mm: "အာ၊ ဟုတ်တယ်နော်။ ဆန်းတို့စ်စံက ဘယ်အသင်း နိုင်မယ်လို့ ထင်ပါသလဲ။" },
+      { sp: "サントス", jp: "もちろん ブラジルですよ。", mm: "သေချာပေါက် ဘရာဇီးပေါ့ခင်ဗျာ။" },
+      { sp: "松本[まつもと]", jp: "そうですね。でも、最近[さいきん] 日本[にほん]も 強[つよ]く なりましたよ。", mm: "ဟုတ်ပါတယ်။ ဒါပေမယ့် အခုတလော ဂျပန်လည်း တော်တော် ကောင်းလာပြီနော်။" },
+      { sp: "サントス", jp: "ええ、わたしも そう 思[おも]いますが、……。あ、もう 帰[かえ]らないと……。", mm: "ဟုတ်ကဲ့၊ ကျွန်တော်လည်း အဲဒီလိုပဲ ထင်ပါတယ်၊ ဒါပေမယ့်...။ အာ၊ အိမ်ပြန်မှ ဖြစ်တော့မယ်...။" },
+      { sp: "松本[まつもと]", jp: "ええ、帰[かえ]りましょう。", mm: "ဟုတ်ကဲ့၊ ပြန်ကြရအောင်။" }
+    ],
+    renshuA: [
+      { num: 1, prefix: "わたしは", slots: ["あした 雨[あめ]が 降[ふ]ると 思[おも]います。", "佐藤[さとう]さんは ゴルフを しないと 思[おも]います。", "山田[やまだ]さんは もう 帰[かえ]ったと 思[おも]います。", "あしたも いい 天気[てんき]だと 思[おも]います。"], suffix: "", explain: "【普通形 ＋ と 思[おも]います】 ထင်မြင်ချက်နှင့် ခန့်မှန်းချက်ကို ပြောဆိုရာတွင် 普通形 နောက်တွင် と 思います ကပ်ရပါသည်။" },
+      { num: 3, prefix: "わたしは 課長[かちょう]に", slots: ["会社[かいしゃ]を 辞[や]めると 言[い]いました。", "もう 資料[しりょう]を 作[つく]ったと 言[い]いました。", "休[やす]みが 欲[ほ]しいと 言[い]いました。"], suffix: "", explain: "【〜と 言[い]いました】 တစ်စုံတစ်ယောက် ပြောခဲ့သော စကားကို ပြန်လည်ကိုးကားပြောဆိုရာတွင် သုံးပါသည်။" },
+      { num: 4, prefix: "", slots: ["あした パーティーに 来[く]るでしょう？", "お寺[てら]で コンサートが あったでしょう？", "大阪[おおさか]は 食[た]べ物[もの]が おいしいでしょう？", "あしたは 休[やす]みでしょう？"], suffix: "", explain: "【普通形 ＋ でしょう？】 နားထောင်သူလည်း သိပြီးသား ဖြစ်မည့်အကြောင်းအရာကို အတည်ပြုမေးမြန်းရာတွင် သုံးပါသည်။" }
+    ],
+    renshuB: [
+      { icon: "💭📢🌍", caption: "6. 〜と 言[い]いました", desc: "1) ガリレオ(地球は動きます) / 2) アインシュタイン(わたしは天才じゃありません) / 3) フランクリン(時間はお金です) / 4) ガガーリン(地球は青かったです)", q: "6. 1) ガリレオ / 2) アインシュタイン / 3) フランクリン / 4) ガガーリン は 何[なん]と 言[い]いましたか。", a: "1) ガリレオは 地球[ちきゅう]は 動[うご]くと 言[い]いました。 / 2) アインシュタインは わたしは 天才[てんさい]じゃ ないと 言[い]いました。 / 3) フランクリンは 時間[じかん]は お金[かね]だと 言[い]いました。 / 4) ガガーリンは 地球[ちきゅう]は 青[あお]かったと 言[い]いました。" }
+    ],
+    renshuC: [
+      { num: 1, icon: "💻🏢🧒", caption: "練習[れんしゅう]C 1：〜について どう 思[おも]いますか", dialogue: "A: インターネットに ついて どう 思[おも]いますか。\nB: そうですね。便利[べんり]ですが、使[つか]い方[かた]に 気[き]を つけなければ ならないと 思[おも]います。\nA: ワットさんは どう 思[おも]いますか。 / C: わたしも そう 思[おも]います。", variations: ["1) 【新しい空港について・きれいですが、交通が不便だと思います】", "2) 【最近の子どもについて・よく勉強しますが、あまり本を読まないと思います】"] },
+      { num: 2, icon: "📢⏰🍽️", caption: "練習[れんしゅう]C 2：放送[ほうそう]で 何[なん]と 言[い]いましたか", dialogue: "A: 今[いま] 放送[ほうそう]が ありましたね。何[なん]と 言[い]いましたか。\nB: きょうは 9時半[じはん]から 中[なか]に 入[はい]る ことが できると 言[い]いました。", variations: ["1) 【中で 飲み物を 売って いると 言いました】", "2) 【レストランは 10時までだと 言いました】"] },
+      { num: 3, icon: "🏮🌸", caption: "練習[れんしゅう]C 3：〜でしょう？", dialogue: "A: 日曜日[にちようび] 大阪[おおさか]へ 天神祭[てんじんまつり]を 見[み]に 行[い]きました。\nB: にぎやかだったでしょう？\nA: ええ、ほんとうに にぎやかでした。", variations: ["1) 【京都へ祇園祭を見に行きました・人が多かったでしょう？】", "2) 【吉野山へお花見に行きました・きれいだったでしょう？】"] }
+    ],
+    readingPassage: {
+      title: "問題6 読解長文：カンガルー",
+      text: "この 動物[どうぶつ]の 名前[なまえ]を 知[し]って いますか。「カンガルー」です。カンガルーの 名前[なまえ]に ついて おもしろい 話[はなし]が あります。\n1770年[ねん]に イギリスの キャプテン・クックは 船[ふね]で オーストラリアへ 行[い]きました。そして、初[はじ]めて この 動物[どうぶつ]を 見[み]ました。クックは オーストラリアの 人[ひと]に この 動物[どうぶつ]の 名前[なまえ]を 知[し]りたいと 言[い]いました。オーストラリアの 人[ひと]は オーストラリアの ことばで 「カンガルー（わからない）」と 言[い]いました。ですから、クックは この 動物[どうぶつ]の 名前[なまえ]は 「カンガルー」だと 思[おも]いました。それから この 動物[どうぶつ]の 名前[なまえ]は 「カンガルー」に なりました。おもしろいですね。ほんとうだと 思[おも]いますか。"
+    },
+    mondai: [
+      { q: "問題3-1: あの レストランの 料理[りょうり]は どうですか。……あまり（ ）と 思[おも]います。", opts: ["おいしくない", "おいしい", "おいしくなかった", "おいしいだ"], ans: 0 },
+      { q: "問題3-2: 鈴木[すずき]さんは 英語[えいご]が できますか。……ええ、（ ）と 思[おも]います。アメリカに 3年[ねん] いましたから。", opts: ["上手[じょうず]だ", "上手[じょうず]", "上手[じょうず]な", "上手[じょうず]で"], ans: 0 },
+      { q: "問題3-4: 田中[たなか]さんは いますか。……かばんが ありませんから、もう うちへ（ ）と 思[おも]います。", opts: ["帰[かえ]った", "帰[かえ]ります", "帰[かえ]って", "帰[かえ]り"], ans: 0 },
+      { q: "問題5-1: 来月[らいげつ] 京都[きょうと]で 有名[ゆうめい]な お祭[まつ]りが（ ）でしょう？", opts: ["ある", "あります", "あった", "あって"], ans: 0 },
+      { q: "問題5-2: （ ）でしょう？ 少[すこ]し 休[やす]みましょう。", opts: ["疲[つか]れた", "疲[つか]れます", "疲[つか]れて", "疲[つか]れる"], ans: 0 },
+      { q: "問題6-1 (長文): キャプテン・クックは オーストラリアへ 行[い]く まえに、カンガルーを 見[み]た ことが ありませんでしたか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 0 },
+      { q: "問題6-2 (長文): オーストラリアの 人[ひと]は クックに 動物[どうぶつ]の 名前[なまえ]を 教[おし]えましたか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 1 },
+      { q: "問題6-3 (長文): クックは オーストラリアの 人[ひと]の ことばが わかりませんでしたか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 0 }
+    ]
+  },
+  {
+    num: 22,
+    title: "第22課：どんな 部屋[へや]を お探[さが]しですか (နာမ်ကို အထူးပြုခြင်း Noun Modification)",
+    bunkei: [
+      { jp: "これは ミラーさんが 作[つく]った ケーキです。", mm: "ဒါသည် မီလာစံ လုပ်ထားသော ကိတ်မုန့် ဖြစ်ပါသည်။" },
+      { jp: "あそこに いる 人[ひと]は ミラーさんです。", mm: "ဟိုမှာ ရှိနေသော လူသည် မီလာစံ ဖြစ်ပါသည်။" },
+      { jp: "きのう 習[なら]った ことばを 忘[わす]れました。", mm: "မနေ့က သင်ယူခဲ့သော စကားလုံးကို မေ့သွားပါပြီ။" },
+      { jp: "買[か]い物[もの]に 行[い]く 時間[じかん]が ありません。", mm: "ဈေးဝယ်ထွက်ရန် အချိန် မရှိပါ။" }
+    ],
+    reibun: [
+      { jp: "これは 万里[ばんり]の 長城[ちょうじょう]で 撮[と]った 写真[しゃしん]です。……そうですか。すごいですね。", mm: "ဒါသည် မဟာတံတိုင်းကြီးတွင် ရိုက်ထားသော ဓာတ်ပုံ ဖြစ်ပါသည်။ ...ဟုတ်ကဲ့လား။ မိုက်တယ်နော်။" },
+      { jp: "カリナさんが かいた 絵[え]は どれですか。……あれです。あの 海[うみ]の 絵[え]です。", mm: "ကာရီနာစံ ဆွဲထားသော ပန်းချီကားက ဘယ်ဟာလဲ။ ...ဟိုဟာပါ။ ဟို ပင်လယ်ပန်းချီကားပါ။" },
+      { jp: "あの 着物[きもの]を 着[き]て いる 人[ひと]は だれですか。……木村[きむら]さんです。", mm: "ဟို ကီမိုနို ဝတ်ထားသော လူသည် မည်သူ ဖြစ်ပါသလဲ။ ...ကီမူရာစံ ဖြစ်ပါသည်။" },
+      { jp: "山田[やまだ]さん、奥[おく]さんに 初[はじ]めて 会[あ]った 所[ところ]は どこですか。……大阪城[おおさかじょう]です。", mm: "ယာမာဒစံ၊ ဇနီးသည်နှင့် ပထမဆုံး တွေ့ဆုံခဲ့သော နေရာက ဘယ်နေရာလဲ။ ...အိုဆာကာရဲတိုက်ပါ။" },
+      { jp: "どんな うちが 欲[ほ]しいですか。……広[ひろ]い 庭[にわ]が ある うちが 欲[ほ]しいです。", mm: "ဘယ်လို အိမ်မျိုး လိုချင်ပါသလဲ။ ...ကျယ်ဝန်းသော ခြံဝင်းရှိသည့် အိမ်မျိုး လိုချင်ပါသည်။" },
+      { jp: "日曜日[にちようび] サッカーを 見[み]に 行[い]きませんか。……すみません。日曜日[にちようび]は ちょっと 友達[ともだち]に 会[あ]う 約束[やくそく]が あります。", mm: "တနင်္ဂနွေနေ့ ဘောလုံးပွဲ သွားမကြည့်ချင်ဘူးလား။ ...တောင်းပန်ပါတယ်။ တနင်္ဂနွေနေ့က သူငယ်ချင်းနဲ့ တွေ့ဖို့ ချိန်းထားတာ ရှိနေလို့ပါ။" }
+    ],
+    kaiwaTitle: "会話[かいわ]：どんな 部屋[へや]を お探[さが]しですか",
+    kaiwa: [
+      { sp: "不動産屋[ふどうさんや]", jp: "どんな 部屋[へや]を お探[さが]しですか。", mm: "ဘယ်လို အခန်းမျိုး ရှာနေပါသလဲခင်ဗျာ။" },
+      { sp: "ワン", jp: "そうですね。家賃[やちん]は 8万円[まんえん]ぐらいで、駅[えき]から 遠[とお]くない 所[ところ]が いいです。", mm: "အင်းနော်။ အိမ်လခက ၈ သောင်းယန်းလောက်နဲ့ ဘူတာကနေ သိပ်မဝေးတဲ့ နေရာမျိုး ကောင်းပါတယ်။" },
+      { sp: "不動産屋[ふどうさんや]", jp: "では、こちらは いかがですか。駅[えき]から 10分[ぷん]で、家賃[やちん]は 83,000円[えん]です。", mm: "ဒါဆို ဒီအခန်းလေးဆို ဘယ်လိုနေမလဲခင်ဗျာ။ ဘူတာကနေ ၁၀ မိနစ်နဲ့ အိမ်လခက ၈၃,၀၀၀ ယန်းပါ။" },
+      { sp: "ワン", jp: "ダイニングキッチンと 和室[わしつ]ですね。すみません。ここは 何[なん]ですか。", mm: "ထမင်းစားခန်းမီးဖိုချောင်နဲ့ ဂျပန်စတိုင်အခန်းနော်။ တစ်ဆိတ်လောက်ပါ။ ဒီနေရာက ဘာလဲခင်ဗျာ။" },
+      { sp: "不動産屋[ふどうさんや]", jp: "押[お]し入[い]れです。布団[ふとん]を 入[い]れる 所[ところ]ですよ。", mm: "အဝတ်အစားနဲ့ အိပ်ရာထည့်တဲ့ ဗီရို (Oshiire) ပါ။ ဂွမ်းစောင်မွေ့ရာ ထည့်တဲ့ နေရာပါခင်ဗျာ။" },
+      { sp: "ワン", jp: "そうですか。この 部屋[へや]、きょう 見[み]る ことが できますか。", mm: "ဟုတ်ကဲ့လား။ ဒီအခန်းကို ဒီနေ့ သွားကြည့်လို့ ရပါသလား။" },
+      { sp: "不動産屋[ふどうさんや]", jp: "ええ。今[いま]から 行[い]きましょうか。", mm: "ရပါတယ်။ အခုပဲ သွားကြည့်ကြမလားခင်ဗျာ။" },
+      { sp: "ワン", jp: "ええ、お願[ねが]いします。", mm: "ဟုတ်ကဲ့၊ လိုက်ပြပေးပါခင်ဗျာ။" }
+    ],
+    renshuA: [
+      { num: 1, prefix: "名詞修飾[めいししゅうしょく]：", slots: ["子[こ]どもが 読[よ]む 本[ほん]", "きのう 読[よ]んだ 本[ほん]", "朝[あさ]ごはんを 食[た]べる 人[ひと]", "今[いま] 住[す]んで いる 所[ところ]"], suffix: "", explain: "【普通形 ＋ 名詞】 ဝါကျတစ်ခုလုံးဖြင့် နာမ်ကို အထူးပြုလိုသည့်အခါ ကြိယာကို 普通形 ပြောင်း၍ နာမ်ရှေ့တွင် တိုက်ရိုက်ထားရပါသည်။" },
+      { num: 6, prefix: "わたしは", slots: ["テレビを 見[み]る 時間[じかん]が ありません。", "買[か]い物[もの]に 行[い]く 約束[やくそく]が あります。"], suffix: "", explain: "【V辞書形 ＋ 時間 / 約束 / 用事】 '〜ဖို့ အချိန် / ချိန်းဆိုမှု / ကိစ္စ' ဟု ပြောဆိုသည့် ပုံစံ ဖြစ်ပါသည်။" }
+    ],
+    renshuB: [
+      { icon: "👒🧥📷🍰🎨", caption: "3. 着物[きもの]を 着[き]て いる 人[ひと]は だれですか", desc: "1) 赤い靴(林) / 2) 赤いネクタイ(鈴木) / 3) 眼鏡(高橋) / 4) 帽子(中村)", q: "3. 1) 赤[あか]い 靴[くつ] / 2) 赤[あか]い ネクタイ / 3) 眼鏡[めがね] / 4) 帽子[ぼうし] の 人[ひと]は だれですか。", a: "1) 赤[あか]い 靴[くつ]を 履[は]いて いる 人[ひと]は 林[はやし]さんです。 / 2) 赤[あか]い ネクタイを して いる 人[ひと]は 鈴木[すずき]さんです。 / 3) 眼鏡[めがね]を かけて いる 人[ひと]は 高橋[たかはし]さんです。 / 4) 帽子[ぼうし]を かぶって いる 人[ひと]は 中村[なかむら]さんです。" }
+    ],
+    renshuC: [
+      { num: 1, icon: "🧥👓👔", caption: "練習[れんしゅう]C 1：あの 人[ひと]は だれですか", dialogue: "A: あの 人[ひと]は だれですか。 / B: どの 人[ひと]ですか。\nA: 赤[あか]い セーターを 着[き]て いる 人[ひと]です。 / B: ああ、佐藤[さとう]さんです。IMCの 人[ひと]ですよ。", variations: ["1) 【眼鏡をかけて いる 人・ワットさん・さくら大学の先生】", "2) 【白いシャツを着て いる 人・松本さん・IMCの部長】"] },
+      { num: 2, icon: "📑📄", caption: "練習[れんしゅう]C 2：〜に もらった 〜は どこに ありますか", dialogue: "A: 田中[たなか]さんに もらった カタログは どこに ありますか。\nB: えーと、あの 机[つくえ]の 上[うえ]に ありますよ。", variations: ["1) 【きのう コピーした 資料・あのかばんの中に あります】", "2) 【あした 出す レポート・この引き出しの中に あります】"] },
+      { num: 3, icon: "💼🏢👫", caption: "練習[れんしゅう]C 3：どんな 仕事[しごと]を したいですか", dialogue: "A: どんな 仕事[しごと]を したいですか。\nB: そうですね。日本語[にほんご]を 使[つか]う 仕事[しごと]を したいです。", variations: ["1) 【どんな会社に入りたいですか・大きくて、あまり残業がない会社に入りたいです】", "2) 【どんな人と結婚したいですか・友達が多くて、ユーモアがある人と結婚したいです】"] }
+    ],
+    readingPassage: {
+      title: "問題7 読解長文：コンビニの アンケート (2010年9月28日〜10月4日)",
+      text: "【コンビニへ 何[なに]を しに 行[い]きますか】\n① お弁当[べんとう]を 買[か]います (56.9%) / ② ジュースや お茶[ちゃ]を 買[か]います (50.2%) / ③ お菓子[かし]を 買[か]います (26.6%) / ④ 水[みず]や 電気[でんき]の お金[かね]を 払[はら]います (23.9%) / ⑤ ATMで お金[かね]を 下[お]ろします (23.7%) / ⑥ 荷物[にもつ]を 送[おく]ります (13.7%) / ⑦ トイレを 借[か]ります (7.7%)\n【いくら 使[つか]いますか】\n① 501円[えん]〜1,000円[えん] (45.6%) / ② 0円[えん]〜500円[えん] (35.2%) / ③ 1,001円[えん]〜2,000円[えん] (9.5%)\n\nコンビニへ 行[い]く 人[ひと]の 50%ぐらいは お弁当[べんとう]や お茶[ちゃ]を 買[か]います。ATMで お金[かね]を（ ① ）り、トイレを（ ② ）り する 人[ひと]も います。荷物[にもつ]を（ ③ ）ことも できます。でも、2,000円[えん]（ ④ ）人[ひと]は とても 少[すく]ないです。"
+    },
+    mondai: [
+      { q: "問題3-1: わたしは（ ）うちが 欲[ほ]しいです。", opts: ["庭[にわ]が ある", "よく 寝[ね]ます", "図書館[としょかん]で 借[か]りました", "お酒[さけ]を 飲[の]みません"], ans: 0 },
+      { q: "問題3-2: わたしは（ ）人[ひと]が 好[す]きです。", opts: ["お酒[さけ]を 飲[の]みません", "庭[にわ]が あります", "よく 寝[ね]ます", "マリアさんから 来[き]ました"], ans: 0 },
+      { q: "問題4-1: ここに あった 新聞[しんぶん]は（ ）ですか。……テレビの 上[うえ]に あります。", opts: ["どこ", "だれ", "どう", "どれ"], ans: 0 },
+      { q: "問題4-2: マリアさんが 作[つく]った ケーキは（ ）でしたか。……とても おいしかったです。", opts: ["どう", "どこ", "どれ", "だれ"], ans: 0 },
+      { q: "問題4-3: 金閣寺[きんかくじ]へ 行[い]く バスは（ ）ですか。……あれです。", opts: ["どれ", "どこ", "どう", "だれ"], ans: 0 },
+      { q: "問題5-1: いつ 買[か]いましたか。→ これは（ ）ですか。", opts: ["いつ 買[か]った 靴[くつ]", "いつ 買[か]います 靴[くつ]", "いつ 買[か]って 靴[くつ]", "いつ 買[か]う 靴[くつ]"], ans: 0 },
+      { q: "問題7-① (長文): ATMで お金[かね]を（ ① ）り", opts: ["下[お]ろした", "払[はら]った", "借[か]りた", "送[おく]った"], ans: 0 },
+      { q: "問題7-② (長文): トイレを（ ② ）り する 人[ひと]も います。", opts: ["借[か]りた", "買[か]った", "下[お]ろした", "使[つか]った"], ans: 0 },
+      { q: "問題7-③ (長文): 荷物[にもつ]を（ ③ ）ことも できます。", opts: ["送[おく]る", "送[おく]った", "送[おく]って", "送[おく]り"], ans: 0 },
+      { q: "問題7-④ (長文): でも、2,000円[えん]（ ④ ）人[ひと]は とても 少[すく]ないです。", opts: ["使[つか]う", "使[つか]った", "使[つか]って", "使[つか]います"], ans: 0 }
+    ]
+  },
+  {
+    num: 23,
+    title: "第23課：どうやって 行[い]きますか (〜とき အချိန်ကာလ နှင့် 〜と အကျိုးဆက်)",
+    bunkei: [
+      { jp: "図書館[としょかん]で 本[ほん]を 借[か]りる とき、カードが 要[い]ります。", mm: "စာကြည့်တိုက်တွင် စာအုပ်ငှားသည့်အခါ ကတ် လိုအပ်ပါသည်။" },
+      { jp: "この ボタンを 押[お]すと、お釣[つ]りが 出[で]ます。", mm: "ဒီခလုတ်ကို နှိပ်လိုက်လျှင် ပြန်အမ်းငွေ ထွက်လာပါမည်။" }
+    ],
+    reibun: [
+      { jp: "よく テレビを 見[み]ますか。……そうですね。野球[やきゅう]の 試合[しあい]が ある とき、見[み]ます。", mm: "တီဗီ မကြာခဏ ကြည့်ပါသလား။ ...ဟုတ်ကဲ့။ ဘေ့စ်ဘောပွဲ ရှိတဲ့အခါ ကြည့်ပါတယ်။" },
+      { jp: "冷蔵庫[れいぞうこ]に 何[なに]も ない とき、どう しますか。……近[ちか]くの レストランへ 食[た]べに 行[い]きます。", mm: "ရေခဲသေတ္တာထဲမှာ ဘာမှ မရှိတဲ့အခါ ဘယ်လိုလုပ်ပါသလဲ။ ...အနီးနားက စားသောက်ဆိုင်ကို သွားစားပါတယ်။" },
+      { jp: "会議室[かいぎしつ]を 出[で]る とき、エアコンを 消[け]しましたか。……はい、消[け]しました。", mm: "အစည်းအဝေးခန်းထဲက ထွက်တဲ့အခါ အဲယားကွန်း ပိတ်ခဲ့ပါသလား။ ...ဟုတ်ကဲ့၊ ပိတ်ခဲ့ပါတယ်။" },
+      { jp: "サントスさんは どこで 服[ふく]や 靴[くつ]を 買[か]いますか。……国[くに]へ 帰[かえ]った とき、買[か]います。", mm: "ဆန်းတို့စ်စံ အဝတ်အစားနဲ့ ဖိနပ်တွေ ဘယ်မှာ ဝယ်ပါသလဲ။ ...နိုင်ငံပြန်တဲ့အခါ (ပြန်ရောက်ပြီးမှ) ဝယ်ပါတယ်။" },
+      { jp: "暇[ひま]な とき、うちへ 遊[あそ]びに 来[き]ませんか。……ええ、ありがとう ございます。", mm: "အားတဲ့အခါ အိမ်ကို အလည်လာပါဦးလား။ ...ဟုတ်ကဲ့၊ ကျေးဇူးတင်ပါတယ်။" },
+      { jp: "すみません。市役所[しやくしょ]は どこですか。……この 道[みち]を まっすぐ 行[い]くと、左[ひだり]に あります。", mm: "တစ်ဆိတ်လောက်ပါ။ မြို့တော်ခန်းမက ဘယ်မှာလဲခင်ဗျာ။ ...ဒီလမ်းအတိုင်း တည့်တည့်သွားရင် ဘယ်ဘက်မှာ ရှိပါတယ်။" }
+    ],
+    kaiwaTitle: "会話[かいわ]：どうやって 行[い]きますか",
+    kaiwa: [
+      { sp: "図書館[としょかん]の 人[ひと]", jp: "はい、みどり図書館[としょかん]です。", mm: "ဟုတ်ကဲ့၊ မိဒိုရိစာကြည့်တိုက် ဖြစ်ပါတယ်။" },
+      { sp: "カリナ", jp: "あのう、そちらまで どうやって 行[い]きますか。", mm: "ဟိုလေ၊ စာကြည့်တိုက်အထိ ဘယ်လို သွားရပါသလဲရှင်။" },
+      { sp: "図書館[としょかん]の 人[ひと]", jp: "本田駅[ほんだえき]から 12番[ばん]の バスに 乗[の]って、図書館前[としょかんまえ]で 降[お]りて ください。3つ目[め]です。", mm: "ဟွန်ဒါဘူတာကနေ နံပါတ် ၁၂ ဘတ်စ်ကားကို စီးပြီး စာကြည့်တိုက်ရှေ့မှတ်တိုင်မှာ ဆင်းပါ။ ၃ မှတ်တိုင်မြောက်ပါ။" },
+      { sp: "カリナ", jp: "3つ目[め]ですね。", mm: "၃ မှတ်တိုင်မြောက်နော်။" },
+      { sp: "図書館[としょかん]の 人[ひと]", jp: "ええ。降[お]りると、前[まえ]に 公園[こうえん]が あります。図書館[としょかん]は 公園[こうえん]の 中[なか]の 白[しろ]い 建物[たてもの]です。", mm: "ဟုတ်ကဲ့။ ဆင်းလိုက်ရင် အရှေ့မှာ ပန်းခြံ ရှိပါတယ်။ စာကြည့်တိုက်က ပန်းခြံထဲက အဖြူရောင် အဆောက်အအုံပါ။" },
+      { sp: "カリナ", jp: "わかりました。それから 本[ほん]を 借[か]りる とき、何[なに]か 要[い]りますか。", mm: "နားလည်ပါပြီ။ ပြီးတော့ စာအုပ်ငှားတဲ့အခါ ဘာများ လိုအပ်ပါသလဲရှင်။" },
+      { sp: "図書館[としょかん]の 人[ひと]", jp: "お名前[なまえ]と ご住所[じゅうしょ]が わかる 物[もの]を 持[も]って 来[き]て ください。", mm: "နာမည်နဲ့ လိပ်စာ သိနိုင်တဲ့ အထောက်အထားတစ်ခုခု ယူလာပေးပါ။" },
+      { sp: "カリナ", jp: "はい。どうも ありがとう ございました。", mm: "ဟုတ်ကဲ့။ ကျေးဇူးအများကြီး တင်ပါတယ်ရှင်။" }
+    ],
+    renshuA: [
+      { num: 1, prefix: "", slots: ["道[みち]を わたる とき、車[くるま]に 気[き]を つけます。", "新聞[しんぶん]を よむ とき、眼鏡[めがね]を かけます。", "使[つか]い方[かた]が わからない とき、わたしに 聞[き]いて ください。"], suffix: "", explain: "【V辞書形 / Vない形 ＋ とき】 '〜သည့်အခါ' ဟု အချိန်ကာလကို ဖော်ပြပါသည်။" },
+      { num: 2, prefix: "", slots: ["うちへ かえる とき、ケーキを 買[か]います。（မပြန်ခင် လမ်းမှာဝယ်သည်）", "うちへ かえった とき、「ただいま」と 言[い]います。（ပြန်ရောက်ပြီးနောက် ပြောသည်）"], suffix: "", explain: "【辞書形とき vs た形とき】 မလုပ်ရသေးမီ အချိန်ကို 辞書形＋とき ဖြင့် ပြောပြီး၊ လုပ်ပြီးနောက် အချိန်ကို た形＋とき ဖြင့် ပြောပါသည်။" },
+      { num: 3, prefix: "", slots: ["ねむい とき、コーヒーを 飲[の]みます。", "ひまな とき、本[ほん]を 読[よ]みます。", "26歳[さい]の とき、結婚[けっこん]しました。"], suffix: "", explain: "【い形 / な形な / 名詞の ＋ とき】 နာမဝိသေသနနှင့် နာမ်များကို とき နှင့် တွဲသုံးပုံ ဖြစ်ပါသည်။" },
+      { num: 4, prefix: "", slots: ["これを まわす と、音[おと]が 大[おお]きく なります。", "ここを おす と、お湯[ゆ]が 出[で]ます。", "右[みぎ]へ まがる と、郵便局[ゆうびんきょく]が あります。"], suffix: "", explain: "【V辞書形 ＋ と、結果】 စက်ပစ္စည်းနှိပ်ခြင်း၊ လမ်းညွှန်ခြင်း စသည့် သဘာဝအလျောက် ဖြစ်ပေါ်လာမည့် အကျိုးဆက်ကို ပြပါသည်။" }
+    ],
+    renshuB: [
+      { icon: "🚪😴🌅🏢", caption: "5. 〜と、〜", desc: "1) これを引きます・いすが動きます / 2) これに触ります・水が出ます / 3) これを左へ回します・音が小さくなります / 4) これを右へ回します・電気が明るくなります", q: "5. 1)〜4) を 「〜と、〜」を 使[つか]って つないで ください。", a: "1) これを 引[ひ]くと、いすが 動[うご]きます。 / 2) これに 触[さわ]ると、水[みず]が 出[で]ます。 / 3) これを 左[ひだり]へ 回[まわ]すと、音[おと]が 小[ちい]さく なります。 / 4) これを 右[みぎ]へ 回[まわ]すと、電気[でんき]が 明[あか]るく なります。" }
+    ],
+    renshuC: [
+      { num: 1, icon: "🎁💍👶", caption: "練習[れんしゅう]C 1：〜とき、どんな 物[もの]を あげますか", dialogue: "A: 友達[ともだち]が 会社[かいしゃ]に 入[はい]った とき、どんな 物[もの]を あげますか。\nB: そうですね。ネクタイや かばんなどですね。", variations: ["1) 【友達が結婚したとき・時計や絵などですね】", "2) 【赤ちゃんが生まれたとき・おもちゃや服などですね】"] },
+      { num: 2, icon: "🖨️🏧📞", caption: "練習[れんしゅう]C 2：〜たい とき、どう しますか", dialogue: "A: すみません。紙[かみ]の サイズを 変[か]えたい とき、どう しますか。\nB: この ボタンを 押[お]します。", variations: ["1) 【お釣りが 出ない とき・このボタンを押します】", "2) 【故障の とき・ここへ電話をかけます】"] },
+      { num: 3, icon: "🏦🏪📮", caption: "練習[れんしゅう]C 3：道案内[みちあんない]", dialogue: "A: ちょっと すみません。近[ちか]くに 銀行[ぎんこう]が ありますか。\nB: ええ。あそこを 渡[わた]って、まっすぐ 行[い]くと、右[みぎ]に ありますよ。", variations: ["1) 【コンビニ・あの角を右へ曲がると、左にありますよ】", "2) 【郵便局・あの橋を渡って、100メートルぐらい行くと、左にありますよ】"] }
+    ],
+    readingPassage: {
+      title: "問題8 読解長文：聖徳太子[しょうとくたいし]",
+      text: "聖徳太子[しょうとくたいし]は 574年[ねん]に 奈良[なら]で 生[う]まれました。子[こ]どもの とき、勉強[べんきょう]が 好[す]きで、スポーツも できて、友達[ともだち]が たくさん いました。\n20歳[さい]に なった とき、国[くに]の 仕事[しごと]を 始[はじ]めました。日本人[にほんじん]を 中国[ちゅうごく]に 送[おく]って、中国[ちゅうごく]から 漢字[かんじ]や 町[まち]の 造[つく]り方[かた]など いろいろ 習[なら]いました。そして、お寺[てら]を 造[つく]ったり、本[ほん]を 書[か]いたり しました。\n聖徳太子[しょうとくたいし]が 造[つく]った 法隆寺[ほうりゅうじ]は 奈良[なら]に あります。世界[せかい]の 木[き]の 建物[たてもの]の 中[なか]で いちばん 古[ふる]い 建物[たてもの]です。"
+    },
+    mondai: [
+      { q: "問題4-1: 図書館[としょかん]で 本[ほん]を（ ）とき、カードが 要[い]ります。", opts: ["借[か]りる", "渡[わた]る", "出[で]る", "行[い]く"], ans: 0 },
+      { q: "問題4-2: 道[みち]を（ ）とき、左[ひだり]と 右[みぎ]を よく 見[み]なければ なりません。", opts: ["渡[わた]る", "借[か]りる", "出[で]る", "ある"], ans: 0 },
+      { q: "問題4-4: お釣[つ]りが（ ）とき、この ボタンを 押[お]して ください。", opts: ["出[で]ない", "ない", "いない", "行[い]かない"], ans: 0 },
+      { q: "問題5-1: （ 疲れる / 疲れた ）とき、熱[あつ]い おふろに 入[はい]って、早[はや]く 寝[ね]ます。", opts: ["疲[つか]れた", "疲[つか]れる", "疲[つか]れて", "疲[つか]れます"], ans: 0 },
+      { q: "問題5-2: うちを（ 出る / 出た ）とき、電気[でんき]を 消[け]しませんでした。", opts: ["出[で]る", "出[で]た", "出[で]て", "出[で]ます"], ans: 0 },
+      { q: "問題6-1: （暇です →  ）とき、遊[あそ]びに 来[き]て ください。", opts: ["暇[ひま]な", "暇[ひま]の", "暇[ひま]だ", "暇[ひま]に"], ans: 0 },
+      { q: "問題6-2: （独身です →  ）とき、よく 旅行[りょこう]を しました。", opts: ["独身[どくしん]の", "独身[どくしん]な", "独身[どくしん]だ", "独身[どくしん]に"], ans: 0 },
+      { q: "問題7-1: あの 交差点[こうさてん]を 左[ひだり]へ（ ）と、銀行[ぎんこう]が あります。", opts: ["曲[ま]がる", "曲[ま]がって", "曲[ま]がった", "曲[ま]がります"], ans: 0 },
+      { q: "問題8-1 (長文): 聖徳太子[しょうとくたいし]は 600年[ねん]ぐらいまえに、生[う]まれましたか。", opts: ["× (間違[まちが]い — 約1,400年前です)", "○ (正[ただ]しい)"], ans: 0 },
+      { q: "問題8-2 (長文): 聖徳太子[しょうとくたいし]は 大[おお]きく なってから、中国[ちゅうごく]へ 行[い]って、いろいろ 習[なら]いましたか。", opts: ["× (間違[まちが]い — 日本人を中国に送りました)", "○ (正[ただ]しい)"], ans: 0 },
+      { q: "問題8-3 (長文): 世界[せかい]で いちばん 古[ふる]い 木[き]の 建物[たてもの]は 法隆寺[ほうりゅうじ]ですか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 0 }
+    ]
+  },
+  {
+    num: 24,
+    title: "第24課：手伝[てつだ]いに 行[い]きましょうか (くれる နှင့် 〜てあげる / 〜てもらう / 〜てくれる)",
+    bunkei: [
+      { jp: "佐藤[さとう]さんは わたしに チョコレートを くれました。", mm: "ဆာတိုးစံသည် ကျွန်တော့်အား ချောကလက် ပေးခဲ့ပါသည်။" },
+      { jp: "わたしは 山田[やまだ]さんに レポートを 直[なお]して もらいました。", mm: "ကျွန်တော်သည် ယာမာဒစံထံမှ အစီရင်ခံစာ ပြင်ပေးခြင်း ခံခဲ့ရပါသည်။" },
+      { jp: "母[はは]は わたしに セーターを 送[おく]って くれました。", mm: "အမေသည် ကျွန်တော့်အား ဆွယ်တာအင်္ကျီ ပို့ပေးခဲ့ပါသည်။" },
+      { jp: "わたしは 木村[きむら]さんに 本[ほん]を 貸[か]して あげました。", mm: "ကျွန်တော်သည် ကီမူရာစံအား စာအုပ် ငှားပေးခဲ့ပါသည်။" }
+    ],
+    reibun: [
+      { jp: "太郎君[たろうくん]は おばあちゃんが 好[す]きですか。……はい、好[す]きです。おばあちゃんは いつも お菓子[かし]を くれます。", mm: "တာရိုးလေးက အဘွားကို ချစ်သလား။ ...ဟုတ်ကဲ့၊ ချစ်ပါတယ်။ အဘွားက အမြဲတမ်း မုန့်တွေ ပေးပါတယ်။" },
+      { jp: "おいしい ワインですね。……ええ、佐藤[さとう]さんが くれました。フランスの ワインです。", mm: "အရသာရှိတဲ့ ဝိုင်ပဲနော်။ ...ဟုတ်ကဲ့၊ ဆာတိုးစံ ပေးထားတာပါ။ ပြင်သစ်ဝိုင်ပါ။" },
+      { jp: "ミラーさん、きのうの パーティーの 料理[りょうり]は 全部[ぜんぶ] 自分[じぶん]で 作[つく]りましたか。……いいえ、ワンさんに 手伝[てつだ]って もらいました。", mm: "မီလာစံ၊ မနေ့က ပါတီပွဲ ဟင်းတွေ အကုန် ကိုယ်တိုင် ချက်ခဲ့တာလား။ ...ဟင့်အင်း၊ ဝမ်စံက ကူညီပေးခဲ့တာပါ။" },
+      { jp: "電車[でんしゃ]で 行[い]きましたか。……いいえ。山田[やまだ]さんが 車[くるま]で 送[おく]って くれました。", mm: "ရထားနဲ့ သွားခဲ့တာလား။ ...ဟင့်အင်း။ ယာမာဒစံက ကားနဲ့ လိုက်ပို့ပေးခဲ့တာပါ။" },
+      { jp: "太郎君[たろうくん]は 母[はは]の 日[ひ]に お母[かあ]さんに 何[なに]を して あげますか。……ピアノを 弾[ひ]いて あげます。", mm: "တာရိုးလေးက အမေများနေ့မှာ အမေ့ကို ဘာလုပ်ပေးမလဲ။ ...စန္ဒရား တီးပြပေးပါမယ်။" }
+    ],
+    kaiwaTitle: "会話[かいわ]：手伝[てつだ]いに 行[い]きましょうか",
+    kaiwa: [
+      { sp: "カリナ", jp: "ワンさん、日曜日[にちようび] 引[ひ]っ越[こ]しですね。手伝[てつだ]いに 行[い]きましょうか。", mm: "ဝမ်စံ၊ တနင်္ဂနွေနေ့ အိမ်ပြောင်းမှာ မဟုတ်လား။ ကူညီဖို့ လာခဲ့ရမလား။" },
+      { sp: "ワン", jp: "ありがとう ございます。じゃ、すみませんが、9時[じ]ごろ お願[ねが]いします。", mm: "ကျေးဇူးတင်ပါတယ်။ ဒါဆို အားနာပေမယ့် မနက် ၉ နာရီလောက် လာပေးပါခင်ဗျာ။" },
+      { sp: "カリナ", jp: "ほかに だれが 手伝[てつだ]いに 行[い]きますか。", mm: "တခြား ဘယ်သူတွေ ကူညီဖို့ လာကြဦးမှာလဲ။" },
+      { sp: "ワン", jp: "山田[やまだ]さんと ミラーさんが 来[き]て くれます。", mm: "ယာမာဒစံနဲ့ မီလာစံတို့ လာကူပေးကြမှာပါ။" },
+      { sp: "カリナ", jp: "車[くるま]は？", mm: "ကားကရော?" },
+      { sp: "ワン", jp: "山田[やまだ]さんに 貸[か]して もらいます。", mm: "ယာမာဒစံဆီက ငှားရမှာပါ။" },
+      { sp: "カリナ", jp: "昼[ひる]ごはんは どう しますか。", mm: "နေ့လယ်စာကို ဘယ်လိုလုပ်ကြမလဲ။" },
+      { sp: "ワン", jp: "えーと……。", mm: "အဲဒါက..." },
+      { sp: "カリナ", jp: "わたしが お弁当[べんとう]を 持[も]って 行[い]きましょうか。", mm: "ကျွန်မ ထမင်းဘူး လုပ်ယူလာခဲ့ရမလား။" },
+      { sp: "ワン", jp: "すみません。お願[ねが]いします。", mm: "ကျေးဇူးပြုပြီး လုပ်ပေးပါခင်ဗျာ။" },
+      { sp: "カリナ", jp: "じゃ、日曜日[にちようび]に。", mm: "ဒါဆို တနင်္ဂနွေနေ့ကျမှ တွေ့မယ်နော်။" }
+    ],
+    renshuA: [
+      { num: 1, prefix: "ミラーさんは わたしに", slots: ["ワイン", "花[はな]", "カード"], suffix: "を くれました。", explain: "【他人が わたしに くれます】 အခြားသူတစ်ဦးက ကျွန်တော့်အား (သို့မဟုတ် ကျွန်တော့်မိသားစုအား) ပေးသည့်အခါ あげます မသုံးဘဲ くれます ကို အမြဲသုံးရပါသည်။" },
+      { num: 3, prefix: "わたしは 山田[やまだ]さんに", slots: ["旅行[りょこう]の 写真[しゃしん]を 見[み]せて もらいました。", "大阪城[おおさかじょう]へ 連[つ]れて 行[い]って もらいました。", "引[ひ]っ越[こ]しを 手伝[てつだ]って もらいました。"], suffix: "", explain: "【〜て もらいます】 '〜လုပ်ပေးခြင်း ခံရသည်' ဟု ဖော်ပြပါသည်။" },
+      { num: 4, prefix: "山田[やまだ]さんは", slots: ["旅行[りょこう]の 写真[しゃしん]を 見[み]せて くれました。", "大阪城[おおさかじょう]へ 連[つ]れて 行[い]って くれました。", "引[ひ]っ越[こ]しを 手伝[てつだ]って くれました。"], suffix: "", explain: "【他人が 〜て くれます】 အခြားသူတစ်ဦးက ကျွန်တော့်အတွက် ကူညီလုပ်ဆောင်ပေးသည့်အခါ သုံးပါသည်။" },
+      { num: 5, prefix: "わたしは", slots: ["カリナさんに CDを 貸[か]して あげました。", "カリナさんを 駅[えき]まで 送[おく]って あげました。", "カリナさんの 自転車[じてんしゃ]を 修理[しゅうり]して あげました。"], suffix: "", explain: "【〜て あげます】 ကျွန်တော်က သူတစ်ပါးအတွက် ကူညီလုပ်ဆောင်ပေးသည့်အခါ သုံးပါသည်။" }
+    ],
+    renshuB: [
+      { icon: "☕🍰📖👔💐", caption: "3. 〜て もらいました", desc: "1) ワンさん(見せます) / 2) タワポンさん(田中さんを紹介します) / 3) ワットさん(地図をかきます) / 4) カリナさん(電話番号を教えます)", q: "3. 1)〜4) を 「わたしは 〜さんに 〜て もらいました」で 言[い]って ください。", a: "1) わたしは ワンさんに 写真[しゃしん]を 見[み]せて もらいました。 / 2) わたしは タワポンさんに 田中[たなか]さんを 紹介[しょうかい]して もらいました。 / 3) わたしは ワットさんに 地図[ちず]を かいて もらいました。 / 4) わたしは カリナさんに 電話番号[でんわばんごう]を 教[おし]えて もらいました。" },
+      { icon: "🧶🏯🚗🧳", caption: "5. 〜て くれました", desc: "1) 母・セーターを送ります / 2) 会社の人・大阪城へ連れて行きます / 3) 友達・駅まで送ります / 4) サントスさん・荷物を持ちます", q: "5. 1)〜4) を 「〜は 〜て くれました」で 言[い]って ください。", a: "1) 母[はは]は セーターを 送[おく]って くれました。 / 2) 会社[かいしゃ]の 人[ひと]は 大阪城[おおさかじょう]へ 連[つ]れて 行[い]って くれました。 / 3) 友達[ともだち]は 駅[えき]まで 送[おく]って くれました。 / 4) サントスさんは 荷物[にもつ]を 持[も]って くれました。" }
+    ],
+    renshuC: [
+      { num: 1, icon: "👜👔🎂", caption: "練習[れんしゅう]C 1：〜とき、〜が くれました", dialogue: "A: すてきな かばんですね。\nB: ありがとう ございます。大学[だいがく]に 入[はい]った とき、姉[あね]が くれました。", variations: ["1) 【会社に入ったとき、兄がくれました】", "2) 【結婚したとき、父がくれました】"] },
+      { num: 2, icon: "🎂🍱📋", caption: "練習[れんしゅう]C 2：〜さんに 〜て もらいました", dialogue: "A: もう パーティーの 準備[じゅんび]を しましたか。 / B: はい。\nA: 名前[なまえ]の カードは？ / B: 佐藤[さとう]さんに 書[か]いて もらいました。", variations: ["1) 【ケーキは？・カリナさんに 作って もらいました】", "2) 【料理は？・ワンさんに 手伝って もらいました】"] },
+      { num: 3, icon: "🏡🍣⛩️", caption: "練習[れんしゅう]C 3：ホームステイの 思い出[おもいで]", dialogue: "A: ホームステイは どうでしたか。\nB: 楽[たの]しかったです。お母[かあ]さんは おすしを 作[つく]って くれました。お父[とう]さんは 町[まち]を 案内[あんない]して くれました。", variations: ["1) 【天ぷらを作ってくれました・町について説明してくれました】", "2) 【すき焼きを作ってくれました・古いお寺へ連れて行ってくれました】"] }
+    ],
+    readingPassage: {
+      title: "問題6 読解長文：僕[ぼく]の おばあちゃん",
+      text: "僕[ぼく]の おばあちゃんは 72歳[さい]で、元気[げんき]です。一人[ひとり]で 住[す]んで います。\n天気[てんき]が いい とき、おばあちゃんは 病院[びょういん]へ 友達[ともだち]に 会[あ]いに 行[い]きます。病院[びょういん]に 友達[ともだち]が たくさん いますから。天気[てんき]が 悪[わる]い とき、足[あし]の 調子[ちょうし]が よくないですから、出[で]かけません。\nおばあちゃんが 僕[ぼく]の うちへ 来[き]た とき、僕[ぼく]は 学校[がっこう]で 習[なら]った 歌[うた]を 歌[うた]って あげます。おばあちゃんは 僕[ぼく]に 古[ふる]い 日本[にほん]の お話[はなし]を して くれます。そして パンや お菓子[かし]を 作[つく]って くれます。おばあちゃんが うちへ 来[く]ると、うちの 中[なか]が とても にぎやかに なります。"
+    },
+    mondai: [
+      { q: "問題3-1: ワットさんは わたしに 英語[えいご]の 辞書[じしょ]を（ あげました / くれました ）。", opts: ["くれました", "あげました"], ans: 0 },
+      { q: "問題3-2: わたしは カリナさんに 大学[だいがく]を 案内[あんない]して（ くれました / もらいました ）。", opts: ["もらいました", "くれました"], ans: 0 },
+      { q: "問題3-3: 休[やす]みの 日[ひ] 夫[おっと]は よく 料理[りょうり]を 作[つく]って（ あげます / くれます ）。", opts: ["くれます", "あげます"], ans: 0 },
+      { q: "問題3-4: 駅[えき]で 友達[ともだち]に 細[こま]かい お金[かね]を 貸[か]して（ もらいました / くれました ）。", opts: ["もらいました", "くれました"], ans: 0 },
+      { q: "問題5-1: 父[ちち]は 誕生日[たんじょうび]に 時計[とけい]（ ）くれました。", opts: ["を", "に", "が", "で"], ans: 0 },
+      { q: "問題5-2: おいしい ワインですね。……ええ。サントスさん（ ）くれました。", opts: ["が", "を", "に", "で"], ans: 0 },
+      { q: "問題5-3: わたしは 山田[やまだ]さん（ ）駅[えき]まで 送[おく]って もらいました。", opts: ["に", "が", "を", "へ"], ans: 0 },
+      { q: "問題6-1 (長文): おばあちゃんは 僕[ぼく]の 家族[かぞく]と いっしょに 住[す]んで いますか。", opts: ["× (間違[まちが]い — 一人で住んでいます)", "○ (正[ただ]しい)"], ans: 0 },
+      { q: "問題6-2 (長文): おばあちゃんは 足[あし]の 調子[ちょうし]が 悪[わる]い とき、病院[びょういん]へ 行[い]きますか。", opts: ["× (間違[まちが]い — 出かけません)", "○ (正[ただ]しい)"], ans: 0 },
+      { q: "問題6-3 (長文): おばあちゃんは パンや お菓子[かし]を 作[つく]りますか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 0 },
+      { q: "問題6-4 (長文): 僕[ぼく]は おばあちゃんが 好[す]きですか。", opts: ["○ (正[ただ]しい)", "× (間違[まちが]い)"], ans: 0 }
+    ]
+  },
+  {
+    num: 25,
+    title: "第25課：いろいろ お世話[せわ]に なりました (〜たら အကယ်၍ နှင့် 〜ても သော်လည်း)",
+    bunkei: [
+      { jp: "雨[あめ]が 降[ふ]ったら、出[で]かけません。", mm: "မိုးရွာလျှင် အပြင်မထွက်ပါ။" },
+      { jp: "雨[あめ]が 降[ふ]っても、出[で]かけます。", mm: "မိုးရွာသော်လည်း အပြင်ထွက်ပါမည်။" }
+    ],
+    reibun: [
+      { jp: "もし 1億円[おくえん] あったら、何[なに]を したいですか。……学校[がっこう]を 作[つく]りたいです。", mm: "အကယ်၍ ယန်းသန်း ၁၀၀ ရှိလျှင် ဘာလုပ်ချင်သလဲ။ ...ကျောင်း ဆောက်ချင်ပါသည်။" },
+      { jp: "電車[でんしゃ]や バスが 動[うご]かなかったら、どう しますか。……歩[ある]いて 帰[かえ]ります。", mm: "ရထားနဲ့ ဘတ်စ်ကားတွေ မသွားရင် ဘယ်လိုလုပ်မလဲ။ ...လမ်းလျှောက်ပြီး ပြန်ပါမယ်။" },
+      { jp: "あしたも 来[こ]なければ なりませんか。……無理[むり]だったら、来週[らいしゅう] 来[き]て ください。", mm: "မနက်ဖြန်လည်း လာရပါဦးမလား။ ...အဆင်မပြေရင် နောက်အပတ်မှ လာပါ။" },
+      { jp: "大学[だいがく]を 出[で]たら、すぐ 働[はたら]きますか。……いいえ、1年[ねん]ぐらい いろいろな 国[くに]を 旅行[りょこう]したいです。", mm: "တက္ကသိုလ် ပြီးရင် ချက်ချင်း အလုပ်လုပ်မှာလား။ ...ဟင့်အင်း၊ ၁ နှစ်လောက် နိုင်ငံအမျိုးမျိုး ခရီးသွားချင်ပါတယ်။" },
+      { jp: "先生[せんせい]、この ことばの 意味[いみ]が わかりません。……辞書[じしょ]を 見[み]ましたか。……ええ。見[み]ても、わかりません。", mm: "ဆရာ၊ ဒီစကားလုံးရဲ့ အဓိပ္ပာယ် နားမလည်ပါဘူး။ ...အဘိဓာန် ကြည့်ပြီးပြီလား။ ...ဟုတ်ကဲ့။ ကြည့်သော်လည်း နားမလည်ပါဘူး။" },
+      { jp: "暑[あつ]い とき、エアコンを つけますか。……いいえ、暑[あつ]くても、つけません。体[からだ]に よくないと 思[おも]います。", mm: "ပူတဲ့အခါ အဲယားကွန်း ဖွင့်ပါသလား။ ...ဟင့်အင်း၊ ပူသော်လည်း မဖွင့်ပါဘူး။ ကျန်းမာရေးအတွက် မကောင်းဘူးလို့ ထင်ပါတယ်။" }
+    ],
+    kaiwaTitle: "会話[かいわ]：いろいろ お世話[せわ]に なりました",
+    kaiwa: [
+      { sp: "木村[きむら]", jp: "転勤[てんきん]、おめでとう ございます。", mm: "အလုပ်နေရာ ပြောင်းရွှေ့ခန့်အပ်ခံရတာ ဂုဏ်ယူပါတယ်ရှင်။" },
+      { sp: "ミラー", jp: "ありがとう ございます。", mm: "ကျေးဇူးတင်ပါတယ်ခင်ဗျာ။" },
+      { sp: "木村[きむら]", jp: "ミラーさんが 東京[とうきょう]へ 行[い]ったら、寂[さび]しく なりますね。", mm: "မီလာစံ တိုကျိုကို သွားရင် လွမ်းစရာကြီး ဖြစ်သွားတော့မှာပဲနော်။" },
+      { sp: "佐藤[さとう]", jp: "そうですね。", mm: "ဟုတ်ပါတယ်နော်။" },
+      { sp: "木村[きむら]", jp: "東京[とうきょう]へ 行[い]っても、大阪[おおさか]の ことを 忘[わす]れないで くださいね。", mm: "တိုကျိုကို ရောက်သွားရင်လည်း အိုဆာကာအကြောင်းကို မမေ့ပါနဲ့နော်။" },
+      { sp: "ミラー", jp: "もちろん。皆[みな]さん、暇[ひま]が あったら、ぜひ 東京[とうきょう]へ 遊[あそ]びに 来[き]て ください。", mm: "ဒါပေါ့ခင်ဗျာ။ အားလုံးပဲ အားလပ်ရက်ရှိရင် မဖြစ်မနေ တိုကျိုကို အလည်လာခဲ့ကြပါခင်ဗျာ။" },
+      { sp: "サントス", jp: "ミラーさんも 大阪[おおさか]へ 来[き]たら、電話[でんわ]を ください。いっしょに 飲[の]みましょう。", mm: "မီလာစံလည်း အိုဆာကာကို လာဖြစ်ရင် ဖုန်းဆက်ပါနော်။ အတူတူ သောက်ကြရအောင်။" },
+      { sp: "ミラー", jp: "ええ、ぜひ。皆[みな]さん、ほんとうに いろいろ お世話[せわ]に なりました。", mm: "ဟုတ်ကဲ့၊ သေချာပေါက်ပါ။ အားလုံးပဲ တကယ့်ကို အစစအရာရာ အကူအညီ ပေးခဲ့ကြလို့ ကျေးဇူးတင်ပါတယ်။" },
+      { sp: "佐藤[さとう]", jp: "頑張[がんば]って ください。お体[からだ]に 気[き]を つけて。", mm: "ကြိုးစားပါနော်။ ကျန်းမာရေးလည်း ဂရုစိုက်ပါ။" },
+      { sp: "ミラー", jp: "はい。皆[みな]さんも どうぞ お元気[げんき]で。", mm: "ဟုတ်ကဲ့။ အားလုံးလည်း ကျန်းကျန်းမာမာ နေကြပါခင်ဗျာ။" }
+    ],
+    renshuA: [
+      { num: 1, prefix: "〜たら / 〜ても：", slots: ["のみます→のんだら / のんでも", "たべます→たべたら / たべても", "あついです→あつかったら / あつくても", "すきです→すきだったら / すきでも", "あめです→あめだったら / あめでも"], suffix: "", explain: "【〜たら / 〜ても】 た-Form နောက်တွင် ら ထည့်လျှင် '〜လျှင်' ဟု အဓိပ္ပာယ်ရပြီး၊ て-Form နောက်တွင် も ထည့်လျှင် '〜သော်လည်း' ဟု အဓိပ္ပာယ်ရပါသည်။" },
+      { num: 2, prefix: "", slots: ["雨[あめ]が 降[ふ]ったら、行[い]きません。", "時間[じかん]が なかったら、映画[えいが]を 見[み]ません。", "いい 天気[てんき]だったら、散歩[さんぽ]します。"], suffix: "", explain: "【〜たら (条件)】 အခြေအနေတစ်ခု ဖြစ်ပေါ်လာလျှင် (Conditional) ဟု ပြောဆိုသည့် ပုံစံ ဖြစ်ပါသည်။" },
+      { num: 3, prefix: "", slots: ["ミラーさんが 来[き]たら、出[で]かけましょう。", "うちへ 帰[かえ]ったら、すぐ シャワーを 浴[あ]びます。", "夏休[なつやす]みに なったら、田舎[いなか]へ 帰[かえ]りたいです。"], suffix: "", explain: "【〜たら (完了後の動作)】 အနာဂတ်တွင် ရှေ့လုပ်ဆောင်ချက် ပြီးဆုံးသွားသည့်အခါ နောက်တစ်ခု လုပ်မည်ဟု ပြောရာတွင်လည်း သုံးပါသည်။" },
+      { num: 4, prefix: "", slots: ["考[かんが]えても、わかりません。", "お金[かね]が なくても、毎日[まいにち] 楽[たの]しいです。", "高[たか]くても、この うちを 買[か]いたいです。"], suffix: "", explain: "【〜ても (逆接)】 '〜သော်လည်း' (Even if / Although) ဟု ဆန့်ကျင်ဘက်အကျိုးဆက်ကို ပြောဆိုရာတွင် သုံးပါသည်။" }
+    ],
+    renshuB: [
+      { icon: "☔🎣🌍🏧", caption: "4. 〜たら の 練習[れんしゅう]", desc: "1) 駅に着きます・電話をください / 2) 仕事が終わります・食事に行きましょう / 3) 高校を出ます・留学したいです / 4) 60歳になります・仕事をやめます", q: "4. 1)〜4) を 「〜たら」を 使[つか]って つないで ください。", a: "1) 駅[えき]に 着[つ]いたら、電話[でんわ]を ください。 / 2) 仕事[しごと]が 終[お]わったら、食事[しょくじ]に 行[い]きましょう。 / 3) 高校[こうこう]を 出[で]たら、留学[りゅうがく]したいです。 / 4) 60歳[さい]に なったら、仕事[しごと]を 辞[や]めます。" },
+      { icon: "😴✈️🎤🏥", caption: "6. 〜ても の 練習[れんしゅう]", desc: "1) 眠いです・レポートを書かなければなりません / 2) 旅行に行きたいです・時間がありません / 3) 歌が下手です・カラオケは楽しいです / 4) 病気です・病院へ行きません", q: "6. 1)〜4) を 「〜ても」を 使[つか]って つないで ください。", a: "1) 眠[ねむ]くても、レポートを 書[か]かなければ なりません。 / 2) 旅行[りょこう]に 行[い]きたくても、時間[じかん]が ありません。 / 3) 歌[うた]が 下手[へた]でも、カラオケは 楽[たの]しいです。 / 4) 病気[びょうき]でも、病院[びょういん]へ 行[い]きません。" }
+    ],
+    renshuC: [
+      { num: 1, icon: "🎷⛵🍽️", caption: "練習[れんしゅう]C 1：あした 暇[ひま]だったら、〜ませんか", dialogue: "A: あした 暇[ひま]だったら、ジャズを 聞[き]きに 行[い]きませんか。\nB: いいですね。どこへ 行[い]きますか。 / A: 神戸[こうべ]に いい 所[ところ]が ありますよ。", variations: ["1) 【船[ふね]に 乗[の]りに 行きませんか】", "2) 【中華料理[ちゅうかりょうり]を 食べに行きませんか】"] },
+      { num: 2, icon: "📞🏢👤", caption: "練習[れんしゅう]C 2：〜たら、教[おし]えて ください", dialogue: "A: ミラーですが、今[いま]、会議室[かいぎしつ]に います。アキックスの 牧野[まきの]さんが 来[き]たら、教[おし]えて ください。\nB: はい、わかりました。", variations: ["1) 【資料[しりょう]が 来[き]たら、教えてください】", "2) 【グプタさんが 帰[かえ]ったら、教えてください】"] },
+      { num: 3, icon: "⚽🌧️", caption: "練習[れんしゅう]C 3：雨[あめ]でも、ありますか", dialogue: "A: 来週[らいしゅう]の サッカーの 練習[れんしゅう]、雨[あめ]でも、ありますか。\nB: いいえ、雨[あめ]だったら、ありません。", variations: ["1) 【花見は 天気が悪くても、ありますか】", "2) 【テニスの試合は 雨が降っても、ありますか】"] }
+    ],
+    readingPassage: {
+      title: "問題6 読解長文：わたしが 欲[ほ]しい 物[もの]",
+      text: "いろいろな 人[ひと]に いちばん 欲[ほ]しい 物[もの]を 聞[き]きました。\n① 「時間[じかん]」です。会社[かいしゃ]へ 行[い]って、働[はたら]いて、うちへ 帰[かえ]ったら、1日[にち]が 終[お]わります。1日[にち]が 短[みじか]いです。1日[にち] 36時間[じかん]ぐらい 欲[ほ]しいです。（女[おんな]の 人[ひと]、25歳[さい]）\n② 「僕[ぼく]の 銀行[ぎんこう]」が 欲[ほ]しいです。銀行[ぎんこう]を 持[も]って いたら、好[す]きな とき、お金[かね]を 下[お]ろして、好[す]きな 物[もの]を 買[か]う ことが できます。（男[おとこ]の 子[こ]、10歳[さい]）\n③ 「若[わか]く なる 薬[くすり]」です。わたしは 若[わか]い とき、あまり 勉強[べんきょう]しませんでした。もう 一度[いちど] 若[わか]く なったら、勉強[べんきょう]して、いい 仕事[しごと]を したいです。（女[おんな]の 人[ひと]、60歳[さい]）\n④ 「ユーモア」が 欲[ほ]しいです。わたしが 話[はなし]を すると、妻[つま]は すぐ 「あしたも 忙[いそが]しいでしょう？ 早[はや]く 寝[ね]て ください。」と 言[い]います。子[こ]どもは 「お父[とう]さん、もう 3回[かい]ぐらい 聞[き]いたよ。」と 言[い]います。わたしは おもしろい 人[ひと]に なりたいです。（男[おとこ]の 人[ひと]、43歳[さい]）\n⑤ 「わたし」が もう 1人[ひとり] 欲[ほ]しいです。わたしは 毎日[まいにち] 学校[がっこう]で 勉強[べんきょう]しなければ なりません。「わたし」が 2人[ふたり] いたら、1人[ひとり]が 学校[がっこう]で 勉強[べんきょう]して いる とき、もう 1人[ひとり]の 「わたし」は 好[す]きな ことが できます。わたしは 2人[ふたり]に なりたいです。（女[おんな]の 子[こ]、14歳[さい]）"
+    },
+    mondai: [
+      { q: "問題3-1: 毎日[まいにち] 日本語[にほんご]を（使います →  ）ら、上手[じょうず]に なります。", opts: ["使[つか]った", "使[つか]う", "使[つか]って", "使[つか]います"], ans: 0 },
+      { q: "問題3-2: バスが（来ません →  ）ら、タクシーで 行[い]きましょう。", opts: ["来[こ]なかった", "来[き]た", "来[こ]ない", "来[き]ません"], ans: 0 },
+      { q: "問題3-3: 月曜日[げつようび]が（無理です →  ）ら、火曜日[かようび]に レポートを 出[だ]して ください。", opts: ["無理[むり]だった", "無理[むり]な", "無理[むり]だ", "無理[むり]で"], ans: 0 },
+      { q: "問題3-5: （考えます →  ）も、わかりません。", opts: ["考[かんが]えて", "考[かんが]えた", "考[かんが]える", "考[かんが]え"], ans: 0 },
+      { q: "問題3-6: 車[くるま]は 高[たか]いですから、（便利です →  ）も、買[か]いません。", opts: ["便利[べんり]で", "便利[べんり]な", "便利[べんり]だ", "便利[べんり]かった"], ans: 0 },
+      { q: "問題4-1: お金[かね]が あっても、（ ）。", opts: ["c. 何[なに]も 買[か]いません。", "a. エアコンを つけて ください。", "b. サッカーの 試合[しあい]が あります。", "f. 入[はい]りたいです。"], ans: 0 },
+      { q: "問題4-2: 暑[あつ]かったら、（ ）。", opts: ["a. エアコンを つけて ください。", "c. 何[なに]も 買[か]いません。", "e. 毎晩[まいばん] 日本語[にほんご]を 勉強[べんきょう]します。", "b. サッカーの 試合[しあい]が あります。"], ans: 0 },
+      { q: "問題6-1 (長文): 女[おんな]の 子[こ]・14歳[さい] が いちばん 欲[ほ]しい 物[もの]は 何[なん]ですか。", opts: ["「わたし」（好[す]きな ことを したい）", "「僕[ぼく]の 銀行[ぎんこう]」", "「時間[じかん]」", "「若[わか]く なる 薬[くすり]」"], ans: 0 },
+      { q: "問題6-2 (長文): 女[おんな]の 人[ひと]・25歳[さい] が いちばん 欲[ほ]しい 物[もの]は 何[なん]ですか。", opts: ["「時間[じかん]」（毎日[まいにち] とても 忙[いそが]しい）", "「ユーモア」", "「若[わか]く なる 薬[くすり]」", "「僕[ぼく]の 銀行[ぎんこう]」"], ans: 0 },
+      { q: "問題6-3 (長文): 男[おとこ]の 人[ひと]・43歳[さい] が いちばん 欲[ほ]しい 物[もの]は 何[なん]ですか。", opts: ["「ユーモア」（わたしの 話[はなし]は おもしろくない）", "「時間[じかん]」", "「僕[ぼく]の 銀行[ぎんこう]」", "「わたし」"], ans: 0 },
+      { q: "問題6-4 (長文): 女[おんな]の 人[ひと]・60歳[さい] が いちばん 欲[ほ]しい 物[もの]は 何[なん]ですか。", opts: ["「若[わか]く なる 薬[くすり]」（勉強[べんきょう]したい）", "「時間[じかん]」", "「ユーモア」", "「僕[ぼく]の 銀行[ぎんこう]」"], ans: 0 }
+    ]
+  }
+];
+
+// =========================================================
+// 3. STATE & 98% MASTERY GATE LOGIC
+// =========================================================
+const STORAGE_KEY = "minna_n5_complete_mastery_v1";
+let progress = JSON.parse(localStorage.getItem(STORAGE_KEY)) || { scores: {} };
+let currentLessonNum = 1;
+let currentTab = "bunkei";
+let quizSelections = {};
+
+function saveProgress() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+}
+
+function getLessonScore(num) {
+  return progress.scores[num] || 0;
+}
+
+function isMondaiUnlocked(num) {
+  if (num === 1) return true;
+  return getLessonScore(num - 1) >= 98;
+}
+
+// =========================================================
+// 4. RENDER UI
+// =========================================================
+function renderSidebar() {
+  const listEl = document.getElementById("lessonList");
+  listEl.innerHTML = "";
+
+  LESSONS.forEach((lesson) => {
+    const score = getLessonScore(lesson.num);
+    const unlocked = isMondaiUnlocked(lesson.num);
+
+    const item = document.createElement("div");
+    item.className = "lesson-item" + (lesson.num === currentLessonNum ? " active" : "");
+
+    let badgeHtml = "";
+    if (score >= 98) {
+      badgeHtml = `<span class="lesson-badge passed">✅ ${score}%</span>`;
+    } else if (!unlocked) {
+      badgeHtml = `<span class="lesson-badge locked">🔒 問題</span>`;
+    } else {
+      badgeHtml = `<span class="lesson-badge">${score}%</span>`;
+    }
+
+    item.innerHTML = `<span>第${lesson.num}課</span>${badgeHtml}`;
+    item.onclick = () => {
+      currentLessonNum = lesson.num;
+      quizSelections = {};
+      renderAll();
+    };
+    listEl.appendChild(item);
+  });
+}
+
+function renderMain() {
+  const lesson = LESSONS.find((l) => l.num === currentLessonNum);
+  const score = getLessonScore(lesson.num);
+  const mondaiUnlocked = isMondaiUnlocked(lesson.num);
+  const panel = document.getElementById("mainPanel");
+
+  const tabs = [
+    { id: "bunkei", label: "① 文型 (Patterns)" },
+    { id: "reibun", label: "② 例文 (Examples)" },
+    { id: "kaiwa", label: `③ 会話 (${lesson.kaiwa.length}行)` },
+    { id: "renshuA", label: "④ 練習 A (解説付)" },
+    { id: "renshuB", label: "④ 練習 B (図解付)" },
+    { id: "renshuC", label: "④ 練習 C (図解付)" },
+    { id: "mondai", label: mondaiUnlocked ? `⑤ 問題 (${score}%)` : "🔒 ⑤ 問題 (Locked)" }
+  ];
+
+  panel.innerHTML = `
+    <div class="lesson-header">
+      <div>
+        <h1>${toRuby(lesson.title)}</h1>
+        <div class="lesson-sub">
+          ${mondaiUnlocked
+            ? `この課の「問題」は解除されています（現在スコア: <strong>${score}%</strong> / 合格基準: <strong>98%</strong>）`
+            : `⚠️ 第${lesson.num - 1}課の「問題」で <strong>98%以上</strong> 獲得するまで、この課の「問題」はロックされています（文型・例文・会話・練習A/B/Cは学習できます）。`}
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      ${tabs.map(t => `
+        <button class="tab-btn ${currentTab === t.id ? "active" : ""} ${t.id === "mondai" && !mondaiUnlocked ? "locked-tab" : ""}" data-tab="${t.id}">
+          ${t.label}
+        </button>
+      `).join("")}
+    </div>
+    <div id="tabBody"></div>
+  `;
+
+  panel.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.onclick = () => {
+      currentTab = btn.dataset.tab;
+      renderMain();
+    };
+  });
+
+  const body = document.getElementById("tabBody");
+
+  if (currentTab === "bunkei") {
+    body.innerHTML = lesson.bunkei.map((b, i) => `
+      <div class="block-card">
+        <div class="jp-row">
+          <div>
+            <div class="jp-text">${i + 1}. ${toRuby(b.jp)}</div>
+            <div class="mm-text">${b.mm}</div>
+          </div>
+          <button class="speak-btn" data-say="${b.jp}">🔊 発音</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  if (currentTab === "reibun") {
+    body.innerHTML = lesson.reibun.map((r, i) => `
+      <div class="block-card">
+        <div class="jp-row">
+          <div>
+            <div class="jp-text">${i + 1}. ${toRuby(r.jp)}</div>
+            <div class="mm-text">${r.mm}</div>
+          </div>
+          <button class="speak-btn" data-say="${r.jp}">🔊 発音</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  if (currentTab === "kaiwa") {
+    body.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+        <strong style="font-size:16px;color:var(--primary);">${toRuby(lesson.kaiwaTitle)}</strong>
+        <button class="btn-primary" id="playAllKaiwaBtn">🔊 会話全体を聞く (${lesson.kaiwa.length}行)</button>
+      </div>
+      <div class="block-card" style="padding:6px 12px;">
+        ${lesson.kaiwa.map(line => `
+          <div class="kaiwa-line">
+            <div class="speaker">${toRuby(line.sp)}：</div>
+            <div>
+              <div class="jp-text" style="font-size:16.5px;">${toRuby(line.jp)}</div>
+              <div class="mm-text">${line.mm}</div>
+            </div>
+            <button class="speak-btn" data-say="${line.jp}">🔊</button>
+          </div>
+        `).join("")}
+      </div>
+    `;
+    document.getElementById("playAllKaiwaBtn").onclick = () => speakConversation(lesson.kaiwa);
+  }
+
+  if (currentTab === "renshuA") {
+    body.innerHTML = lesson.renshuA.map((item) => `
+      <div class="renshu-a-card">
+        <div style="font-size:12px;font-weight:700;color:var(--primary);">練習 A - ${item.num} (クリックして発音)</div>
+        <div class="sub-grid">
+          ${item.prefix ? `<span class="sub-part">${toRuby(item.prefix)}</span>` : ""}
+          <div class="sub-slot">
+            ${item.slots.map(s => {
+              const fullSentence = `${item.prefix} ${s} ${item.suffix}`.trim();
+              return `<div class="sub-opt" data-say="${fullSentence}"><span>${toRuby(s)}</span><span>🔊</span></div>`;
+            }).join("")}
+          </div>
+          ${item.suffix ? `<span class="sub-part">${toRuby(item.suffix)}</span>` : ""}
+        </div>
+        <div class="grammar-note">
+          <strong>💡 ဘာကြောင့် ဒီလိုသုံးရသလဲ：</strong> ${item.explain}
+        </div>
+      </div>
+    `).join("");
+
+    body.querySelectorAll(".sub-opt[data-say]").forEach(el => {
+      el.onclick = () => speakJP(el.dataset.say);
+    });
+  }
+
+  if (currentTab === "renshuB") {
+    body.innerHTML = lesson.renshuB.map((item, idx) => `
+      <div class="block-card">
+        <div class="visual-cue">
+          <div class="cue-art">${item.icon}</div>
+          <div>
+            <div class="cue-caption">${toRuby(item.caption)}</div>
+            <div class="cue-desc">${item.desc}</div>
+          </div>
+        </div>
+        <div class="jp-row">
+          <div class="jp-text" style="font-size:16.5px;">${toRuby(item.q)}</div>
+          <div style="display:flex;gap:6px;">
+            <button class="speak-btn" data-say="${item.q}">🔊 問題</button>
+            <button class="speak-btn toggle-ans-btn" data-idx="${idx}">👁️ 答えを見る</button>
+          </div>
+        </div>
+        <div class="answer-reveal" id="ans_b_${idx}">
+          <span>${toRuby(item.a)}</span>
+          <button class="speak-btn" data-say="${item.a}">🔊 発音</button>
+        </div>
+      </div>
+    `).join("");
+
+    body.querySelectorAll(".toggle-ans-btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.getElementById(`ans_b_${btn.dataset.idx}`).classList.toggle("open");
+      };
+    });
+  }
+
+  if (currentTab === "renshuC") {
+    body.innerHTML = lesson.renshuC.map((item) => `
+      <div class="block-card">
+        <div class="visual-cue">
+          <div class="cue-art">${item.icon}</div>
+          <div>
+            <div class="cue-caption">${toRuby(item.caption)}</div>
+            <div class="cue-desc">下線部のことばを入れ替えて会話の練習をしましょう</div>
+          </div>
+        </div>
+        <div class="jp-row">
+          <div class="jp-text" style="font-size:16.5px;white-space:pre-line;">${toRuby(item.dialogue)}</div>
+          <button class="speak-btn" data-say="${item.dialogue}">🔊 基本会話</button>
+        </div>
+        <div class="rc-var-box">
+          <div style="font-size:12px;font-weight:700;color:var(--warn);margin-bottom:6px;">🔄 入れ替え練習</div>
+          ${item.variations.map(v => `
+            <div class="jp-row" style="margin-bottom:6px;">
+              <div style="font-size:15px;color:var(--text);line-height:2.0;">${toRuby(v)}</div>
+              <button class="speak-btn" data-say="${v}">🔊</button>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `).join("");
+  }
+
+  if (currentTab === "mondai") {
+    if (!mondaiUnlocked) {
+      const prevNum = lesson.num - 1;
+      const prevScore = getLessonScore(prevNum);
+      body.innerHTML = `
+        <div class="lock-screen">
+          <div style="font-size:44px;">🔒</div>
+          <h3>第${lesson.num}課の「問題」はロックされています</h3>
+          <p style="color:var(--muted);max-width:480px;margin:0 auto 16px;line-height:1.6;">
+            前の課（<strong>第${prevNum}課</strong>）の「問題」で <strong>98%以上</strong> を獲得するまで、次の課の練習問題へ進むことはできません。<br/>
+            （現在の第${prevNum}課スコア: <strong>${prevScore}%</strong>）
+          </p>
+          <button class="btn-primary" id="jumpPrevBtn">第${prevNum}課の「問題」へ移動する</button>
+        </div>
+      `;
+      document.getElementById("jumpPrevBtn").onclick = () => {
+        currentLessonNum = prevNum;
+        currentTab = "mondai";
+        quizSelections = {};
+        renderAll();
+      };
+      return;
+    }
+
+    const readingHtml = lesson.readingPassage ? `
+      <div class="reading-box">
+        <div class="reading-title">
+          <span>📖 ${toRuby(lesson.readingPassage.title)}</span>
+          <button class="speak-btn" data-say="${lesson.readingPassage.text}">🔊 長文を聞く</button>
+        </div>
+        <div class="reading-body">${toRuby(lesson.readingPassage.text)}</div>
+      </div>
+    ` : "";
+
+    body.innerHTML = `
+      <div style="margin-bottom:12px;font-size:13.5px;color:var(--muted);">
+        全 ${lesson.mondai.length} 問に答えて「採点する」を押してください。<strong>98%以上（全問正解）</strong>で次の課の「問題」がアンロックされます。
+      </div>
+      ${readingHtml}
+      ${lesson.mondai.map((m, qIdx) => `
+        <div class="quiz-q">
+          <div class="jp-row">
+            <div class="jp-text" style="font-size:16.5px;">${qIdx + 1}. ${toRuby(m.q)}</div>
+            <button class="speak-btn" data-say="${m.q}">🔊</button>
+          </div>
+          <div class="quiz-options">
+            ${m.opts.map((opt, oIdx) => `
+              <button class="opt-btn ${quizSelections[qIdx] === oIdx ? "selected" : ""}" data-q="${qIdx}" data-o="${oIdx}">
+                ${oIdx + 1}. ${toRuby(opt)}
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `).join("")}
+      <button class="btn-primary" id="submitQuizBtn" style="width:100%;padding:12px;font-size:15px;">採点する (Submit & Check 98% Mastery)</button>
+      <div id="quizResultBox"></div>
+    `;
+
+    body.querySelectorAll(".opt-btn").forEach((btn) => {
+      btn.onclick = () => {
+        const q = Number(btn.dataset.q);
+        const o = Number(btn.dataset.o);
+        quizSelections[q] = o;
+        body.querySelectorAll(`.opt-btn[data-q="${q}"]`).forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+      };
+    });
+
+    document.getElementById("submitQuizBtn").onclick = () => {
+      let correctCount = 0;
+      lesson.mondai.forEach((m, qIdx) => {
+        const chosen = quizSelections[qIdx];
+        const btns = body.querySelectorAll(`.opt-btn[data-q="${qIdx}"]`);
+        btns.forEach((b, idx) => {
+          b.classList.remove("selected");
+          if (idx === m.ans) b.classList.add("correct");
+          else if (idx === chosen && chosen !== m.ans) b.classList.add("wrong");
+        });
+        if (chosen === m.ans) correctCount++;
+      });
+
+      const pct = Math.round((correctCount / lesson.mondai.length) * 100);
+      progress.scores[lesson.num] = Math.max(getLessonScore(lesson.num), pct);
+      saveProgress();
+      renderSidebar();
+
+      const resBox = document.getElementById("quizResultBox");
+      if (pct >= 98) {
+        speakJP("おめでとうございます！合格です。次の課の問題に進めます。");
+        resBox.innerHTML = `
+          <div class="score-banner" style="background:var(--success-dim);border:1px solid var(--success);color:var(--success);">
+            🎉 正解率 ${pct}% (${correctCount}/${lesson.mondai.length}) — 合格！次の課の「問題」がアンロックされました！
+          </div>
+        `;
+      } else {
+        speakJP("残念ですが、98パーセントに届きませんでした。もう一度復習しましょう。");
+        resBox.innerHTML = `
+          <div class="score-banner" style="background:rgba(248,113,113,0.16);border:1px solid var(--danger);color:var(--danger);">
+            ⚠️ 正解率 ${pct}% (${correctCount}/${lesson.mondai.length}) — 次の課へ進むには 98%以上 が必要です。もう一度挑戦してください！
+          </div>
+        `;
+      }
+    };
+  }
+
+  body.querySelectorAll(".speak-btn[data-say]").forEach((btn) => {
+    btn.onclick = () => speakJP(btn.dataset.say);
+  });
+}
+
+function renderAll() {
+  renderSidebar();
+  renderMain();
+}
+
+document.getElementById("resetProgressBtn").onclick = () => {
+  if (confirm("すべての学習進捗をリセットしますか？")) {
+    localStorage.removeItem(STORAGE_KEY);
+    progress = { scores: {} };
+    currentLessonNum = 1;
+    currentTab = "bunkei";
+    quizSelections = {};
+    renderAll();
+  }
+};
+
+renderAll();
+</script>
+</body>
+</html>
