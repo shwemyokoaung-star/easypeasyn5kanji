@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <title>Nihongo Challenge N5 (1-110) Uploader</title>
+  <style>
+    body { font-family: sans-serif; background: #0f172a; color: #f8fafc; padding: 40px; text-align: center; }
+    button { background: #3b82f6; color: white; border: none; padding: 14px 28px; font-size: 16px; border-radius: 8px; cursor: pointer; }
+    button:disabled { background: #475569; cursor: not-allowed; }
+    #status { margin-top: 20px; font-size: 18px; color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <h2>Nihongo Challenge N5 Kanji (1 - 110) Firestore Uploader</h2>
+  <button id="uploadBtn">စာအုပ်အစဉ်လိုက် ၁ မှ ၁၁၀ အထိ Firestore ထဲတင်မည်</button>
+  <div id="status">အဆင်သင့်ဖြစ်ပါပြီ။</div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, doc, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBbdHZCoElbnQWskSUMypSEHIAquGKnRE4",
+      authDomain: "jlpt-n5-hub.firebaseapp.com",
+      projectId: "jlpt-n5-hub",
+      storageBucket: "jlpt-n5-hub.firebasestorage.app",
+      messagingSenderId: "464919417926",
+      appId: "1:464919417926:web:e95c6cb3b8463cd966e647",
+      measurementId: "G-E4H31LKNEW"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const n5KanjiData = [
+      // Lesson 1 (001 - 010)
+      { id: "001", kanji: "山", meaning: "တောင်", onyomi: "サン", kunyomi: "やま", strokes: 3, example: "富士山 (ふじさん) - ဖူဂျီတောင်" },
+      { id: "002", kanji: "川", meaning: "မြစ်", onyomi: "セン", kunyomi: "かわ", strokes: 3, example: "川口 (かわぐち) - မြစ်ဝ" },
+      { id: "003", kanji: "田", meaning: "လယ်ကွင်း", onyomi: "デン", kunyomi: "た", strokes: 5, example: "田んぼ (たんぼ) - စပါးခင်း" },
+      { id: "004", kanji: "日", meaning: "နေ့၊ နေ", onyomi: "ニチ၊ ジツ", kunyomi: "ひ၊ -び၊ -か", strokes: 4, example: "日曜日 (にちようび) - တနင်္ဂနွေနေ့" },
+      { id: "005", kanji: "月", meaning: "လ", onyomi: "ゲツ၊ ガツ", kunyomi: "つき", strokes: 4, example: "月曜日 (げつようび) - တနင်္လာနေ့" },
+      { id: "006", kanji: "火", meaning: "မီး", onyomi: "カ", kunyomi: "ひ", strokes: 4, example: "火曜日 (かようび) - အင်္ဂါနေ့" },
+      { id: "007", kanji: "水", meaning: "ရေ", onyomi: "スイ", kunyomi: "みず", strokes: 4, example: "水曜日 (すいようび) - ဗုဒ္ဓဟူးနေ့" },
+      { id: "008", kanji: "木", meaning: "သစ်ပင်", onyomi: "モク၊ ボク", kunyomi: "き", strokes: 4, example: "木曜日 (もくようび) - ကြာသပတေးနေ့" },
+      { id: "009", kanji: "金", meaning: "ရွှေ၊ ငွေ", onyomi: "キン၊ コン", kunyomi: "かね", strokes: 8, example: "金曜日 (きんようび) - သောကြာနေ့" },
+      { id: "010", kanji: "土", meaning: "မြေကြီး", onyomi: "ド၊ ト", kunyomi: "つち", strokes: 3, example: "土曜日 (どようび) - စနေနေ့" },
+
+      // Lesson 2 (011 - 020)
+      { id: "011", kanji: "一", meaning: "တစ်", onyomi: "イチ၊ イツ", kunyomi: "ひと-つ", strokes: 1, example: "一つ (ひとつ) - တစ်ခု" },
+      { id: "012", kanji: "二", meaning: "နှစ်", onyomi: "ニ (ni)", kunyomi: "ふた-つ", strokes: 2, example: "二つ (ふたつ) - နှစ်ခု" },
+      { id: "013", kanji: "三", meaning: "သုံး", onyomi: "サン (san)", kunyomi: "みっ-つ", strokes: 3, example: "三つ (みっつ) - သုံးခု" },
+      { id: "014", kanji: "四", meaning: "လေး", onyomi: "シ", kunyomi: "よん၊ よっ-つ", strokes: 5, example: "四月 (しがつ) - ဧပြီလ" },
+      { id: "015", kanji: "五", meaning: "ငါး", onyomi: "ゴ", kunyomi: "いつ-つ", strokes: 4, example: "五円 (ごえん) - ၅ ယန်း" },
+      { id: "016", kanji: "六", meaning: "ခြောက်", onyomi: "ロク", kunyomi: "むっ-つ", strokes: 4, example: "六月 (ろくがつ) - ဇွန်လ" },
+      { id: "017", kanji: "七", meaning: "ခုနစ်", onyomi: "シチ", kunyomi: "なな-つ", strokes: 2, example: "七月 (しちがつ) - ဇူလိုင်လ" },
+      { id: "018", kanji: "八", meaning: "ရှစ်", onyomi: "ハチ", kunyomi: "やっ-つ", strokes: 2, example: "八百屋 (やおや) - ဟင်းသီးဟင်းရွက်ဆိုင်" },
+      { id: "019", kanji: "九", meaning: "ကိုး", onyomi: "キュウ၊ ク", kunyomi: "ここの-つ", strokes: 2, example: "九月 (くがつ) - စက်တင်ဘာလ" },
+      { id: "020", kanji: "十", meaning: "တစ်ဆယ်", onyomi: "ジュウ", kunyomi: "とお", strokes: 2, example: "十月 (じゅうがつ) - အောက်တိုဘာလ" },
+
+      // Lesson 3 (021 - 030)
+      { id: "021", kanji: "百", meaning: "တစ်ရာ", onyomi: "ヒャク", kunyomi: "-", strokes: 6, example: "三百 (さんびゃく) - ၃၀၀" },
+      { id: "022", kanji: "千", meaning: "တစ်ထောင်", onyomi: "セン", kunyomi: "ち", strokes: 3, example: "三千 (さんぜん) - ၃၀၀၀" },
+      { id: "023", kanji: "万", meaning: "တစ်သောင်း", onyomi: "マン၊ バン", kunyomi: "-", strokes: 3, example: "一万円 (いちまんえん) - ၁၀၀၀၀ ယန်း" },
+      { id: "024", kanji: "円", meaning: "ယန်းငွေ၊ အဝိုင်း", onyomi: "エン", kunyomi: "まる-い", strokes: 4, example: "四万円 (よんまんえん) - ၄၀၀၀၀ ယန်း" },
+      { id: "025", kanji: "年", meaning: "နှစ်", onyomi: "ネン", kunyomi: "とし", strokes: 6, example: "来年 (らいねん) - နောက်နှစ်" },
+      { id: "026", kanji: "上", meaning: "အပေါ်", onyomi: "ジョウ", kunyomi: "うえ၊ あ-がる", strokes: 3, example: "上着 (うわぎ) - အပေါ်ဝတ်အင်္ကျီ" },
+      { id: "027", kanji: "下", meaning: "အောက်", onyomi: "カ၊ ゲ", kunyomi: "した၊ さ-がる", strokes: 3, example: "地下鉄 (ちかてつ) - မြေအောက်ရထား" },
+      { id: "028", kanji: "中", meaning: "အထဲ၊ အလယ်", onyomi: "チュウ", kunyomi: "なか", strokes: 4, example: "一日中 (いちにちじゅう) - တစ်နေ့လုံး" },
+      { id: "029", kanji: "半", meaning: "တစ်ဝက်", onyomi: "ハン", kunyomi: "なか-ば", strokes: 5, example: "半分 (はんぶん) - တစ်ဝက်" },
+      { id: "030", kanji: "分", meaning: "မိနစ်၊ ခွဲဝေသည်", onyomi: "フン၊ ブン", kunyomi: "わ-ける၊ わ-かる", strokes: 4, example: "十分 (じゅっぷん) - ၁၀ မိနစ်" },
+
+      // Lesson 4 (031 - 040)
+      { id: "031", kanji: "人", meaning: "လူ", onyomi: "ジン၊ ニン", kunyomi: "ひと", strokes: 2, example: "日本人 (にほんじん) - ဂျပန်လူမျိုး" },
+      { id: "032", kanji: "子", meaning: "ကလေး", onyomi: "シ၊ ス", kunyomi: "こ", strokes: 3, example: "子ども (こども) - ကလေး" },
+      { id: "033", kanji: "女", meaning: "မိန်းမ", onyomi: "ジョ၊ ニョ", kunyomi: "おんな", strokes: 3, example: "女の子 (おんなのこ) - မိန်းကလေး" },
+      { id: "034", kanji: "男", meaning: "ယောက်ျား", onyomi: "ダン၊ ナン", kunyomi: "おとこ", strokes: 7, example: "男の子 (おとこのこ) - ယောက်ျားလေး" },
+      { id: "035", kanji: "目", meaning: "မျက်လုံး", onyomi: "モク", kunyomi: "め", strokes: 5, example: "目薬 (めぐすり) - မျက်စဉ်းဆေး" },
+      { id: "036", kanji: "口", meaning: "ပါးစပ်၊ အပေါက်", onyomi: "コウ၊ ク", kunyomi: "くち", strokes: 3, example: "入口 (いりぐち) - ဝင်ပေါက်" },
+      { id: "037", kanji: "耳", meaning: "နားရွက်", onyomi: "ジ", kunyomi: "みみ", strokes: 6, example: "耳鼻科 (じびか) - နားနှာခေါင်းလည်ချောင်းဆေးခန်း" },
+      { id: "038", kanji: "手", meaning: "လက်", onyomi: "シュ", kunyomi: "て", strokes: 4, example: "手紙 (てがみ) - စာ (ပေးစာ)" },
+      { id: "039", kanji: "足", meaning: "ခြေထောက်၊ လုံလောက်သည်", onyomi: "ソク", kunyomi: "あし၊ た-りる", strokes: 7, example: "遠足 (えんそく) - လေ့လာရေးခရီး" },
+      { id: "040", kanji: "力", meaning: "အား၊ ခွန်အား", onyomi: "リョク၊ リキ", kunyomi: "ちから", strokes: 2, example: "体力 (たいりょく) - ကိုယ်ကာယခွန်အား" },
+
+      // Lesson 5 (041 - 050)
+      { id: "041", kanji: "父", meaning: "အဖေ", onyomi: "フ", kunyomi: "ちち", strokes: 4, example: "お父さん (おとうさん) - ဖေဖေ" },
+      { id: "042", kanji: "母", meaning: "အမေ", onyomi: "ボ", kunyomi: "はは", strokes: 5, example: "お母さん (おかあさん) - မေမေ" },
+      { id: "043", kanji: "先", meaning: "အရင်၊ ရှေ့", onyomi: "セン", kunyomi: "さき", strokes: 6, example: "先生 (せんせい) - ဆရာ" },
+      { id: "044", kanji: "生", meaning: "မွေးဖွားသည်၊ အသက်", onyomi: "セイ၊ ショウ", kunyomi: "う-まれる၊ い-きる", strokes: 5, example: "生活 (せいかつ) - နေထိုင်မှုဘဝ" },
+      { id: "045", kanji: "学", meaning: "လေ့လာသင်ယူသည်", onyomi: "ガク", kunyomi: "まな-ぶ", strokes: 8, example: "学生 (がくせい) - ကျောင်းသား" },
+      { id: "046", kanji: "校", meaning: "ကျောင်း", onyomi: "コウ", kunyomi: "-", strokes: 10, example: "学校 (がっこう) - စာသင်ကျောင်း" },
+      { id: "047", kanji: "友", meaning: "သူငယ်ချင်း", onyomi: "ユウ", kunyomi: "とも", strokes: 4, example: "友だち (ともだち) - သူငယ်ချင်း" },
+      { id: "048", kanji: "本", meaning: "စာအုပ်၊ အရင်းအမြစ်", onyomi: "ホン", kunyomi: "もと", strokes: 5, example: "本屋 (ほんや) - စာအုပ်ဆိုင်" },
+      { id: "049", kanji: "毎", meaning: "တိုင်း", onyomi: "マイ", kunyomi: "-", strokes: 6, example: "毎日 (まいにち) - နေ့တိုင်း" },
+      { id: "050", kanji: "何", meaning: "ဘာလဲ", onyomi: "カ", kunyomi: "なに၊ なん", strokes: 7, example: "何時 (なんじ) - ဘယ်နှစ်နာရီလဲ" },
+
+      // Lesson 6 (051 - 060)
+      { id: "051", kanji: "前", meaning: "အရှေ့၊ မတိုင်မီ", onyomi: "ゼン", kunyomi: "まえ", strokes: 9, example: "三日前 (みっかまえ) - လွန်ခဲ့သော ၃ ရက်" },
+      { id: "052", kanji: "後", meaning: "အနောက်၊ ပြီးနောက်", onyomi: "ゴ၊ コウ", kunyomi: "うし-ろ၊ あと", strokes: 9, example: "後ろ (うしろ) - အနောက်ဘက်" },
+      { id: "053", kanji: "外", meaning: "အပြင်", onyomi: "ガイ၊ ゲ", kunyomi: "そと", strokes: 5, example: "外国 (がいこく) - နိုင်ငံခြား" },
+      { id: "054", kanji: "左", meaning: "ဘယ်ဘက်", onyomi: "サ", kunyomi: "ひだり", strokes: 5, example: "左手 (ひだりて) - ဘယ်ဘက်လက်" },
+      { id: "055", kanji: "右", meaning: "ညာဘက်", onyomi: "ウ၊ ユウ", kunyomi: "みぎ", strokes: 5, example: "右手 (みぎて) - ညာဘက်လက်" },
+      { id: "056", kanji: "東", meaning: "အရှေ့အရပ်", onyomi: "トウ", kunyomi: "ひがし", strokes: 8, example: "東京 (とうきょう) - တိုကျိုမြို့" },
+      { id: "057", kanji: "西", meaning: "အနောက်အရပ်", onyomi: "セイ၊ サイ", kunyomi: "にし", strokes: 6, example: "西口 (にしぐち) - အနောက်ဘက်ထွက်ပေါက်" },
+      { id: "058", kanji: "南", meaning: "တောင်အရပ်", onyomi: "ナン", kunyomi: "みなみ", strokes: 9, example: "南口 (みなみぐち) - တောင်ဘက်ထွက်ပေါက်" },
+      { id: "059", kanji: "北", meaning: "မြောက်အရပ်", onyomi: "ホク", kunyomi: "きた", strokes: 5, example: "北海道 (ほっかいどう) - ဟော့ကိုင်းဒိုး" },
+      { id: "060", kanji: "名", meaning: "နာမည်", onyomi: "メイ၊ ミョウ", kunyomi: "な", strokes: 6, example: "名前 (なまえ) - နာမည်" },
+
+      // Lesson 7 (061 - 070)
+      { id: "061", kanji: "牛", meaning: "နွား", onyomi: "ギュウ", kunyomi: "うし", strokes: 4, example: "牛乳 (ぎゅうにゅう) - နွားနို့" },
+      { id: "062", kanji: "馬", meaning: "မြင်း", onyomi: "バ", kunyomi: "うま", strokes: 10, example: "馬車 (ばしゃ) - မြင်းရထား" },
+      { id: "063", kanji: "魚", meaning: "ငါး", onyomi: "ギョ", kunyomi: "さかな", strokes: 11, example: "金魚 (きんぎょ) - ရွှေငါး" },
+      { id: "064", kanji: "貝", meaning: "ခရု၊ ကမာ", onyomi: "バイ", kunyomi: "かい", strokes: 7, example: "貝がら (かいがら) - ခရုခွံ" },
+      { id: "065", kanji: "雨", meaning: "မိုး", onyomi: "ウ", kunyomi: "あめ", strokes: 8, example: "大雨 (おおあめ) - မိုးသည်းထန်ခြင်း" },
+      { id: "066", kanji: "天", meaning: "ကောင်းကင်", onyomi: "テン", kunyomi: "あめ၊ あま", strokes: 4, example: "天気 (てんき) - ရာသီဥတု" },
+      { id: "067", kanji: "気", meaning: "စိတ်၊ လေထု", onyomi: "キ၊ ケ", kunyomi: "-", strokes: 6, example: "人気 (にんき) - လူကြိုက်များခြင်း" },
+      { id: "068", kanji: "車", meaning: "ကား၊ ယာဉ်", onyomi: "シャ", kunyomi: "くるま", strokes: 7, example: "電車 (でんしゃ) - လျှပ်စစ်ရထား" },
+      { id: "069", kanji: "門", meaning: "ဂိတ်တံခါး", onyomi: "モン", kunyomi: "もん", strokes: 8, example: "正門 (せいもん) - ပင်မဂိတ်ပေါက်" },
+      { id: "070", kanji: "午", meaning: "မွန်းတည့်", onyomi: "ゴ", kunyomi: "ひる", strokes: 4, example: "午前 / 午後 (ごぜん / ごご) - မနက် / ညနေ" },
+
+      // Lesson 8 (071 - 080)
+      { id: "071", kanji: "大", meaning: "ကြီးသော", onyomi: "ダイ၊ タイ", kunyomi: "おお-きい", strokes: 3, example: "大学 (だいがく) - တက္ကသိုလ်" },
+      { id: "072", kanji: "小", meaning: "သေးသော", onyomi: "ショウ", kunyomi: "ちい-さい", strokes: 3, example: "小学校 (しょうがっこう) - မူလတန်းကျောင်း" },
+      { id: "073", kanji: "高", meaning: "မြင့်သော၊ ဈေးကြီးသော", onyomi: "コウ", kunyomi: "たか-い", strokes: 10, example: "高校生 (こうこうせい) - အထက်တန်းကျောင်းသား" },
+      { id: "074", kanji: "安", meaning: "ဈေးပေါသော၊ စိတ်ချရသော", onyomi: "アン", kunyomi: "やす-い", strokes: 6, example: "安全 (あんぜん) - လုံခြုံဘေးကင်းခြင်း" },
+      { id: "075", kanji: "新", meaning: "အသစ်", onyomi: "シン", kunyomi: "あたら-しい", strokes: 13, example: "新聞 (しんぶん) - သတင်းစာ" },
+      { id: "076", kanji: "古", meaning: "အဟောင်း", onyomi: "コ", kunyomi: "ふる-い", strokes: 5, example: "中古車 (ちゅうこしゃ) - တစ်ပတ်ရစ်ကား" },
+      { id: "077", kanji: "長", meaning: "ရှည်သော၊ အကြီးအကဲ", onyomi: "チョウ", kunyomi: "なが-い", strokes: 8, example: "社長 (しゃちょう) - ကုမ္ပဏီဥက္ကဋ္ဌ" },
+      { id: "078", kanji: "多", meaning: "များသော", onyomi: "タ", kunyomi: "おお-い", strokes: 6, example: "多少 (たしょう) - အနည်းအများ" },
+      { id: "079", kanji: "少", meaning: "နည်းသော", onyomi: "ショウ", kunyomi: "すく-ない၊ すこ-し", strokes: 4, example: "少し (すこし) - နည်းနည်း" },
+      { id: "080", kanji: "早", meaning: "စောသော", onyomi: "ソウ", kunyomi: "はや-い", strokes: 6, example: "早朝 (そうちょう) - မနက်စောစော" },
+
+      // Lesson 9 (081 - 090)
+      { id: "081", kanji: "行", meaning: "သွားသည်", onyomi: "コウ၊ ギョウ", kunyomi: "い-く၊ おこな-う", strokes: 6, example: "銀行 (ぎんこう) - ဘဏ်" },
+      { id: "082", kanji: "来", meaning: "လာသည်", onyomi: "ライ", kunyomi: "く-る", strokes: 7, example: "来週 (らいしゅう) - နောက်အပတ်" },
+      { id: "083", kanji: "食", meaning: "စားသည်", onyomi: "ショク", kunyomi: "た-べる", strokes: 9, example: "食堂 (しょくどう) - ထမင်းစားဆောင်" },
+      { id: "084", kanji: "見", meaning: "ကြည့်သည်၊ မြင်သည်", onyomi: "ケン", kunyomi: "み-る", strokes: 7, example: "見学する (けんがくする) - လေ့လာကြည့်ရှုသည်" },
+      { id: "085", kanji: "入", meaning: "ဝင်သည်၊ ထည့်သည်", onyomi: "ニュウ", kunyomi: "はい-る၊ い-れる", strokes: 2, example: "入学する (にゅうがくする) - ကျောင်းဝင်သည်" },
+      { id: "086", kanji: "出", meaning: "ထွက်သည်၊ ထုတ်သည်", onyomi: "シュツ", kunyomi: "で-る၊ だ-す", strokes: 5, example: "出口 (でぐち) - ထွက်ပေါက်" },
+      { id: "087", kanji: "立", meaning: "မတ်တပ်ရပ်သည်", onyomi: "リツ", kunyomi: "た-つ", strokes: 5, example: "国立大学 (こくりつだいがく) - အမျိုးသားတက္ကသိုလ်" },
+      { id: "088", kanji: "書", meaning: "ရေးသည်", onyomi: "ショ", kunyomi: "か-く", strokes: 10, example: "辞書 (じしょ) - အဘိဓာန်" },
+      { id: "089", kanji: "言", meaning: "ပြောသည်", onyomi: "ゲン၊ ゴン", kunyomi: "い-う", strokes: 7, example: "言語 (げんご) - ဘာသာစကား" },
+      { id: "090", kanji: "飲", meaning: "သောက်သည်", onyomi: "イン", kunyomi: "の-む", strokes: 12, example: "飲み物 (のみもの) - သောက်စရာ" },
+
+      // Lesson 10 (091 - 100)
+      { id: "091", kanji: "話", meaning: "စကားပြောသည်", onyomi: "ワ", kunyomi: "はな-す၊ はなし", strokes: 13, example: "電話 (でんわ) - တယ်လီဖုန်း" },
+      { id: "092", kanji: "読", meaning: "ဖတ်သည်", onyomi: "ドク", kunyomi: "よ-む", strokes: 14, example: "読書 (どくしょ) - စာဖတ်ခြင်း" },
+      { id: "093", kanji: "語", meaning: "ဘာသာစကား", onyomi: "ゴ", kunyomi: "かた-る", strokes: 14, example: "日本語 (にほんご) - ဂျပန်ဘာသာစကား" },
+      { id: "094", kanji: "間", meaning: "အကြား၊ ကာလ", onyomi: "カン", kunyomi: "あいだ", strokes: 12, example: "時間 (じかん) - အချိန်" },
+      { id: "095", kanji: "聞", meaning: "နားထောင်သည်၊ မေးသည်", onyomi: "ブン", kunyomi: "き-く", strokes: 14, example: "新聞 (しんぶん) - သတင်းစာ" },
+      { id: "096", kanji: "買", meaning: "ဝယ်သည်", onyomi: "バイ", kunyomi: "か-う", strokes: 12, example: "買い物 (かいもの) - ဈေးဝယ်ထွက်ခြင်း" },
+      { id: "097", kanji: "休", meaning: "အနားယူသည်", onyomi: "キュウ", kunyomi: "やす-む", strokes: 6, example: "夏休み (なつやすみ) - နွေရာသီကျောင်းပိတ်ရက်" },
+      { id: "098", kanji: "時", meaning: "အချိန်၊ နာရီ", onyomi: "ジ", kunyomi: "とき", strokes: 10, example: "時計 (とけい) - နာရီ" },
+      { id: "099", kanji: "週", meaning: "ရက်သတ္တပတ်", onyomi: "シュウ", kunyomi: "-", strokes: 11, example: "一週間 (いっしゅうかん) - တစ်ပတ်" },
+      { id: "100", kanji: "道", meaning: "လမ်း", onyomi: "ドウ", kunyomi: "みち", strokes: 12, example: "水道 (すいどう) - ရေပိုက်လိုင်း" },
+
+      // Lesson 11 (101 - 110)
+      { id: "101", kanji: "今", meaning: "ယခု", onyomi: "コン", kunyomi: "いま", strokes: 4, example: "今日 (きょう) - ဒီနေ့" },
+      { id: "102", kanji: "会", meaning: "တွေ့ဆုံသည်", onyomi: "カイ", kunyomi: "あ-う", strokes: 6, example: "会議 (かいぎ) - အစည်းအဝေး" },
+      { id: "103", kanji: "社", meaning: "ကုမ္ပဏီ၊ နတ်ကွန်း", onyomi: "シャ၊ ジャ", kunyomi: "やしろ", strokes: 7, example: "会社 (かいしゃ) - ကုမ္ပဏီ" },
+      { id: "104", kanji: "店", meaning: "ဆိုင်", onyomi: "テン", kunyomi: "みせ", strokes: 8, example: "店員 (てんいん) - ဆိုင်ဝန်ထမ်း" },
+      { id: "105", kanji: "駅", meaning: "ဘူတာရုံ", onyomi: "エキ", kunyomi: "-", strokes: 14, example: "駅前 (えきまえ) - ဘူတာရှေ့" },
+      { id: "106", kanji: "花", meaning: "ပန်း", onyomi: "カ", kunyomi: "はな", strokes: 7, example: "花火 (はなび) - မီးရှူးမီးပန်း" },
+      { id: "107", kanji: "国", meaning: "နိုင်ငံ", onyomi: "コク၊ ゴク", kunyomi: "くに", strokes: 8, example: "外国 (がいこく) - နိုင်ငံခြား" },
+      { id: "108", kanji: "白", meaning: "အဖြူရောင်", onyomi: "ハク", kunyomi: "しろ-い", strokes: 5, example: "白い (しろい) - ဖြူသော" },
+      { id: "109", kanji: "空", meaning: "ကောင်းကင်၊ ဗလာ", onyomi: "クウ", kunyomi: "そら", strokes: 8, example: "空港 (くうこう) - လေဆိပ်" },
+      { id: "110", kanji: "電", meaning: "လျှပ်စစ်", onyomi: "デン", kunyomi: "-", strokes: 13, example: "電話 (でんわ) - တယ်လီဖုန်း" }
+    ];
+
+    document.getElementById("uploadBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("uploadBtn");
+      const status = document.getElementById("status");
+      btn.disabled = true;
+      status.textContent = "Firestore ထဲသို့ ၁ မှ ၁၁၀ အထိ တင်နေပါသည်...";
+
+      try {
+        const batch = writeBatch(db);
+        n5KanjiData.forEach((item) => {
+          const docRef = doc(db, "kanji_n5", item.id);
+          batch.set(docRef, item);
+        });
+
+        await batch.commit();
+        status.textContent = `အောင်မြင်ပါသည်! စာအုပ်အစဉ်လိုက် ခန်းဂျိ စုစုပေါင်း ${n5KanjiData.length} လုံး တင်ပြီးပါပြီ။`;
+      } catch (err) {
+        status.textContent = "အမှားဖြစ်နေပါသည်: " + err.message;
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
