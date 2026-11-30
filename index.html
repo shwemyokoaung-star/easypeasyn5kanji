@@ -220,7 +220,6 @@
     font-size: 14px; font-weight: 600;
   }
 
-  /* Tanuki Mascot Companion */
   .tanuki-buddy {
     position: fixed; right: 14px; bottom: 14px; z-index: 95;
     display: flex; align-items: flex-end; gap: 10px; max-width: calc(100vw - 28px);
@@ -405,7 +404,7 @@
   </div>
 
   <div id="unitsContainer">
-    <div class="loading-box">⏳ Firestore မှ ခန်းဂျိ ၁၀၀ လုံးကို ဆွဲယူနေပါသည်...</div>
+    <div class="loading-box">⏳ Firestore မှ ခန်းဂျိစာရင်းကို ဆွဲယူနေပါသည်...</div>
   </div>
 </div>
 
@@ -468,7 +467,6 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const provider = new GoogleAuthProvider();
 
-// Tanuki Mascot Helper
 const TANUKI_QUOTES = {
   idle: [
     "こんにちは! ဒီနေ့လည်း ခန်းဂျိလေးတွေ အတူတူ ကျက်ကြရအောင်နော်! 💪",
@@ -503,50 +501,32 @@ function tanukiSay(categoryOrText) {
 }
 
 document.getElementById("tanukiBubble").addEventListener("click", () => tanukiSay("idle"));
-document.getElementById("tanukiAvatar").addEventListener("click", () => {
-  const bubble = document.getElementById("tanukiBubble");
-  if (bubble.classList.contains("hidden")) {
-    tanukiSay("idle");
-  } else {
-    tanukiSay("idle");
-  }
-});
+document.getElementById("tanukiAvatar").addEventListener("click", () => tanukiSay("idle"));
 
 const READ_TARGET = 50;
 const WRITE_TARGET = 50;
 const TOTAL_TARGET = READ_TARGET + WRITE_TARGET;
-const KANJI_CACHE_KEY = "jlpt_n5_firestore_kanji_v2";
+const KANJI_CACHE_KEY = "jlpt_n5_firestore_kanji_v3";
 
-// 二 (ni) နှင့် 三 (san) အသံထွက်များ အမြဲမှန်ကန်စေရန် Fix Map
 const KANJI_OVERRIDES = {
   "二": { onyomi: "ニ (ni)", kunyomi: "ふた-つ (futatsu)", speech: "に" },
   "三": { onyomi: "サン (san)", kunyomi: "みっ-つ (mittsu)", speech: "さん" }
 };
 
-const UNIT_TITLES = [
-  "Numbers & Currency (၁ မှ ၁၀,၀၀၀ နှင့် ယန်းငွေ)",
-  "Days of the Week & Elements (နေ့ရက်နှင့် သဘာဝဓာတ်များ)",
-  "Time & Calendar (အချိန်နှင့် ပြက္ခဒိန်)",
-  "Time Expressions & Directions (အချိန်အခါနှင့် အရပ်မျက်နှာများ)",
-  "Directions, People & Family (အရပ်လေးမျက်နှာနှင့် မိသားစု)",
-  "Family, Friends & Body Parts (မိသားစု၊ သူငယ်ချင်းနှင့် ခန္ဓာကိုယ်)",
-  "Body, Nature & Weather (ခန္ဓာကိုယ်၊ သဘာဝနှင့် ရာသီဥတု)",
-  "Transport, Places & School (သယ်ယူပို့ဆောင်ရေး၊ နေရာနှင့် ကျောင်း)",
-  "School, Language & Adjectives (ကျောင်း၊ ဘာသာစကားနှင့် နာမဝိသေသန)",
-  "Adjectives & Daily Verbs (နာမဝိသေသနနှင့် နေ့စဉ်သုံးကြိယာများ)"
-];
-
 let UNITS = [];
 
 function buildUnitsFromFirestoreDocs(rawDocs) {
+  // ID (001 -> 110) အစဉ်အတိုင်း စီပြီး ၁၀ လုံးတစ်ခန်း (အခန်း ၁၊ အခန်း ၂...) ခွဲမည်
   const sorted = [...rawDocs].sort((a, b) => Number(a.id) - Number(b.id));
   const chunked = [];
   for (let i = 0; i < sorted.length; i += 10) {
     const slice = sorted.slice(i, i + 10);
     const unitIndex = Math.floor(i / 10);
+    const startNum = i + 1;
+    const endNum = i + slice.length;
     chunked.push({
       id: `u${unitIndex + 1}`,
-      title: UNIT_TITLES[unitIndex] || `JLPT N5 Kanji Set ${unitIndex + 1}`,
+      title: `အခန်း ${unitIndex + 1} (ခန်းဂျိ ${startNum} – ${endNum})`,
       kanji: slice.map(item => {
         const fix = KANJI_OVERRIDES[item.kanji];
         return {
@@ -779,7 +759,7 @@ function render() {
     unitEl.innerHTML = `
       <div class="unit-head">
         <div>
-          <div class="unit-tag">UNIT ${idx + 1} • ${unitMastered} / ${unit.kanji.length} Mastered</div>
+          <div class="unit-tag">CHAPTER ${idx + 1} • ${unitMastered} / ${unit.kanji.length} Mastered</div>
           <h3 class="unit-title">${unit.title}</h3>
         </div>
       </div>
