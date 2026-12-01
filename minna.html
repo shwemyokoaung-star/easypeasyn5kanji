@@ -167,12 +167,15 @@ body[data-theme="light"] {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
   }
   .sub-opt:hover { background: rgba(34, 211, 238, 0.22); }
-  .grammar-note {
+.grammar-note {
     margin-top: 10px; padding: 10px 13px; border-radius: 9px;
-    background: var(--warn-dim); border: 1px solid rgba(251, 191, 36, 0.35);
-    font-size: 13.5px; line-height: 1.65; color: #fef3c7;
+    background: var(--warn-dim); border: 1px solid rgba(245, 158, 11, 0.4);
+    font-size: 13.5px; line-height: 1.75; color: var(--text);
   }
-  .grammar-note strong { color: var(--warn); }
+  .grammar-note strong { color: #d97706; }
+  body[data-theme="futuristic"] .grammar-note strong,
+  body[data-theme="sakura"] .grammar-note strong,
+  body[data-theme="forest"] .grammar-note strong { color: var(--warn); }
 
   .visual-cue {
     display: flex; align-items: center; gap: 12px;
@@ -2090,7 +2093,7 @@ function renderMain() {
           ${item.suffix ? `<span class="sub-part">${toRuby(item.suffix)}</span>` : ""}
         </div>
         <div class="grammar-note">
-          <strong>💡 ဘာကြောင့် ဒီလိုသုံးရသလဲ：</strong> ${item.explain}
+          <strong>💡 ဘာကြောင့် ဒီလိုသုံးရသလဲ：</strong> ${toRuby(item.explain)}
         </div>
       </div>
     `).join("");
