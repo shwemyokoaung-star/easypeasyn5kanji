@@ -1926,18 +1926,7 @@ function renderSidebar() {
     item.onclick = () => {
       currentLessonNum = lesson.num;
       quizSelections = {};
-      const TANUKI_QUOTES = [
-  "こんにちは! ဒီနေ့လည်း Minna no Nihongo အတူတူ လေ့လာကြရအောင်! 💪",
-  "文型 နဲ့ 例文 တွေကို အသံထွက်နားထောင်ပြီး လိုက်ဖတ်ကြည့်ပါဦး! 🔊",
-  "問題 မှာ အကုန်မှန်အောင် ကြိုးစားထားနော် — がんばって! 🔥",
-  "စာကြောင်းတိုင်းကို အသံထွက် လေ့ကျင့်ရင် စကားပြော ပိုသွက်လာမှာပါ! ✨"
-];
-function tanukiSay(msg) {
-  const el = document.getElementById("tanukiMsg");
-  if (el) el.textContent = msg || TANUKI_QUOTES[Math.floor(Math.random() * TANUKI_QUOTES.length)];
-}
-document.getElementById("tanukiBubble").onclick = () => tanukiSay();
-document.getElementById("tanukiAvatar").onclick = () => tanukiSay();
+      
       renderAll();
     };
     listEl.appendChild(item);
@@ -2089,7 +2078,6 @@ if (currentTab === "renshuB") {
         document.getElementById(`ans_b_${btn.dataset.idx}`).classList.toggle("open");
       };
     });
-  }
 
   if (currentTab === "renshuC") {
     body.innerHTML = lesson.renshuC.map((item) => `
@@ -2140,7 +2128,7 @@ if (currentTab === "renshuB") {
         renderAll();
       };
       return;
-    
+    }
 
     const readingHtml = lesson.readingPassage ? `
       <div class="reading-box">
@@ -2227,7 +2215,18 @@ if (currentTab === "renshuB") {
     btn.onclick = () => speakJP(btn.dataset.say);
   });
 }
-
+const TANUKI_QUOTES = [
+  "こんにちは! ဒီနေ့လည်း Minna no Nihongo အတူတူ လေ့လာကြရအောင်! 💪",
+  "文型 နဲ့ 例文 တွေကို အသံထွက်နားထောင်ပြီး လိုက်ဖတ်ကြည့်ပါဦး! 🔊",
+  "問題 မှာ အမှတ်ပြည့် ရအောင် ကြိုးစားထားနော် — がんばって! 🔥",
+  "စာကြောင်းတိုင်းကို အသံထွက် လေ့ကျင့်ရင် စကားပြော ပိုသွက်လာမှာပါ! ✨"
+];
+function tanukiSay(msg) {
+  const el = document.getElementById("tanukiMsg");
+  if (el) el.textContent = msg || TANUKI_QUOTES[Math.floor(Math.random() * TANUKI_QUOTES.length)];
+}
+document.getElementById("tanukiBubble").onclick = () => tanukiSay();
+document.getElementById("tanukiAvatar").onclick = () => tanukiSay();
 function renderAll() {
   renderSidebar();
   renderMain();
