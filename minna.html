@@ -24,7 +24,30 @@
     --muted: #93a8cb;
     --border: rgba(56, 189, 248, 0.25);
   }
-
+body[data-theme="futuristic"] {
+  --bg: #070d19; --bg-grad: radial-gradient(circle at 20% 0%, #13284c 0%, #091326 50%, #050914 100%);
+  --card: rgba(16, 28, 50, 0.90); --tile: rgba(24, 41, 72, 0.80); --tile-dark: rgba(9, 17, 34, 0.88);
+  --primary: #22d3ee; --primary-dim: rgba(34, 211, 238, 0.15); --accent: #a855f7;
+  --text: #f0f7ff; --muted: #93a8cb; --border: rgba(56, 189, 248, 0.25);
+}
+body[data-theme="sakura"] {
+  --bg: #1c1018; --bg-grad: radial-gradient(circle at 20% 0%, #3d1c30 0%, #24111d 55%, #140810 100%);
+  --card: rgba(45, 22, 36, 0.90); --tile: rgba(65, 32, 52, 0.80); --tile-dark: rgba(28, 12, 22, 0.88);
+  --primary: #f472b6; --primary-dim: rgba(244, 114, 182, 0.16); --accent: #fb7185;
+  --text: #fdf2f8; --muted: #d8b4c8; --border: rgba(244, 114, 182, 0.28);
+}
+body[data-theme="forest"] {
+  --bg: #081712; --bg-grad: radial-gradient(circle at 20% 0%, #11382b 0%, #0a2119 55%, #05110d 100%);
+  --card: rgba(14, 38, 30, 0.90); --tile: rgba(20, 54, 42, 0.80); --tile-dark: rgba(8, 22, 17, 0.88);
+  --primary: #34d399; --primary-dim: rgba(52, 211, 153, 0.16); --accent: #a3e635;
+  --text: #ecfdf5; --muted: #99c7b5; --border: rgba(52, 211, 153, 0.28);
+}
+body[data-theme="light"] {
+  --bg: #f1f5f9; --bg-grad: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+  --card: rgba(255, 255, 255, 0.95); --tile: #f8fafc; --tile-dark: #e2e8f0;
+  --primary: #0284c7; --primary-dim: rgba(2, 132, 199, 0.12); --accent: #7c3aed;
+  --text: #0f172a; --muted: #475569; --border: rgba(15, 23, 42, 0.15);
+}
   * { box-sizing: border-box; font-family: 'Yu Gothic UI', 'Hiragino Kaku Gothic ProN', 'Meiryo', 'Segoe UI', sans-serif; }
   body {
     margin: 0; padding: 0; background: var(--bg); background-image: var(--bg-grad);
@@ -241,6 +264,13 @@
     <a href="minna.html" style="padding:6px 12px;border-radius:7px;background:var(--primary);color:#06101f;font-weight:700;font-size:12.5px;text-decoration:none;">📘 Minna N5</a>
   </div>
   <div class="voice-bar">
+    <span style="background:var(--primary-dim);border:1px solid var(--border);padding:5px 10px;border-radius:8px;font-weight:700;color:var(--primary);">⭐ <span id="sharedXpDisplay">0</span> XP</span>
+<div style="display:flex;gap:4px;">
+  <button class="m-theme-btn" data-t="futuristic" title="Futuristic">🌌</button>
+  <button class="m-theme-btn" data-t="sakura" title="Sakura">🌸</button>
+  <button class="m-theme-btn" data-t="forest" title="Forest">🌲</button>
+  <button class="m-theme-btn" data-t="light" title="Light">☀️</button>
+</div>
     <button id="toggleFuriBtn" class="btn-furi-on">あ ふりがな: ON</button>
     <span>🇯🇵 音声:</span>
     <select id="voiceSelect"><option value="">Loading Japanese Voices...</option></select>
@@ -2242,7 +2272,31 @@ document.getElementById("resetProgressBtn").onclick = () => {
     renderAll();
   }
 };
+const SHARED_KEY = "jlpt_n5_kanji_state_v3";
+function syncSharedThemeAndXP() {
+  let shared = {};
+  try { shared = JSON.parse(localStorage.getItem(SHARED_KEY)) || {}; } catch (e) {}
+  const activeTheme = shared.theme || "futuristic";
+  document.body.setAttribute("data-theme", activeTheme);
+  document.querySelectorAll(".m-theme-btn").forEach(b => {
+    b.style.borderColor = (b.dataset.t === activeTheme) ? "var(--primary)" : "var(--border)";
+  });
+  const minnaBonusXP = Object.values(progress.scores || {}).reduce((sum, s) => sum + (s >= 98 ? 50 : 0), 0);
+  const totalXP = (shared.xp || 0) + minnaBonusXP;
+  const xpEl = document.getElementById("sharedXpDisplay");
+  if (xpEl) xpEl.textContent = totalXP;
+}
 
+document.querySelectorAll(".m-theme-btn").forEach(btn => {
+  btn.onclick = () => {
+    let shared = {};
+    try { shared = JSON.parse(localStorage.getItem(SHARED_KEY)) || {}; } catch (e) {}
+    shared.theme = btn.dataset.t;
+    localStorage.setItem(SHARED_KEY, JSON.stringify(shared));
+    syncSharedThemeAndXP();
+  };
+});
+syncSharedThemeAndXP();
 renderAll();
 </script>
 </body>
