@@ -289,6 +289,8 @@ body[data-theme="light"] {
     <select id="voiceSelect"><option value="">Loading Japanese Voices...</option></select>
     <button id="testVoiceBtn" class="speak-btn">🔊 テスト</button>
     <button id="resetProgressBtn" style="color:var(--danger);">Reset</button>
+    <button id="minnaAuthBtn" style="background:var(--primary);color:#050914;border:none;font-weight:700;">Sign in with Google</button>
+    <span id="minnaSyncStatus" style="font-size:11.5px;color:var(--muted);">Local only</span>
   </div>
 </header>
 
@@ -310,7 +312,7 @@ body[data-theme="light"] {
     <img src="logo.png" alt="Tanuki Mascot" style="width:100%;height:100%;object-fit:cover;display:block;" />
   </div>
 </div>
-<script>
+<script type="module">
 // =========================================================
 // 1. FURIGANA RUBY FORMATTER & NATIVE JAPANESE TTS
 // =========================================================
@@ -2310,6 +2312,77 @@ document.querySelectorAll(".m-theme-btn").forEach(btn => {
   };
 });
 syncSharedThemeAndXP();
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// 👇 index.html ထဲက firebaseConfig အတိုင်း အစားထိုးထည့်ပါ
+const firebaseConfig = {
+  apiKey: "AIzaSyBbdHZCoElbnQWskSUMypSEHIAquGKnRE4",
+  authDomain: "jlpt-n5-hub.firebaseapp.com",
+  projectId: "jlpt-n5-hub",
+  storageBucket: "jlpt-n5-hub.firebasestorage.app",
+  messagingSenderId: "464919417926",
+  appId: "1:464919417926:web:e95c6cb3b8463cd966e647",
+  measurementId: "G-E4H31LKNEW"
+};
+
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const db = getFirestore(fbApp);
+const provider = new GoogleAuthProvider();
+let currentMinnaUser = null;
+
+async function syncMinnaToCloud() {
+  if (!currentMinnaUser) return;
+  const statusEl = document.getElementById("minnaSyncStatus");
+  if (statusEl) statusEl.textContent = "Saving...";
+  try {
+    await setDoc(doc(db, "users", currentMinnaUser.uid), { minnaScores: progress.scores }, { merge: true });
+    if (statusEl) statusEl.textContent = `☁️ Synced (${currentMinnaUser.email})`;
+  } catch (e) {
+    if (statusEl) statusEl.textContent = "⚠️ Sync error";
+  }
+}
+
+// saveProgress() ခေါ်တိုင်း Cloud ပါ တစ်ခါတည်း သိမ်းရန် ချိတ်ဆက်ခြင်း
+const origSaveProgress = saveProgress;
+saveProgress = function() {
+  origSaveProgress();
+  syncMinnaToCloud();
+};
+
+document.getElementById("minnaAuthBtn").onclick = async () => {
+  if (currentMinnaUser) {
+    await signOut(auth);
+  } else {
+    await signInWithPopup(auth, provider);
+  }
+};
+
+onAuthStateChanged(auth, async (user) => {
+  currentMinnaUser = user;
+  const btn = document.getElementById("minnaAuthBtn");
+  const statusEl = document.getElementById("minnaSyncStatus");
+  if (user) {
+    btn.textContent = "Sign out";
+    statusEl.textContent = "Loading cloud...";
+    const snap = await getDoc(doc(db, "users", user.uid));
+    if (snap.exists() && snap.data().minnaScores) {
+      const cloudScores = snap.data().minnaScores;
+      Object.keys(cloudScores).forEach(k => {
+        progress.scores[k] = Math.max(progress.scores[k] || 0, cloudScores[k]);
+      });
+      origSaveProgress();
+      renderAll();
+      if (typeof syncSharedThemeAndXP === "function") syncSharedThemeAndXP();
+    }
+    await syncMinnaToCloud();
+  } else {
+    btn.textContent = "Sign in with Google";
+    statusEl.textContent = "Local only";
+  }
+});
 renderAll();
 </script>
 </body>
