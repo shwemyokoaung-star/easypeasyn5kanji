@@ -1514,8 +1514,13 @@ function speakJukugo(txt) {
   const u = new SpeechSynthesisUtterance(txt);
   u.lang = "ja-JP";
   u.rate = 0.9;
+  const voices = window.speechSynthesis.getVoices();
+  const jpVoice = voices.find(v => v.lang === "ja-JP" || v.lang === "ja_JP")
+               || voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ja"));
+  if (jpVoice) u.voice = jpVoice;
   window.speechSynthesis.speak(u);
 }
+window.speechSynthesis && window.speechSynthesis.getVoices();
 
 // Inject Modal Styles & Container once
 (function initUnit12AndGrandReview() {
