@@ -1508,7 +1508,10 @@ const JUKUGO_UNIT12 = [
 ];
 
 // Helper: Speak Japanese
-function speakJukugo(txt) {
+window.speakJukugo = function(txt) {
+  if (typeof speakJapanese === "function") return speakJapanese(txt);
+  if (typeof speakJP === "function") return speakJP(txt);
+  if (typeof speak === "function") return speak(txt);
   if (!("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(txt);
@@ -1519,7 +1522,7 @@ function speakJukugo(txt) {
                || voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ja"));
   if (jpVoice) u.voice = jpVoice;
   window.speechSynthesis.speak(u);
-}
+};
 window.speechSynthesis && window.speechSynthesis.getVoices();
 
 // Inject Modal Styles & Container once
