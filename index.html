@@ -1441,6 +1441,417 @@ document.getElementById("resetBtn").addEventListener("click", async () => {
 
 applyTheme(state.theme);
 loadKanjiFromFirestore();
+  // =========================================================================
+// UNIT 12 (熟語 60 COMPOUND KANJI) & GRAND REVIEW (110 KANJI + 60 JUKUGO)
+// =========================================================================
+const JUKUGO_UNIT12 = [
+  { w: "男女", f: "男 + 女", r: "だんじょ", m: "ကျား-မ / ယောက်ျားနှင့်မိန်းမ", tip: "တစ်လုံးချင်းစီက Kun'yomi (おとこ・おんな) ဖြစ်ပေမယ့် ပေါင်းလိုက်ရင် On'yomi (だんじょ) ဖြစ်သွားပါတယ်။" },
+  { w: "父母", f: "父 + 母", r: "ふぼ", m: "မိဘနှစ်ပါး", tip: "ちち နဲ့ はは ပေါင်းလိုက်တဲ့အခါ ふぼ လို့ On'yomi ပြောင်းဖတ်ရပါတယ်။" },
+  { w: "親子", f: "親 + 子", r: "おやこ", m: "မိဘနှင့်သားသမီး", tip: "ဒီတွဲလုံးကတော့ Kun'yomi အသံထွက် (おや + こ) အတိုင်း ဆက်ဖတ်ရပါတယ်။" },
+  { w: "兄弟", f: "兄 + 弟", r: "きょうだい", m: "ညီအစ်ကိုမောင်နှမ", tip: "အစ်ကို (兄) နဲ့ ညီ (弟) ပေါင်းပြီး きょうだい ဖြစ်လာပါတယ်။" },
+  { w: "姉妹", f: "姉 + 妹", r: "しまい", m: "ညီအစ်မများ", tip: "အစ်မ (姉) နဲ့ ညီမ (妹) ပေါင်းပြီး しまい လို့ ဖတ်ရပါတယ်။" },
+  { w: "家族", f: "家 + 族", r: "かぞく", m: "မိသားစု", tip: "家 (いえ) ကို တွဲလုံးထဲမှာ か လို့ အသံထွက်ပါတယ်။" },
+  { w: "友人", f: "友 + 人", r: "ゆうじん", m: "သူငယ်ချင်း / မိတ်ဆွေ", tip: "ともだち နဲ့ အဓိပ္ပာယ်တူပြီး စာရေးရာမှာ ゆうじん လို့ သုံးပါတယ်။" },
+  { w: "大人", f: "大 + 人", r: "おとな", m: "လူကြီး", tip: "⚠️ ခြွင်းချက် (Jukujikun): だいにん မဟုတ်ဘဲ おとな လို့ အထူးဖတ်ရပါတယ်။" },
+  { w: "小人", f: "小 + 人", r: "こども / しょうにん", m: "ကလေး / လူပုကလေး", tip: "ကလေးလို့ ဆိုလိုရင် こども (子供) လို့ ဖတ်ပါတယ်။" },
+  { w: "人口", f: "人 + 口", r: "じんこう", m: "လူဦးရေ", tip: "လူ (人) + ပါးစပ် (口 - ထမင်းစားမယ့် ပါးစပ်အရေအတွက်) = လူဦးရေ ဖြစ်ပါတယ်။" },
+  { w: "毎日", f: "毎 + 日", r: "まいにち", m: "နေ့တိုင်း", tip: "毎 (တိုင်း) ပါတဲ့ စကားလုံးတိုင်း အချိန်ကာလ အကြိမ်ရေကို ပြပါတယ်။" },
+  { w: "毎週", f: "毎 + 週", r: "まいしゅう", m: "အပတ်တိုင်း", tip: "週 ကို しゅう လို့ တစ်သံတည်း ဖတ်ပါတယ်။" },
+  { w: "毎月", f: "毎 + 月", r: "まいつき", m: "လတိုင်း", tip: "まいつき လို့ Kun'yomi နဲ့ ဖတ်လေ့ရှိပါတယ် (まいつき / まいげつ)။" },
+  { w: "毎年", f: "毎 + 年", r: "まいとし / まいねん", m: "နှစ်တိုင်း", tip: "စကားပြောမှာ まいとし လို့ အသုံးများပါတယ်။" },
+  { w: "今日", f: "今 + 日", r: "きょう", m: "ဒီနေ့", tip: "⚠️ ခြွင်းချက် (Jukujikun): いまにち မဟုတ်ဘဲ きょう လို့ ဖတ်ရပါတယ်။" },
+  { w: "今月", f: "今 + 月", r: "こんげつ", m: "ဒီလ", tip: "今 ကို こん၊ 月 ကို げつ လို့ On'yomi နဲ့ တွဲဖတ်ပါတယ်။" },
+  { w: "今年", f: "今 + 年", r: "ことし", m: "ဒီနှစ်", tip: "⚠️ ခြွင်းချက် (Jukujikun): こんねん မဟုတ်ဘဲ ことし လို့ ဖတ်ရပါတယ်။" },
+  { w: "今週", f: "今 + 週", r: "こんしゅう", m: "ဒီအပတ်", tip: "こん + しゅう ပေါင်းဖတ်ရုံပါပဲ။" },
+  { w: "午前", f: "午 + 前", r: "ごぜん", m: "မနက်ပိုင်း (AM)", tip: "မွန်းတည့် (午) မတိုင်ခင် (前) = မနက်ပိုင်း ဖြစ်ပါတယ်။" },
+  { w: "午後", f: "午 + 後", r: "ごご", m: "ညနေပိုင်း (PM)", tip: "မွန်းတည့် (午) နောက်ပိုင်း (後) = ညနေပိုင်း ဖြစ်ပါတယ်။" },
+  { w: "先月", f: "先 + 月", r: "せんげつ", m: "ပြီးခဲ့တဲ့လ", tip: "先 (အရင်/ရှေ့) + 月 (လ) = ပြီးခဲ့တဲ့လ ဖြစ်ပါတယ်။" },
+  { w: "先週", f: "先 + 週", r: "せんしゅう", m: "ပြီးခဲ့တဲ့အပတ်", tip: "先 ကို せん လို့ ဖတ်ပါတယ်။" },
+  { w: "来月", f: "来 + 月", r: "らいげつ", m: "နောက်လ", tip: "来 (လာမည့်) + 月 (လ) = နောက်လ ဖြစ်ပါတယ်။" },
+  { w: "来週", f: "来 + 週", r: "らいしゅう", m: "နောက်အပတ်", tip: "来 ကို らい လို့ On'yomi ဖတ်ပါတယ်။" },
+  { w: "来年", f: "来 + 年", r: "らいねん", m: "နောက်နှစ်", tip: "年 ကို ねん လို့ ဖတ်ရပါတယ်။" },
+  { w: "時間", f: "時 + 間", r: "じかん", m: "အချိန် / နာရီကြာချိန်", tip: "時 (じ) + 間 (かん) = အချိန် ဖြစ်ပါတယ်။" },
+  { w: "半日", f: "半 + 日", r: "はんにち", m: "နေ့တစ်ဝက်", tip: "半 (တစ်ဝက် - はん) + 日 (နေ့ - にち) ဖြစ်ပါတယ်။" },
+  { w: "一時", f: "一 + 時", r: "いちじ", m: "၁ နာရီ", tip: "ဂဏန်း + 時 (じ) နဲ့ နာရီကို ပြပါတယ်။" },
+  { w: "十分", f: "十 + 分", r: "じゅっぷん", m: "၁၀ မိနစ် / လုံလောက်သော", tip: "分 ကို ဂဏန်းပေါ်မူတည်ပြီး ふん / ぷん ပြောင်းဖတ်ပါတယ်။" },
+  { w: "休日", f: "休 + 日", r: "きゅうじつ", m: "အားလပ်ရက် / ပိတ်ရက်", tip: "休 (やすみ) ကို တွဲလုံးထဲမှာ きゅう လို့ ဖတ်ပါတယ်။" },
+  { w: "学生", f: "学 + 生", r: "がくせい", m: "ကျောင်းသား", tip: "学 (ပညာသင်) + 生 (ရှင်သန်သူ) = ကျောင်းသား ဖြစ်ပါတယ်။" },
+  { w: "先生", f: "先 + 生", r: "せんせい", m: "ဆရာ / ဆရာမ", tip: "အရင်မွေးဖွား/တတ်မြောက်သူ = ဆရာ ဖြစ်ပါတယ်။" },
+  { w: "学校", f: "学 + 校", r: "がっこう", m: "ကျောင်း", tip: "がく + こう ပေါင်းတဲ့အခါ っ (Sokuon) ဝင်ပြီး がっこう ဖြစ်သွားပါတယ်။" },
+  { w: "大学", f: "大 + 学", r: "だいがく", m: "တက္ကသိုလ်", tip: "ကြီးမြတ်သော (大) ပညာသင်ရာနေရာ (学) = တက္ကသိုလ်။" },
+  { w: "小学", f: "小 + 学", r: "しょうがく", m: "မူလတန်း", tip: "小 (しょう) + 学 (がく) ဖြစ်ပါတယ်။" },
+  { w: "中学", f: "中 + 学", r: "ちゅうがく", m: "အလယ်တန်း", tip: "中 (ちゅう) + 学 (がく) ဖြစ်ပါတယ်။" },
+  { w: "高校", f: "高 + 校", r: "こうこう", m: "အထက်တန်းကျောင်း", tip: "高 (たかい) ကို こう လို့ ဖတ်ပါတယ်။" },
+  { w: "英語", f: "英 + 語", r: "えいご", m: "အင်္ဂလိပ်ဘာသာစကား", tip: "နိုင်ငံအမည် + 語 (ご) ဆိုရင် ဘာသာစကား ဖြစ်သွားပါတယ်။" },
+  { w: "日本語", f: "日本 + 語", r: "にほんご", m: "ဂျပန်ဘာသာစကား", tip: "日本 (にほん) + 語 (ご) ဖြစ်ပါတယ်။" },
+  { w: "外国", f: "外 + 国", r: "がいこく", m: "နိုင်ငံခြား", tip: "外 (そと - အပြင်) ကို がい၊ 国 (くに) ကို こく လို့ ဖတ်ပါတယ်။" },
+  { w: "外国人", f: "外国 + 人", r: "がいこくじん", m: "နိုင်ငံခြားသား", tip: "နိုင်ငံအမည်နောက်မှာ 人 (じん) ထည့်ရင် လူမျိုးကို ပြပါတယ်။" },
+  { w: "中国", f: "中 + 国", r: "ちゅうごく", m: "တရုတ်နိုင်ငံ", tip: "国 က こく ကနေ ごく (濁音) ပြောင်းသွားတာ သတိထားပါ။" },
+  { w: "電車", f: "電 + 車", r: "でんしゃ", m: "ရထား", tip: "電 (လျှပ်စစ်) + 車 (ယာဉ်) = လျှပ်စစ်ရထား ဖြစ်ပါတယ်။" },
+  { w: "電気", f: "電 + 気", r: "でんき", m: "လျှပ်စစ်မီး / မီး", tip: "電 (でん) + 気 (き) = လျှပ်စစ် ဖြစ်ပါတယ်။" },
+  { w: "電話", f: "電 + 話", r: "でんわ", m: "တယ်လီဖုန်း", tip: "လျှပ်စစ် (電) နဲ့ စကားပြောခြင်း (話) = ဖုန်း ဖြစ်ပါတယ်။" },
+  { w: "天気", f: "天 + 気", r: "てんき", m: "ရာသီဥတု", tip: "ကောင်းကင် (天) ရဲ့ အခြေအနေ (気) = ရာသီဥတု။" },
+  { w: "元気", f: "元 + 気", r: "げんき", m: "ကျန်းမာခြင်း / တက်ကြွခြင်း", tip: "မူလ (元) စိတ်ဓာတ်/စွမ်းအင် (気) ပြည့်ဝခြင်း = ကျန်းမာခြင်း။" },
+  { w: "人気", f: "人 + 気", r: "にんき", m: "လူကြိုက်များခြင်း", tip: "人 ကို ဒီနေရာမှာ にん လို့ ဖတ်ရပါတယ်။" },
+  { w: "会社", f: "会 + 社", r: "かいしゃ", m: "ကုမ္ပဏီ", tip: "会 (တွေ့ဆုံခြင်း) + 社 (အသင်းအဖွဲ့) = ကုမ္ပဏီ။" },
+  { w: "社員", f: "社 + 員", r: "しゃいん", m: "ကုမ္ပဏီဝန်ထမ်း", tip: "員 (いん) က အဖွဲ့ဝင်/ဝန်ထမ်းကို ပြပါတယ်။" },
+  { w: "銀行", f: "銀 + 行", r: "ぎんこう", m: "ဘဏ်", tip: "銀 (ငွေ) + 行 (လုပ်ငန်း) = ဘဏ် ဖြစ်ပါတယ်။" },
+  { w: "病院", f: "病 + 院", r: "びょういん", m: "ဆေးရုံ", tip: "病 (ရောဂါ) + 院 (အဆောက်အဦ) = ဆေးရုံ ဖြစ်ပါတယ်။" },
+  { w: "大小", f: "大 + 小", r: "だいしょう", m: "အကြီးအသေး", tip: "ဆန့်ကျင်ဘက် ခန်းဂျိ ၂ လုံး ပေါင်းထားတာ ဖြစ်ပါတယ်။" },
+  { w: "上下", f: "上 + 下", r: "じょうげ", m: "အထက်အောက်", tip: "上 (じょう) + 下 (げ) ပေါင်းပြီး အထက်အောက် လို့ အဓိပ္ပာယ်ရပါတယ်။" },
+  { w: "左右", f: "左 + 右", r: "さゆう", m: "ဘယ်နှင့်ညာ", tip: "左 (さ) + 右 (ゆう) ပေါင်းဖတ်ပါတယ်။" },
+  { w: "東西", f: "東 + 西", r: "とうざい", m: "အရှေ့နှင့်အနောက်", tip: "東 (とう) + 西 (ざい) ဖြစ်ပါတယ်။" },
+  { w: "南北", f: "南 + 北", r: "なんぼく", m: "တောင်နှင့်မြောက်", tip: "南 (なん) + 北 (ぼく) ဖြစ်ပါတယ်။" },
+  { w: "入口", f: "入 + 口", r: "いりぐち", m: "အဝင်ပေါက်", tip: "入 (ဝင်သည်) + 口 (အပေါက်) = အဝင်ပေါက် (くち → ぐち ပြောင်းပါတယ်)။" },
+  { w: "出口", f: "出 + 口", r: "でぐち", m: "အထွက်ပေါက်", tip: "出 (ထွက်သည်) + 口 (အပေါက်) = အထွက်ပေါက်။" },
+  { w: "山川", f: "山 + 川", r: "やまかわ", m: "တောင်နှင့်မြစ် (သဘာဝ)", tip: "山 (တောင်) နဲ့ 川 (မြစ်) ပေါင်းထားတာ ဖြစ်ပါတယ်။" }
+];
+
+// Helper: Speak Japanese
+function speakJukugo(txt) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(txt);
+  u.lang = "ja-JP";
+  u.rate = 0.9;
+  window.speechSynthesis.speak(u);
+}
+
+// Inject Modal Styles & Container once
+(function initUnit12AndGrandReview() {
+  const style = document.createElement("style");
+  style.textContent = `
+    .u12-wrap { margin-top: 22px; display: grid; gap: 16px; }
+    .u12-card {
+      background: var(--card, rgba(16,28,50,0.92)); border: 1.5px solid var(--border, rgba(56,189,248,0.3));
+      border-radius: 16px; padding: 18px 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    }
+    .u12-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .u12-badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      background: var(--primary-dim, rgba(34,211,238,0.15)); color: var(--primary, #22d3ee); border: 1px solid var(--border);
+    }
+    .u12-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .u12-btn {
+      padding: 9px 15px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--tile, rgba(24,41,72,0.85)); color: var(--text, #f0f7ff);
+      transition: 0.15s;
+    }
+    .u12-btn:hover:not(:disabled) { border-color: var(--primary); transform: translateY(-1px); }
+    .u12-btn.primary { background: var(--primary, #22d3ee); color: #050914; border: none; }
+    .u12-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .u12-modal-bg {
+      position: fixed; inset: 0; background: rgba(3,7,18,0.82); backdrop-filter: blur(8px);
+      z-index: 999; display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .u12-modal-bg.open { display: flex; }
+    .u12-modal {
+      width: 100%; max-width: 780px; max-height: 90vh; overflow-y: auto;
+      background: var(--bg, #091326); border: 1.5px solid var(--primary, #22d3ee);
+      border-radius: 18px; padding: 20px; color: var(--text, #f0f7ff);
+    }
+    .jukugo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 14px; }
+    .jukugo-item {
+      background: var(--card, rgba(16,28,50,0.95)); border: 1px solid var(--border);
+      border-radius: 12px; padding: 13px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .jukugo-top { display: flex; justify-content: space-between; align-items: center; }
+    .jukugo-word { font-size: 26px; font-weight: 800; color: var(--primary, #22d3ee); letter-spacing: 2px; }
+    .jukugo-formula { font-size: 12px; font-weight: 700; color: var(--accent, #a855f7); background: rgba(168,85,247,0.12); padding: 2px 8px; border-radius: 6px; display: inline-block; }
+    .jukugo-tip { font-size: 12px; color: var(--muted, #93a8cb); line-height: 1.5; border-top: 1px dashed var(--border); padding-top: 6px; margin-top: 2px; }
+    .gr-opt {
+      width: 100%; text-align: left; padding: 11px 14px; margin-top: 8px; border-radius: 10px;
+      border: 1.5px solid var(--border); background: var(--card); color: var(--text);
+      font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    .gr-opt:hover { border-color: var(--primary); }
+    .gr-opt.ok { border-color: #10b981; background: rgba(16,185,129,0.18); }
+    .gr-opt.bad { border-color: #ef4444; background: rgba(239,68,68,0.18); }
+  `;
+  document.head.appendChild(style);
+
+  // Create Modal
+  const modalBg = document.createElement("div");
+  modalBg.className = "u12-modal-bg";
+  modalBg.id = "u12ModalBg";
+  modalBg.innerHTML = `<div class="u12-modal" id="u12ModalBody"></div>`;
+  modalBg.onclick = (e) => { if (e.target === modalBg) modalBg.classList.remove("open"); };
+  document.body.appendChild(modalBg);
+
+  // Inject Unit 12 & Grand Review Section below unitsContainer
+  function mountSpecialUnits() {
+    const container = document.getElementById("unitsContainer");
+    if (!container || !container.parentNode) return;
+    let wrap = document.getElementById("specialUnitsWrap");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "specialUnitsWrap";
+      wrap.className = "u12-wrap";
+      container.parentNode.insertBefore(wrap, container.nextSibling);
+    }
+
+    // Calculate how many of the 110 Kanji are mastered (100%)
+    let totalKanji = 0;
+    let masteredKanji = 0;
+    if (typeof UNITS !== "undefined" && Array.isArray(UNITS)) {
+      UNITS.forEach(u => {
+        (u.items || []).forEach(it => {
+          totalKanji++;
+          if (typeof getKanjiMasteryPct === "function" && getKanjiMasteryPct(it.char) >= 100) {
+            masteredKanji++;
+          }
+        });
+      });
+    }
+    const isGrandUnlocked = totalKanji > 0 && masteredKanji >= totalKanji;
+    const u12Best = (state && state.unit12Best) ? state.unit12Best : 0;
+    const grBest = (state && state.grandReviewBest) ? state.grandReviewBest : 0;
+
+    wrap.innerHTML = `
+      <!-- UNIT 12: COMPOUND KANJI (ALWAYS UNLOCKED) -->
+      <div class="u12-card">
+        <div class="u12-header">
+          <div>
+            <span class="u12-badge">UNIT 12 • 熟語 (UNLOCKED)</span>
+            <h3 style="margin:6px 0 4px;font-size:18px;">漢字の合体 — ခန်းဂျိပေါင်းစည်းခြင်း သင်ခန်းစာ (၆၀ လုံး)</h3>
+            <p style="margin:0;font-size:13px;color:var(--muted);">
+              ဥပမာ- 男 + 女 → 男女 (だんじょ)၊ 父 + 母 → 父母 (ふぼ) စသည့် N5 အသုံးများသော တွဲလုံး ၆၀ နှင့် ဆရာ့မှတ်စုများ (အမြင့်ဆုံးရမှတ်: <strong>${u12Best}%</strong>)
+            </p>
+          </div>
+          <div class="u12-btns">
+            <button class="u12-btn" id="openU12StudyBtn">📖 တွဲလုံး ၆၀ လေ့လာရန်</button>
+            <button class="u12-btn primary" id="openU12QuizBtn">✍️ Unit 12 Quiz ဖြေရန်</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GRAND REVIEW: 110 KANJI + 60 JUKUGO (UNLOCKED WHEN ALL 110 MASTERED) -->
+      <div class="u12-card" style="border-color:${isGrandUnlocked ? '#10b981' : 'var(--border)'};">
+        <div class="u12-header">
+          <div>
+            <span class="u12-badge" style="color:${isGrandUnlocked ? '#10b981' : 'var(--muted)'};">
+              ${isGrandUnlocked ? '🏆 FINAL EXAM • UNLOCKED' : `🔒 LOCKED (${masteredKanji}/${totalKanji || 110} Kanji Mastered)`}
+            </span>
+            <h3 style="margin:6px 0 4px;font-size:18px;">N5 ခန်းဂျိ ၁၁၀ + တွဲလုံး ၆၀ အပြီးသတ် စာမေးပွဲကြီး (Grand Review)</h3>
+            <p style="margin:0;font-size:13px;color:var(--muted);">
+              ${isGrandUnlocked
+                ? `ဂုဏ်ယူပါတယ်! ခန်းဂျိ ${totalKanji} လုံးလုံး ပြီးမြောက်ပြီဖြစ်လို့ အားလုံးပေါင်းစပ် မေးခွန်း ၃၀ စာမေးပွဲကြီးကို ဖြေဆိုနိုင်ပါပြီ (အမြင့်ဆုံးရမှတ်: <strong>${grBest}%</strong>)`
+                : `Unit 1 မှ Unit 11 အထိ ခန်းဂျိအားလုံး (100% Mastery) ပြီးမြောက်မှသာ ဤစာမေးပွဲကြီး အလိုအလျောက် ပွင့်လာပါမည်။`}
+            </p>
+          </div>
+          <div class="u12-btns">
+            <button class="u12-btn primary" id="openGrandReviewBtn" ${isGrandUnlocked ? "" : "disabled"}>
+              ${isGrandUnlocked ? "🚀 စာမေးပွဲကြီး စတင်မည် (30 Qs)" : "🔒 110 Kanji ပြီးမှ ပွင့်မည်"}
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("openU12StudyBtn").onclick = openUnit12StudyModal;
+    document.getElementById("openU12QuizBtn").onclick = () => startSpecialQuiz("unit12");
+    if (isGrandUnlocked) {
+      document.getElementById("openGrandReviewBtn").onclick = () => startSpecialQuiz("grand");
+    }
+  }
+
+  // Study Modal for Unit 12 (60 Compound Kanji)
+  function openUnit12StudyModal() {
+    const body = document.getElementById("u12ModalBody");
+    body.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--border);padding-bottom:12px;">
+        <div>
+          <h3 style="margin:0;font-size:18px;">📖 Unit 12: ခန်းဂျိပေါင်းစည်းမှု ၆၀ (熟語 Study Cards)</h3>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:3px;">🔊 နှိပ်ပြီး ဂျပန်အသံထွက် နားထောင်နိုင်ပါသည်</div>
+        </div>
+        <button class="u12-btn" onclick="document.getElementById('u12ModalBg').classList.remove('open')">✕ ပိတ်မည်</button>
+      </div>
+      <div class="jukugo-grid">
+        ${JUKUGO_UNIT12.map(item => `
+          <div class="jukugo-item">
+            <div class="jukugo-top">
+              <span class="jukugo-word">${item.w}</span>
+              <button class="u12-btn" style="padding:5px 10px;font-size:12px;" onclick="speakJukugo('${item.w}')">🔊 ${item.r}</button>
+            </div>
+            <div><span class="jukugo-formula">${item.f}</span></div>
+            <div style="font-weight:700;font-size:14px;">${item.m}</div>
+            <div class="jukugo-tip">💡 ${item.tip}</div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+    document.getElementById("u12ModalBg").classList.add("open");
+  }
+
+  // Quiz Engine (Mode 'unit12': 20 Qs mixed Reading + Meaning/Formula | Mode 'grand': 30 Qs mixed 110 Kanji + 60 Jukugo)
+  function startSpecialQuiz(mode, customPool = null) {
+    let questions = [];
+    const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
+
+    if (customPool) {
+      questions = shuffle(customPool);
+    } else {
+      // Build Jukugo questions (both Reading & Meaning/Formula)
+      const jukugoQs = JUKUGO_UNIT12.map((item, idx) => {
+        const askReading = idx % 2 === 0;
+        if (askReading) {
+          const wrongOpts = shuffle(JUKUGO_UNIT12.filter(x => x.r !== item.r)).slice(0, 3).map(x => x.r);
+          const opts = shuffle([item.r, ...wrongOpts]);
+          return {
+            tag: "熟語・読み方 (အသံထွက်ရွေးပါ)",
+            prompt: `${item.w}  (${item.f})`,
+            say: item.w,
+            opts,
+            ans: opts.indexOf(item.r),
+            explain: `${item.w} (${item.r}) = ${item.m}`
+          };
+        } else {
+          const correctStr = `${item.m} [${item.f}]`;
+          const wrongOpts = shuffle(JUKUGO_UNIT12.filter(x => x.w !== item.w)).slice(0, 3).map(x => `${x.m} [${x.f}]`);
+          const opts = shuffle([correctStr, ...wrongOpts]);
+          return {
+            tag: "熟語・意味と合体 (အဓိပ္ပာယ်နှင့် ပေါင်းစပ်ပုံရွေးပါ)",
+            prompt: `${item.w} (${item.r})`,
+            say: item.w,
+            opts,
+            ans: opts.indexOf(correctStr),
+            explain: `${item.w} = ${correctStr}`
+          };
+        }
+      });
+
+      if (mode === "unit12") {
+        questions = shuffle(jukugoQs).slice(0, 20);
+      } else {
+        // Grand Review: Mix 15 from 110 Single Kanji + 15 from 60 Jukugo = 30 Questions
+        const allSingle = [];
+        (UNITS || []).forEach(u => (u.items || []).forEach(it => allSingle.push(it)));
+        const singleQs = shuffle(allSingle).slice(0, 15).map(it => {
+          const reading = (it.on && it.on !== "-") ? it.on : (it.kun || "");
+          const correctStr = `${it.meaning || ""} (${reading})`;
+          const wrongOpts = shuffle(allSingle.filter(x => x.char !== it.char)).slice(0, 3).map(x => {
+            const r2 = (x.on && x.on !== "-") ? x.on : (x.kun || "");
+            return `${x.meaning || ""} (${r2})`;
+          });
+          const opts = shuffle([correctStr, ...wrongOpts]);
+          return {
+            tag: "単漢字 (N5 ခန်းဂျိ ၁၁၀ မှ)",
+            prompt: it.char,
+            say: it.char,
+            opts,
+            ans: opts.indexOf(correctStr),
+            explain: `${it.char} → ${correctStr}`
+          };
+        });
+        questions = shuffle([...singleQs, ...shuffle(jukugoQs).slice(0, 15)]);
+      }
+    }
+
+    let step = 0;
+    let score = 0;
+    let answered = false;
+    const mistakes = [];
+
+    function renderStep() {
+      const q = questions[step];
+      const body = document.getElementById("u12ModalBody");
+      body.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:10px;">
+          <span class="u12-badge">${mode === "unit12" ? "UNIT 12 QUIZ" : "🏆 GRAND REVIEW"} • မေးခွန်း ${step + 1} / ${questions.length}</span>
+          <button class="u12-btn" style="padding:5px 10px;" onclick="document.getElementById('u12ModalBg').classList.remove('open')">✕ ထွက်မည်</button>
+        </div>
+        <div style="margin-top:16px;text-align:center;">
+          <div style="font-size:12.5px;color:var(--accent);font-weight:700;">${q.tag}</div>
+          <div style="font-size:36px;font-weight:800;margin:10px 0;color:var(--primary);">${q.prompt}</div>
+          <button class="u12-btn" style="padding:5px 12px;font-size:12px;" onclick="speakJukugo('${q.say}')">🔊 အသံနားထောင်ရန်</button>
+        </div>
+        <div style="margin-top:14px;">
+          ${q.opts.map((opt, idx) => `<button class="gr-opt" data-i="${idx}">${idx + 1}. ${opt}</button>`).join("")}
+        </div>
+        <div id="grFeedback" style="margin-top:12px;font-size:13.5px;font-weight:700;min-height:22px;"></div>
+        <div style="margin-top:12px;text-align:right;">
+          <button class="u12-btn primary" id="grNextBtn" style="display:none;">
+            ${step + 1 < questions.length ? "နောက်မေးခွန်း ➡️" : "ရလဒ်ကြည့်မည် 🏁"}
+          </button>
+        </div>
+      `;
+      answered = false;
+
+      body.querySelectorAll(".gr-opt").forEach(btn => {
+        btn.onclick = () => {
+          if (answered) return;
+          answered = true;
+          const chosen = Number(btn.dataset.i);
+          const fb = document.getElementById("grFeedback");
+          if (chosen === q.ans) {
+            score++;
+            btn.classList.add("ok");
+            fb.style.color = "#10b981";
+            fb.textContent = `⭕ မှန်ပါတယ်! — ${q.explain}`;
+          } else {
+            btn.classList.add("bad");
+            body.querySelectorAll(".gr-opt")[q.ans].classList.add("ok");
+            fb.style.color = "#ef4444";
+            fb.textContent = `❌ မှားသွားပါတယ် — အဖြေမှန်: ${q.explain}`;
+            mistakes.push(q);
+          }
+          speakJukugo(q.say);
+          document.getElementById("grNextBtn").style.display = "inline-block";
+        };
+      });
+
+      document.getElementById("grNextBtn").onclick = () => {
+        if (step + 1 < questions.length) {
+          step++;
+          renderStep();
+        } else {
+          showQuizResult();
+        }
+      };
+    }
+
+    async function showQuizResult() {
+      const pct = Math.round((score / questions.length) * 100);
+      const earnedXP = score * 10;
+      if (typeof state !== "undefined") {
+        state.xp = (state.xp || 0) + earnedXP;
+        if (mode === "unit12") state.unit12Best = Math.max(state.unit12Best || 0, pct);
+        if (mode === "grand") state.grandReviewBest = Math.max(state.grandReviewBest || 0, pct);
+        if (typeof saveState === "function") await saveState();
+        if (typeof render === "function") render();
+      }
+      const body = document.getElementById("u12ModalBody");
+      body.innerHTML = `
+        <div style="text-align:center;padding:16px 8px;">
+          <div style="font-size:44px;">${pct >= 80 ? "🎉" : "💪"}</div>
+          <h3 style="margin:8px 0;font-size:22px;">စာမေးပွဲ ပြီးဆုံးပါပြီ!</h3>
+          <div style="font-size:32px;font-weight:800;color:var(--primary);margin:6px 0;">${score} / ${questions.length} (${pct}%)</div>
+          <div style="font-size:14px;color:#10b981;font-weight:700;">⭐ +${earnedXP} XP ရရှိပါသည်!</div>
+          <div style="margin-top:18px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
+            ${mistakes.length > 0 ? `<button class="u12-btn primary" id="retryMistakesBtn">🔁 မှားသွားသော ${mistakes.length} ပုဒ် ပြန်ဖြေမည်</button>` : ""}
+            <button class="u12-btn" onclick="document.getElementById('u12ModalBg').classList.remove('open')">ပြီးပါပြီ</button>
+          </div>
+        </div>
+      `;
+      if (mistakes.length > 0) {
+        document.getElementById("retryMistakesBtn").onclick = () => startSpecialQuiz(mode, mistakes);
+      }
+    }
+
+    document.getElementById("u12ModalBg").classList.add("open");
+    renderStep();
+  }
+
+  // Hook into existing render() so Unit 12 & Grand Review stay synced whenever Kanji mastery updates
+  if (typeof render === "function") {
+    const _origRender = render;
+    window.render = function() {
+      _origRender.apply(this, arguments);
+      mountSpecialUnits();
+    };
+  }
+  mountSpecialUnits();
+})();
 </script>
 </body>
 </html>
