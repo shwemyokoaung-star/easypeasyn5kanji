@@ -1860,6 +1860,194 @@ window.speechSynthesis && window.speechSynthesis.getVoices();
   }
   mountSpecialUnits();
 })();
+  // =========================================================================
+// TANUKI SENSEI AI CHAT (GRAMMAR CHECK + PERSONAL WEAKNESS ANALYZER)
+// =========================================================================
+(function initTanukiAIChat() {
+  const style = document.createElement("style");
+  style.textContent = `
+    #tanukiChatFab {
+      position: fixed; right: 16px; bottom: 16px; z-index: 980;
+      display: flex; align-items: center; gap: 8px; padding: 8px 14px 8px 8px;
+      border-radius: 999px; background: var(--card, #0f1d36);
+      border: 2px solid var(--primary, #22d3ee); color: var(--text, #f0f7ff);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4); cursor: pointer; font-weight: 700; font-size: 13px;
+    }
+    #tanukiChatFab img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; }
+    #tanukiChatWin {
+      position: fixed; right: 16px; bottom: 78px; z-index: 985;
+      width: 370px; max-width: calc(100vw - 32px); height: 490px; max-height: 75vh;
+      background: var(--bg, #091326); border: 1.5px solid var(--primary, #22d3ee);
+      border-radius: 18px; display: none; flex-direction: column; overflow: hidden;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.55);
+    }
+    #tanukiChatWin.open { display: flex; }
+    .tc-head {
+      padding: 11px 14px; background: var(--card, #101c32); border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .tc-msgs { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; font-size: 13.5px; line-height: 1.6; }
+    .tc-msg { padding: 9px 12px; border-radius: 12px; max-width: 88%; white-space: pre-wrap; word-break: break-word; }
+    .tc-msg.bot { align-self: flex-start; background: var(--card, #101c32); border: 1px solid var(--border); color: var(--text); }
+    .tc-msg.user { align-self: flex-end; background: var(--primary, #22d3ee); color: #050914; font-weight: 600; }
+    .tc-chips { padding: 6px 10px; display: flex; gap: 6px; overflow-x: auto; border-top: 1px solid var(--border); }
+    .tc-chip {
+      white-space: nowrap; font-size: 11.5px; padding: 4px 9px; border-radius: 999px;
+      background: var(--primary-dim); color: var(--primary); border: 1px solid var(--border); cursor: pointer;
+    }
+    .tc-foot { padding: 8px; display: flex; gap: 6px; border-top: 1px solid var(--border); background: var(--card); }
+    .tc-foot input {
+      flex: 1; padding: 8px 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 13.5px; outline: none;
+    }
+    .tc-foot button {
+      padding: 8px 13px; border-radius: 10px; border: none; background: var(--primary);
+      color: #050914; font-weight: 700; cursor: pointer;
+    }
+  `;
+  document.head.appendChild(style);
+
+  // Floating Button & Chat Window
+  const fab = document.createElement("button");
+  fab.id = "tanukiChatFab";
+  fab.innerHTML = `<img src="logo.png" alt="Tanuki"/><span>🍃 Tanuki AI 先生</span>`;
+  document.body.appendChild(fab);
+
+  const win = document.createElement("div");
+  win.id = "tanukiChatWin";
+  win.innerHTML = `
+    <div class="tc-head">
+      <div style="font-weight:800;font-size:14px;">🍃 Tanuki Sensei AI</div>
+      <div style="display:flex;gap:6px;">
+        <button id="tcSetKeyBtn" style="font-size:11.5px;padding:4px 8px;border-radius:7px;border:1px solid var(--border);background:var(--tile);color:var(--text);cursor:pointer;">🔑 API Key</button>
+        <button id="tcCloseBtn" style="font-size:12px;padding:4px 8px;border-radius:7px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;">✕</button>
+      </div>
+    </div>
+    <div class="tc-msgs" id="tcMsgs">
+      <div class="tc-msg bot">こんにちは! ငါက Tanuki Sensei ပါ။ 🍃\nဂျပန်စာ ဝါကျတွေ စမ်းရေးပြီး စစ်ခိုင်းလို့ရသလို မင်းရဲ့ Kanji နဲ့ Minna အမှားစာရင်းတွေကို ကြည့်ပြီး အားနည်းချက်တွေလည်း ပြောပြပေးနိုင်ပါတယ်!</div>
+    </div>
+    <div class="tc-chips">
+      <span class="tc-chip" data-q="たぬき先生、わたしは どこが にがてですか？ (ငါ့ရဲ့ Kanji နဲ့ Minna အားနည်းချက်တွေ စစ်ပေးပါ)">📊 ငါ့အားနည်းချက် စစ်မယ်</span>
+      <span class="tc-chip" data-q="先生 たぬき ぼく どこが わるいですか？">✍️ ဝါကျစစ်ခိုင်းမယ်</span>
+      <span class="tc-chip" data-q="ငါအမှားများတဲ့ Kanji တွေနဲ့ လေ့ကျင့်စရာ မေးခွန်း ၃ ပုဒ် ထုတ်ပေးပါ">🎯 အားနည်းတဲ့ Kanji လေ့ကျင့်မယ်</span>
+    </div>
+    <div class="tc-foot">
+      <input id="tcInput" type="text" placeholder="ဂျပန်လို သို့မဟုတ် မြန်မာလို မေးပါ..." />
+      <button id="tcSendBtn">ပို့မည်</button>
+    </div>
+  `;
+  document.body.appendChild(win);
+
+  fab.onclick = () => win.classList.toggle("open");
+  document.getElementById("tcCloseBtn").onclick = () => win.classList.remove("open");
+
+  document.getElementById("tcSetKeyBtn").onclick = () => {
+    const cur = localStorage.getItem("tanuki_gemini_key") || "";
+    const k = prompt("Google AI Studio မှ ရယူထားသော Gemini API Key ကို ထည့်ပါ:", cur);
+    if (k !== null) {
+      localStorage.setItem("tanuki_gemini_key", k.trim());
+      appendMsg("bot", k.trim() ? "✅ API Key သိမ်းဆည်းပြီးပါပြီ! အခု စတင်မေးမြန်းနိုင်ပါပြီ။" : "⚠️ API Key ဖျက်လိုက်ပါပြီ။");
+    }
+  };
+
+  function appendMsg(role, text) {
+    const box = document.getElementById("tcMsgs");
+    const div = document.createElement("div");
+    div.className = `tc-msg ${role}`;
+    div.textContent = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+    return div;
+  }
+
+  // Summarize student's real Kanji mistakes & Minna scores
+  function buildStudentWeaknessReport() {
+    let kanjiData = {};
+    try { kanjiData = JSON.parse(localStorage.getItem("jlpt_n5_kanji_state_v3")) || {}; } catch (e) {}
+    const rWrong = kanjiData.readWrongCounts || {};
+    const wWrong = kanjiData.writeWrongCounts || {};
+
+    const topReadMistakes = Object.entries(rWrong)
+      .filter(([, c]) => c > 0).sort((a, b) => b[1] - a[1]).slice(0, 8)
+      .map(([ch, c]) => `${ch}(${c}ကြိမ်မှား)`).join(", ") || "မရှိသေးပါ";
+
+    const topWriteMistakes = Object.entries(wWrong)
+      .filter(([, c]) => c > 0).sort((a, b) => b[1] - a[1]).slice(0, 8)
+      .map(([ch, c]) => `${ch}(${c}ကြိမ်မှား)`).join(", ") || "မရှိသေးပါ";
+
+    let minnaSummary = "မဖြေရသေးပါ";
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.toLowerCase().includes("minna")) {
+          const val = JSON.parse(localStorage.getItem(key));
+          if (val && val.scores) {
+            const entries = Object.entries(val.scores);
+            if (entries.length > 0) {
+              minnaSummary = entries.map(([lesson, sc]) => `အခန်း${lesson}:${sc}%`).join(", ");
+            }
+          }
+        }
+      }
+    } catch (e) {}
+
+    return `[ကျောင်းသား၏ လက်ရှိ App မှတ်တမ်း]
+- စုစုပေါင်း XP: ${kanjiData.xp || 0}
+- Kanji အဖတ် (Reading) အမှားအများဆုံးများ: ${topReadMistakes}
+- Kanji အရေး (Writing) အမှားအများဆုံးများ: ${topWriteMistakes}
+- Minna no Nihongo N5 အခန်းအလိုက် ရမှတ်များ: ${minnaSummary}`;
+  }
+
+  async function askTanukiAI(userText) {
+    const apiKey = localStorage.getItem("tanuki_gemini_key");
+    if (!apiKey) {
+      appendMsg("bot", "🔑 အရင်ဆုံး ညာဘက်အပေါ်က '🔑 API Key' ခလုတ်ကို နှိပ်ပြီး Google AI Studio မှ အခမဲ့ Gemini API Key ထည့်ပေးပါဦး။");
+      return;
+    }
+    appendMsg("user", userText);
+    const loadingDiv = appendMsg("bot", "🍃 Tanuki Sensei စဉ်းစားနေပါတယ်...");
+
+    const report = buildStudentWeaknessReport();
+    const systemPrompt = `သင်သည် မြန်မာကျောင်းသားများကို JLPT N5 ဂျပန်စာ သင်ကြားပေးနေသော ကြင်နာပြီး ကျွမ်းကျင်သည့် ဂျပန်စာဆရာ 'Tanuki Sensei' ဖြစ်သည်။
+စည်းမျဉ်းများ:
+1. ကျောင်းသားက ဂျပန်ဝါကျ ရေးပို့လာလျှင် (က) သူဆိုလိုချင်သည့် အဓိပ္ပာယ်ကို အရင်အတည်ပြုပါ၊ (ခ) သဒ္ဒါ (Grammar)၊ Particle၊ ဝေါဟာရနှင့် ယဉ်ကျေးမှု (Polite form) အမှားများကို နူးညံ့စွာ ထောက်ပြပါ၊ (ဂ) သဘာဝကျသော N5 ဂျပန်ဝါကျအမှန်ကို ပြသပါ။
+2. ကျောင်းသား၏ အားနည်းချက်ကို မေးလာလျှင် သို့မဟုတ် သင်ခန်းစာ အကြံပြုရန် လိုအပ်လျှင် အောက်ပါ ကျောင်းသား၏ တကယ့် App မှတ်တမ်းထဲမှ အမှားများကို ကိုးကားပြီး တိတိကျကျ ပြန်ဖြေပေးပါ။
+3. မြန်မာဘာသာဖြင့် ရှင်းလင်းစွာ ဖြေကြားပြီး ဂျပန်စာလုံးများကို Furigana သို့မဟုတ် ဖတ်ရလွယ်အောင် ထည့်ရေးပေးပါ။
+
+${report}`;
+
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: "user", parts: [{ text: userText }] }]
+        })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+      const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "အဖြေ ပြန်ထုတ်ရာတွင် အခက်အခဲရှိနေပါသည်။";
+      loadingDiv.textContent = reply;
+    } catch (err) {
+      loadingDiv.textContent = `⚠️ ချိတ်ဆက်မှု အမှား: ${err.message}`;
+    }
+  }
+
+  document.getElementById("tcSendBtn").onclick = () => {
+    const inp = document.getElementById("tcInput");
+    const txt = inp.value.trim();
+    if (!txt) return;
+    inp.value = "";
+    askTanukiAI(txt);
+  };
+  document.getElementById("tcInput").onkeydown = (e) => {
+    if (e.key === "Enter") document.getElementById("tcSendBtn").click();
+  };
+  win.querySelectorAll(".tc-chip").forEach(ch => {
+    ch.onclick = () => askTanukiAI(ch.dataset.q);
+  });
+})();
 </script>
 </body>
 </html>
