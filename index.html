@@ -1442,9 +1442,10 @@ document.getElementById("resetBtn").addEventListener("click", async () => {
 applyTheme(state.theme);
 loadKanjiFromFirestore();
   // =========================================================================
-// UNIT 12 (熟語 60 COMPOUND KANJI) & GRAND REVIEW (110 KANJI + 60 JUKUGO)
+// UNIT 12 (熟語 120 COMPOUND KANJI) & GRAND REVIEW (110 KANJI + 120 JUKUGO)
 // =========================================================================
 const JUKUGO_UNIT12 = [
+  // --- 1. မိသားစုနှင့် လူပုဂ္ဂိုလ် (Family & People) ---
   { w: "男女", f: "男 + 女", r: "だんじょ", m: "ကျား-မ / ယောက်ျားနှင့်မိန်းမ", tip: "တစ်လုံးချင်းစီက Kun'yomi (おとこ・おんな) ဖြစ်ပေမယ့် ပေါင်းလိုက်ရင် On'yomi (だんじょ) ဖြစ်သွားပါတယ်။" },
   { w: "父母", f: "父 + 母", r: "ふぼ", m: "မိဘနှစ်ပါး", tip: "ちち နဲ့ はは ပေါင်းလိုက်တဲ့အခါ ふぼ လို့ On'yomi ပြောင်းဖတ်ရပါတယ်။" },
   { w: "親子", f: "親 + 子", r: "おやこ", m: "မိဘနှင့်သားသမီး", tip: "ဒီတွဲလုံးကတော့ Kun'yomi အသံထွက် (おや + こ) အတိုင်း ဆက်ဖတ်ရပါတယ်။" },
@@ -1454,27 +1455,48 @@ const JUKUGO_UNIT12 = [
   { w: "友人", f: "友 + 人", r: "ゆうじん", m: "သူငယ်ချင်း / မိတ်ဆွေ", tip: "ともだち နဲ့ အဓိပ္ပာယ်တူပြီး စာရေးရာမှာ ゆうじん လို့ သုံးပါတယ်။" },
   { w: "大人", f: "大 + 人", r: "おとな", m: "လူကြီး", tip: "⚠️ ခြွင်းချက် (Jukujikun): だいにん မဟုတ်ဘဲ おとな လို့ အထူးဖတ်ရပါတယ်။" },
   { w: "小人", f: "小 + 人", r: "こども / しょうにん", m: "ကလေး / လူပုကလေး", tip: "ကလေးလို့ ဆိုလိုရင် こども (子供) လို့ ဖတ်ပါတယ်။" },
+  { w: "子供", f: "子 + 供", r: "こども", m: "ကလေး", tip: "နေ့စဉ်သုံး အများဆုံး ကလေး ဆိုတဲ့ စကားလုံးပါ။" },
   { w: "人口", f: "人 + 口", r: "じんこう", m: "လူဦးရေ", tip: "လူ (人) + ပါးစပ် (口 - ထမင်းစားမယ့် ပါးစပ်အရေအတွက်) = လူဦးရေ ဖြစ်ပါတယ်။" },
+  { w: "人間", f: "人 + 間", r: "にんげん", m: "လူသား", tip: "人 ကို にん၊ 間 ကို げん လို့ ဖတ်ရပါတယ်။" },
+  { w: "主人", f: "主 + 人", r: "しゅじん", m: "ခင်ပွန်း / အိမ်ရှင်", tip: "မိမိ၏ ခင်ပွန်းကို ပြောရာမှာ しゅじん (ご主人) လို့ သုံးပါတယ်။" },
+  { w: "一人", f: "一 + 人", r: "ひとり", m: "တစ်ယောက်", tip: "⚠️ ခြွင်းချက်: いちにん မဟုတ်ဘဲ ひとり လို့ အထူးဖတ်ရပါတယ်။" },
+  { w: "二人", f: "二 + 人", r: "ふたり", m: "နှစ်ယောက်", tip: "⚠️ ခြွင်းချက်: ににん မဟုတ်ဘဲ ふたり လို့ အထူးဖတ်ရပါတယ်။" },
+
+  // --- 2. အချိန်၊ နေ့ရက်နှင့် ရာသီ (Time, Calendar & Seasons) ---
   { w: "毎日", f: "毎 + 日", r: "まいにち", m: "နေ့တိုင်း", tip: "毎 (တိုင်း) ပါတဲ့ စကားလုံးတိုင်း အချိန်ကာလ အကြိမ်ရေကို ပြပါတယ်။" },
   { w: "毎週", f: "毎 + 週", r: "まいしゅう", m: "အပတ်တိုင်း", tip: "週 ကို しゅう လို့ တစ်သံတည်း ဖတ်ပါတယ်။" },
   { w: "毎月", f: "毎 + 月", r: "まいつき", m: "လတိုင်း", tip: "まいつき လို့ Kun'yomi နဲ့ ဖတ်လေ့ရှိပါတယ် (まいつき / まいげつ)။" },
   { w: "毎年", f: "毎 + 年", r: "まいとし / まいねん", m: "နှစ်တိုင်း", tip: "စကားပြောမှာ まいとし လို့ အသုံးများပါတယ်။" },
+  { w: "毎朝", f: "毎 + 朝", r: "まいあさ", m: "မနက်တိုင်း", tip: "毎 (まい) + 朝 (あさ) ပေါင်းဖတ်ရုံပါပဲ။" },
+  { w: "毎晩", f: "毎 + 晩", r: "まいばん", m: "ညတိုင်း", tip: "毎 (まい) + 晩 (ばん) ဖြစ်ပါတယ်။" },
   { w: "今日", f: "今 + 日", r: "きょう", m: "ဒီနေ့", tip: "⚠️ ခြွင်းချက် (Jukujikun): いまにち မဟုတ်ဘဲ きょう လို့ ဖတ်ရပါတယ်။" },
+  { w: "今朝", f: "今 + 朝", r: "けさ", m: "ဒီမနက်", tip: "⚠️ ခြွင်းချက် (Jukujikun): いまあさ မဟုတ်ဘဲ けさ လို့ ဖတ်ရပါတယ်။" },
+  { w: "今晩", f: "今 + 晩", r: "こんばん", m: "ဒီည", tip: "今 (こん) + 晩 (ばん) ပေါင်းပြီး こんばん ဖြစ်ပါတယ်။" },
   { w: "今月", f: "今 + 月", r: "こんげつ", m: "ဒီလ", tip: "今 ကို こん၊ 月 ကို げつ လို့ On'yomi နဲ့ တွဲဖတ်ပါတယ်။" },
   { w: "今年", f: "今 + 年", r: "ことし", m: "ဒီနှစ်", tip: "⚠️ ခြွင်းချက် (Jukujikun): こんねん မဟုတ်ဘဲ ことし လို့ ဖတ်ရပါတယ်။" },
   { w: "今週", f: "今 + 週", r: "こんしゅう", m: "ဒီအပတ်", tip: "こん + しゅう ပေါင်းဖတ်ရုံပါပဲ။" },
+  { w: "昨日", f: "昨 + 日", r: "きのう", m: "မနေ့က", tip: "⚠️ ခြွင်းချက် (Jukujikun): きのう လို့ ဖတ်ရပါတယ်။" },
+  { w: "明日", f: "明 + 日", r: "あした", m: "မနက်ဖြန်", tip: "⚠️ ခြွင်းချက် (Jukujikun): あした (သို့မဟုတ် あす) လို့ ဖတ်ရပါတယ်။" },
   { w: "午前", f: "午 + 前", r: "ごぜん", m: "မနက်ပိုင်း (AM)", tip: "မွန်းတည့် (午) မတိုင်ခင် (前) = မနက်ပိုင်း ဖြစ်ပါတယ်။" },
   { w: "午後", f: "午 + 後", r: "ごご", m: "ညနေပိုင်း (PM)", tip: "မွန်းတည့် (午) နောက်ပိုင်း (後) = ညနေပိုင်း ဖြစ်ပါတယ်။" },
   { w: "先月", f: "先 + 月", r: "せんげつ", m: "ပြီးခဲ့တဲ့လ", tip: "先 (အရင်/ရှေ့) + 月 (လ) = ပြီးခဲ့တဲ့လ ဖြစ်ပါတယ်။" },
   { w: "先週", f: "先 + 週", r: "せんしゅう", m: "ပြီးခဲ့တဲ့အပတ်", tip: "先 ကို せん လို့ ဖတ်ပါတယ်။" },
+  { w: "去年", f: "去 + 年", r: "きょねん", m: "ပြီးခဲ့တဲ့နှစ် / မနှစ်က", tip: "去年 ကို きょねん လို့ ဖတ်ရပါတယ်။" },
   { w: "来月", f: "来 + 月", r: "らいげつ", m: "နောက်လ", tip: "来 (လာမည့်) + 月 (လ) = နောက်လ ဖြစ်ပါတယ်။" },
   { w: "来週", f: "来 + 週", r: "らいしゅう", m: "နောက်အပတ်", tip: "来 ကို らい လို့ On'yomi ဖတ်ပါတယ်။" },
   { w: "来年", f: "来 + 年", r: "らいねん", m: "နောက်နှစ်", tip: "年 ကို ねん လို့ ဖတ်ရပါတယ်။" },
   { w: "時間", f: "時 + 間", r: "じかん", m: "အချိန် / နာရီကြာချိန်", tip: "時 (じ) + 間 (かん) = အချိန် ဖြစ်ပါတယ်။" },
+  { w: "時計", f: "時 + 計", r: "とけい", m: "နာရီ (လက်ပတ်/နံရံကပ်)", tip: "⚠️ ခြွင်းချက်: じけい မဟုတ်ဘဲ とけい လို့ ဖတ်ရပါတယ်။" },
   { w: "半日", f: "半 + 日", r: "はんにち", m: "နေ့တစ်ဝက်", tip: "半 (တစ်ဝက် - はん) + 日 (နေ့ - にち) ဖြစ်ပါတယ်။" },
   { w: "一時", f: "一 + 時", r: "いちじ", m: "၁ နာရီ", tip: "ဂဏန်း + 時 (じ) နဲ့ နာရီကို ပြပါတယ်။" },
   { w: "十分", f: "十 + 分", r: "じゅっぷん", m: "၁၀ မိနစ် / လုံလောက်သော", tip: "分 ကို ဂဏန်းပေါ်မူတည်ပြီး ふん / ぷん ပြောင်းဖတ်ပါတယ်။" },
+  { w: "半分", f: "半 + 分", r: "はんぶん", m: "တစ်ဝက်", tip: "半 (はん) + 分 (ぶん) = တစ်ဝက် ဖြစ်ပါတယ်။" },
   { w: "休日", f: "休 + 日", r: "きゅうじつ", m: "အားလပ်ရက် / ပိတ်ရက်", tip: "休 (やすみ) ကို တွဲလုံးထဲမှာ きゅう လို့ ဖတ်ပါတယ်။" },
+  { w: "誕生日", f: "誕生 + 日", r: "たんじょうび", m: "မွေးနေ့", tip: "日 ကို ဒီနေရာမှာ び လို့ ဖတ်ရပါတယ်။" },
+  { w: "一日", f: "一 + 日", r: "ついたち / いちにち", m: "၁ ရက်နေ့ / တစ်နေ့တာ", tip: "လဆန်း ၁ ရက်နေ့ဆိုရင် ついたち လို့ အထူးဖတ်ရပါတယ်။" },
+  { w: "二十歳", f: "二十 + 歳", r: "はたち", m: "အသက် ၂၀ နှစ်", tip: "⚠️ ခြွင်းချက် (Jukujikun): にじゅっさい အစား はたち လို့ ဖတ်ပါတယ်။" },
+
+  // --- 3. ကျောင်း၊ ပညာရေးနှင့် ဘာသာစကား (School, Study & Languages) ---
   { w: "学生", f: "学 + 生", r: "がくせい", m: "ကျောင်းသား", tip: "学 (ပညာသင်) + 生 (ရှင်သန်သူ) = ကျောင်းသား ဖြစ်ပါတယ်။" },
   { w: "先生", f: "先 + 生", r: "せんせい", m: "ဆရာ / ဆရာမ", tip: "အရင်မွေးဖွား/တတ်မြောက်သူ = ဆရာ ဖြစ်ပါတယ်။" },
   { w: "学校", f: "学 + 校", r: "がっこう", m: "ကျောင်း", tip: "がく + こう ပေါင်းတဲ့အခါ っ (Sokuon) ဝင်ပြီး がっこう ဖြစ်သွားပါတယ်။" },
@@ -1482,32 +1504,82 @@ const JUKUGO_UNIT12 = [
   { w: "小学", f: "小 + 学", r: "しょうがく", m: "မူလတန်း", tip: "小 (しょう) + 学 (がく) ဖြစ်ပါတယ်။" },
   { w: "中学", f: "中 + 学", r: "ちゅうがく", m: "အလယ်တန်း", tip: "中 (ちゅう) + 学 (がく) ဖြစ်ပါတယ်။" },
   { w: "高校", f: "高 + 校", r: "こうこう", m: "အထက်တန်းကျောင်း", tip: "高 (たかい) ကို こう လို့ ဖတ်ပါတယ်။" },
+  { w: "教室", f: "教 + 室", r: "きょうしつ", m: "စာသင်ခန်း", tip: "သင်ကြားရာ (教) အခန်း (室) = စာသင်ခန်း။" },
+  { w: "図書館", f: "図書 + 館", r: "としょかん", m: "စာကြည့်တိုက်", tip: "စာအုပ်စာတမ်း (図書) အဆောက်အဦ (館) = စာကြည့်တိုက်။" },
+  { w: "勉強", f: "勉 + 強", r: "べんきょう", m: "စာလေ့လာခြင်း", tip: "Minna no Nihongo မှာ အသုံးအများဆုံး ကြိယာတွဲလုံးပါ။" },
+  { w: "宿題", f: "宿 + 題", r: "しゅくだい", m: "အိမ်စာ", tip: "宿 (しゅく) + 題 (だい) = အိမ်စာ ဖြစ်ပါတယ်။" },
+  { w: "質問", f: "質 + 問", r: "しつもん", m: "မေးခွန်း", tip: "ဆရာ့ကို မေးခွန်းမေးတဲ့အခါ သုံးပါတယ်။" },
+  { w: "試験", f: "試 + 験", r: "しけん", m: "စာမေးပွဲ", tip: "JLPT စာမေးပွဲကို ပြောရာမှာ သုံးပါတယ်။" },
+  { w: "意味", f: "意 + 味", r: "いみ", m: "အဓိပ္ပာယ်", tip: "စကားလုံးရဲ့ အဓိပ္ပာယ်ကို မေးရာမှာ သုံးပါတယ်။" },
+  { w: "漢字", f: "漢 + 字", r: "かんじ", m: "ခန်းဂျိစာလုံး", tip: "漢 (かん) + 字 (じ) = တရုတ်/ဂျပန် အက္ခရာစာလုံး။" },
+  { w: "作文", f: "作 + 文", r: "さくぶん", m: "စာစီစာကုံး", tip: "ပြုလုပ်/ရေးသားသော (作) စာ (文) = စာစီစာကုံး။" },
   { w: "英語", f: "英 + 語", r: "えいご", m: "အင်္ဂလိပ်ဘာသာစကား", tip: "နိုင်ငံအမည် + 語 (ご) ဆိုရင် ဘာသာစကား ဖြစ်သွားပါတယ်။" },
   { w: "日本語", f: "日本 + 語", r: "にほんご", m: "ဂျပန်ဘာသာစကား", tip: "日本 (にほん) + 語 (ご) ဖြစ်ပါတယ်။" },
+
+  // --- 4. နိုင်ငံ၊ နေရာနှင့် လမ်းပန်းဆက်သွယ်ရေး (Countries, Places & Transport) ---
   { w: "外国", f: "外 + 国", r: "がいこく", m: "နိုင်ငံခြား", tip: "外 (そと - အပြင်) ကို がい၊ 国 (くに) ကို こく လို့ ဖတ်ပါတယ်။" },
   { w: "外国人", f: "外国 + 人", r: "がいこくじん", m: "နိုင်ငံခြားသား", tip: "နိုင်ငံအမည်နောက်မှာ 人 (じん) ထည့်ရင် လူမျိုးကို ပြပါတယ်။" },
   { w: "中国", f: "中 + 国", r: "ちゅうごく", m: "တရုတ်နိုင်ငံ", tip: "国 က こく ကနေ ごく (濁音) ပြောင်းသွားတာ သတိထားပါ။" },
   { w: "電車", f: "電 + 車", r: "でんしゃ", m: "ရထား", tip: "電 (လျှပ်စစ်) + 車 (ယာဉ်) = လျှပ်စစ်ရထား ဖြစ်ပါတယ်။" },
+  { w: "自動車", f: "自動 + 車", r: "じどうしゃ", m: "မော်တော်ကား", tip: "အလိုအလျောက် ရွေ့လျားသော ယာဉ် = မော်တော်ကား။" },
+  { w: "自転車", f: "自転 + 車", r: "じてんしゃ", m: "စက်ဘီး", tip: "自動車 (ကား) နဲ့ 自転車 (စက်ဘီး) အလယ်စာလုံး 動 နဲ့ 転 မမှားအောင် မှတ်ပါ။" },
+  { w: "地下鉄", f: "地下 + 鉄", r: "ちかてつ", m: "မြေအောက်ရထား", tip: "မြေကြီးအောက် (地下) သံလမ်း (鉄) = မြေအောက်ရထား။" },
+  { w: "空港", f: "空 + 港", r: "くうこう", m: "လေဆိပ်", tip: "ကောင်းကင် (空) ဆိပ်ကမ်း (港) = လေဆိပ် ဖြစ်ပါတယ်။" },
+  { w: "飛行機", f: "飛行 + 機", r: "ひこうき", m: "လေယာဉ်ပျံ", tip: "ပျံသန်းသော (飛行) စက် (機) = လေယာဉ်ပျံ။" },
+  { w: "駅前", f: "駅 + 前", r: "えきまえ", m: "ဘူတာရုံရှေ့", tip: "駅 (えき) + 前 (まえ) = ဘူတာရုံအရှေ့ဘက်။" },
+  { w: "入口", f: "入 + 口", r: "いりぐち", m: "အဝင်ပေါက်", tip: "入 (ဝင်သည်) + 口 (အပေါက်) = အဝင်ပေါက် (くち → ぐち ပြောင်းပါတယ်)။" },
+  { w: "出口", f: "出 + 口", r: "でぐち", m: "အထွက်ပေါက်", tip: "出 (ထွက်သည်) + 口 (အပေါက်) = အထွက်ပေါက်။" },
+  { w: "北口", f: "北 + 口", r: "きたぐち", m: "မြောက်ဘက်ထွက်ပေါက်", tip: "ဘူတာရုံ ထွက်ပေါက်တွေမှာ အရပ်မျက်နှာ + 口 (ぐち) လို့ ရေးပါတယ်။" },
+  { w: "東口", f: "東 + 口", r: "ひがしぐち", m: "အရှေ့ဘက်ထွက်ပေါက်", tip: "東 (ひがし) + 口 (ぐち) ဖြစ်ပါတယ်။" },
+
+  // --- 5. အလုပ်အကိုင်၊ အဆောက်အဦနှင့် နေ့စဉ်သုံး (Work, Buildings & Daily Life) ---
+  { w: "会社", f: "会 + 社", r: "かいしゃ", m: "ကုမ္ပဏီ", tip: "会 (တွေ့ဆုံခြင်း) + 社 (အသင်းအဖွဲ့) = ကုမ္ပဏီ။" },
+  { w: "社員", f: "社 + 員", r: "しゃいん", m: "ကုမ္ပဏီဝန်ထမ်း", tip: "員 (いん) က အဖွဲ့ဝင်/ဝန်ထမ်းကို ပြပါတယ်။" },
+  { w: "会社員", f: "会社 + 員", r: "かいしゃいん", m: "ကုမ္ပဏီဝန်ထမ်း (အပြည့်အစုံ)", tip: "မိမိအလုပ်အကိုင်ကို မိတ်ဆက်ရာမှာ သုံးပါတယ်။" },
+  { w: "銀行", f: "銀 + 行", r: "ぎんこう", m: "ဘဏ်", tip: "銀 (ငွေ) + 行 (လုပ်ငန်း) = ဘဏ် ဖြစ်ပါတယ်။" },
+  { w: "病院", f: "病 + 院", r: "びょういん", m: "ဆေးရုံ", tip: "病 (ရောဂါ) + 院 (အဆောက်အဦ) = ဆေးရုံ ဖြစ်ပါတယ်။" },
+  { w: "郵便局", f: "郵便 + 局", r: "ゆうびんきょく", m: "စာတိုက်", tip: "စာပို့လုပ်ငန်း ရုံးခန်း = စာတိုက် ဖြစ်ပါတယ်။" },
   { w: "電気", f: "電 + 気", r: "でんき", m: "လျှပ်စစ်မီး / မီး", tip: "電 (でん) + 気 (き) = လျှပ်စစ် ဖြစ်ပါတယ်။" },
   { w: "電話", f: "電 + 話", r: "でんわ", m: "တယ်လီဖုန်း", tip: "လျှပ်စစ် (電) နဲ့ စကားပြောခြင်း (話) = ဖုန်း ဖြစ်ပါတယ်။" },
   { w: "天気", f: "天 + 気", r: "てんき", m: "ရာသီဥတု", tip: "ကောင်းကင် (天) ရဲ့ အခြေအနေ (気) = ရာသီဥတု။" },
   { w: "元気", f: "元 + 気", r: "げんき", m: "ကျန်းမာခြင်း / တက်ကြွခြင်း", tip: "မူလ (元) စိတ်ဓာတ်/စွမ်းအင် (気) ပြည့်ဝခြင်း = ကျန်းမာခြင်း။" },
   { w: "人気", f: "人 + 気", r: "にんき", m: "လူကြိုက်များခြင်း", tip: "人 ကို ဒီနေရာမှာ にん လို့ ဖတ်ရပါတယ်။" },
-  { w: "会社", f: "会 + 社", r: "かいしゃ", m: "ကုမ္ပဏီ", tip: "会 (တွေ့ဆုံခြင်း) + 社 (အသင်းအဖွဲ့) = ကုမ္ပဏီ။" },
-  { w: "社員", f: "社 + 員", r: "しゃいん", m: "ကုမ္ပဏီဝန်ထမ်း", tip: "員 (いん) က အဖွဲ့ဝင်/ဝန်ထမ်းကို ပြပါတယ်။" },
-  { w: "銀行", f: "銀 + 行", r: "ぎんこう", m: "ဘဏ်", tip: "銀 (ငွေ) + 行 (လုပ်ငန်း) = ဘဏ် ဖြစ်ပါတယ်။" },
-  { w: "病院", f: "病 + 院", r: "びょういん", m: "ဆေးရုံ", tip: "病 (ရောဂါ) + 院 (အဆောက်အဦ) = ဆေးရုံ ဖြစ်ပါတယ်။" },
+  { w: "病気", f: "病 + 気", r: "びょうき", m: "ဖျားနာခြင်း / ရောဂါ", tip: "病 (びょう) + 気 (き) = နေမကောင်းဖြစ်ခြင်း။" },
+  { w: "空気", f: "空 + 気", r: "くうき", m: "လေ / လေထု", tip: "ကောင်းကင် (空) ရဲ့ အငွေ့အသက် (気) = လေထု။" },
+  { w: "食事", f: "食 + 事", r: "しょくじ", m: "ထမင်းစားခြင်း / အစားအသောက်", tip: "食 (しょく) + 事 (じ) = အစားအသောက်။" },
+  { w: "食堂", f: "食 + 堂", r: "しょくどう", m: "ထမင်းစားဆောင် / စားသောက်ဆိုင်", tip: "ထမင်းစားရာ ခန်းမဆောင် = ထမင်းစားဆောင်။" },
+  { w: "買い物", f: "買い + 物", r: "かいもの", m: "ဈေးဝယ်ခြင်း", tip: "ဝယ်သော (買い) ပစ္စည်း (物) = ဈေးဝယ်ခြင်း။" },
+  { w: "飲み物", f: "飲み + 物", r: "のみもの", m: "သောက်စရာ", tip: "သောက်သော (飲み) အရာ (物) = သောက်စရာ။" },
+  { w: "食べ物", f: "食べ + 物", r: "たべもの", m: "စားစရာ", tip: "စားသော (食べ) အရာ (物) = စားစရာ။" },
+  { w: "荷物", f: "荷 + 物", r: "にもつ", m: "အထုပ်အပိုး / ခရီးဆောင်အိတ်", tip: "荷 (に) + 物 (もつ) = အထုပ်အပိုး။" },
+  { w: "動物", f: "動 + 物", r: "どうぶつ", m: "တိရစ္ဆာန်", tip: "လှုပ်ရှားသွားလာသော (動) သတ္တဝါ (物) = တိရစ္ဆာန်။" },
+  { w: "動物園", f: "動物 + 園", r: "どうぶつえん", m: "တိရစ္ဆာန်ရုံ", tip: "တိရစ္ဆာန် (動物) ဥယျာဉ် (園) = တိရစ္ဆာန်ရုံ။" },
+  { w: "映画", f: "映 + 画", r: "えいが", m: "ရုပ်ရှင်", tip: "映 (えい) + 画 (が) = ရုပ်ရှင် ဖြစ်ပါတယ်။" },
+  { w: "映画館", f: "映画 + 館", r: "えいがかん", m: "ရုပ်ရှင်ရုံ", tip: "ရုပ်ရှင် (映画) ပြသရာ အဆောက်အဦ (館) = ရုပ်ရှင်ရုံ။" },
+  { w: "音楽", f: "音 + 楽", r: "おんがく", m: "ဂီတ / သီချင်း", tip: "အသံ (音) ပျော်ရွှင်မှု (楽) = ဂီတ။" },
+  { w: "写真", f: "写 + 真", r: "しゃしん", m: "ဓာတ်ပုံ", tip: "အမှန်တရား (真) ကို ကူးယူခြင်း (写) = ဓာတ်ပုံ။" },
+  { w: "手紙", f: "手 + 紙", r: "てがみ", m: "စာ (စာတိုက်မှပို့သောစာ)", tip: "လက် (手) + စက္ကူ (紙) = ပေးစာ ဖြစ်ပါတယ်။" },
+  { w: "新聞", f: "新 + 聞", r: "しんぶん", m: "သတင်းစာ", tip: "အသစ် (新) ကြားသိရခြင်း (聞) = သတင်းစာ။" },
+  { w: "雑誌", f: "雑 + 誌", r: "ざっし", m: "မဂ္ဂဇင်း", tip: "雑 (ざっ) + 誌 (し) = မဂ္ဂဇင်း။" },
+  { w: "料理", f: "料 + 理", r: "りょうり", m: "ဟင်းလျာ / ချက်ပြုတ်ခြင်း", tip: "料 (りょう) + 理 (り) = ဟင်းချက်ခြင်း။" },
+  { w: "旅行", f: "旅 + 行", r: "りょこう", m: "ခရီးသွားခြင်း", tip: "旅 (ခရီး) + 行 (သွားခြင်း) = ခရီးသွားခြင်း။" },
+  { w: "掃除", f: "掃 + 除", r: "そうじ", m: "သန့်ရှင်းရေးလုပ်ခြင်း", tip: "တံမြက်စည်းလှည်း သန့်ရှင်းရေးလုပ်ခြင်း။" },
+  { w: "洗濯", f: "洗 + 濯", r: "せんたく", m: "အဝတ်လျှော်ခြင်း", tip: "洗 (ဆေးကြော/လျှော်ဖွပ်) + 濯 (たく) = အဝတ်လျှော်ခြင်း။" },
+  { w: "仕事", f: "仕 + 事", r: "しごと", m: "အလုပ်အကိုင်", tip: "仕 (し) + 事 (ごと) = အလုပ်။" },
+  { w: "お金", f: "お + 金", r: "おかね", m: "ပိုက်ဆံ / ငွေ", tip: "金 (かね) အရှေ့မှာ ယဉ်ကျေးမှု お ထည့်ပြီး おかね လို့ ဖတ်ပါတယ်။" },
+
+  // --- 6. ဆန့်ကျင်ဘက်နှင့် အရပ်မျက်နှာတွဲလုံးများ (Opposites & Directions) ---
   { w: "大小", f: "大 + 小", r: "だいしょう", m: "အကြီးအသေး", tip: "ဆန့်ကျင်ဘက် ခန်းဂျိ ၂ လုံး ပေါင်းထားတာ ဖြစ်ပါတယ်။" },
   { w: "上下", f: "上 + 下", r: "じょうげ", m: "အထက်အောက်", tip: "上 (じょう) + 下 (げ) ပေါင်းပြီး အထက်အောက် လို့ အဓိပ္ပာယ်ရပါတယ်။" },
   { w: "左右", f: "左 + 右", r: "さゆう", m: "ဘယ်နှင့်ညာ", tip: "左 (さ) + 右 (ゆう) ပေါင်းဖတ်ပါတယ်။" },
   { w: "東西", f: "東 + 西", r: "とうざい", m: "အရှေ့နှင့်အနောက်", tip: "東 (とう) + 西 (ざい) ဖြစ်ပါတယ်။" },
   { w: "南北", f: "南 + 北", r: "なんぼく", m: "တောင်နှင့်မြောက်", tip: "南 (なん) + 北 (ぼく) ဖြစ်ပါတယ်။" },
-  { w: "入口", f: "入 + 口", r: "いりぐち", m: "အဝင်ပေါက်", tip: "入 (ဝင်သည်) + 口 (အပေါက်) = အဝင်ပေါက် (くち → ぐち ပြောင်းပါတယ်)။" },
-  { w: "出口", f: "出 + 口", r: "でぐち", m: "အထွက်ပေါက်", tip: "出 (ထွက်သည်) + 口 (အပေါက်) = အထွက်ပေါက်။" },
-  { w: "山川", f: "山 + 川", r: "やまかわ", m: "တောင်နှင့်မြစ် (သဘာဝ)", tip: "山 (တောင်) နဲ့ 川 (မြစ်) ပေါင်းထားတာ ဖြစ်ပါတယ်။" }
+  { w: "山川", f: "山 + 川", r: "やまかわ", m: "တောင်နှင့်မြစ် (သဘာဝ)", tip: "山 (တောင်) နဲ့ 川 (မြစ်) ပေါင်းထားတာ ဖြစ်ပါတယ်။" },
+  { w: "水曜日", f: "水 + 曜日", r: "すいようび", m: "ဗုဒ္ဓဟူးနေ့", tip: "နေ့ရက်အမည်တွေမှာ 曜日 (ようび) နဲ့ တွဲသုံးပါတယ်။" },
+  { w: "日曜日", f: "日 + 曜日", r: "にちようび", m: "တနင်္ဂနွေနေ့", tip: "ရှေ့ဆုံး 日 ကို にち လို့ ဖတ်ပြီး နောက်ဆုံး 日 ကို び လို့ ဖတ်ပါတယ်။" }
 ];
 
-// Helper: Speak Japanese
+// Helper: Speak Japanese (Bound to window for inline onclick)
 window.speakJukugo = function(txt) {
   if (typeof speakJapanese === "function") return speakJapanese(txt);
   if (typeof speakJP === "function") return speakJP(txt);
@@ -1523,7 +1595,6 @@ window.speakJukugo = function(txt) {
   if (jpVoice) u.voice = jpVoice;
   window.speechSynthesis.speak(u);
 };
-window.speechSynthesis && window.speechSynthesis.getVoices();
 
 // Inject Modal Styles & Container once
 (function initUnit12AndGrandReview() {
@@ -1578,7 +1649,6 @@ window.speechSynthesis && window.speechSynthesis.getVoices();
   `;
   document.head.appendChild(style);
 
-  // Create Modal
   const modalBg = document.createElement("div");
   modalBg.className = "u12-modal-bg";
   modalBg.id = "u12ModalBg";
@@ -1586,7 +1656,6 @@ window.speechSynthesis && window.speechSynthesis.getVoices();
   modalBg.onclick = (e) => { if (e.target === modalBg) modalBg.classList.remove("open"); };
   document.body.appendChild(modalBg);
 
-  // Inject Unit 12 & Grand Review Section below unitsContainer
   function mountSpecialUnits() {
     const container = document.getElementById("unitsContainer");
     if (!container || !container.parentNode) return;
@@ -1598,7 +1667,6 @@ window.speechSynthesis && window.speechSynthesis.getVoices();
       container.parentNode.insertBefore(wrap, container.nextSibling);
     }
 
-    // Calculate how many of the 110 Kanji are mastered (100%)
     let totalKanji = 0;
     let masteredKanji = 0;
     if (typeof UNITS !== "undefined" && Array.isArray(UNITS)) {
@@ -1616,31 +1684,31 @@ window.speechSynthesis && window.speechSynthesis.getVoices();
     const grBest = (state && state.grandReviewBest) ? state.grandReviewBest : 0;
 
     wrap.innerHTML = `
-      <!-- UNIT 12: COMPOUND KANJI (ALWAYS UNLOCKED) -->
+      <!-- UNIT 12: 120 COMPOUND KANJI (ALWAYS UNLOCKED) -->
       <div class="u12-card">
         <div class="u12-header">
           <div>
-            <span class="u12-badge">UNIT 12 • 熟語 (UNLOCKED)</span>
-            <h3 style="margin:6px 0 4px;font-size:18px;">漢字の合体 — ခန်းဂျိပေါင်းစည်းခြင်း သင်ခန်းစာ (၆၀ လုံး)</h3>
+            <span class="u12-badge">UNIT 12 • 熟語 (UNLOCKED • ${JUKUGO_UNIT12.length} WORDS)</span>
+            <h3 style="margin:6px 0 4px;font-size:18px;">漢字の合体 — N5 ခန်းဂျိပေါင်းစည်းခြင်း သင်ခန်းစာ (${JUKUGO_UNIT12.length} လုံး)</h3>
             <p style="margin:0;font-size:13px;color:var(--muted);">
-              ဥပမာ- 男 + 女 → 男女 (だんじょ)၊ 父 + 母 → 父母 (ふぼ) စသည့် N5 အသုံးများသော တွဲလုံး ၆၀ နှင့် ဆရာ့မှတ်စုများ (အမြင့်ဆုံးရမှတ်: <strong>${u12Best}%</strong>)
+              JLPT N5 နှင့် Minna no Nihongo တွင် ပါဝင်သော ခန်းဂျိတွဲလုံး ${JUKUGO_UNIT12.length} လုံးအပြည့်အစုံနှင့် ဆရာ့မှတ်စုများ (အမြင့်ဆုံးရမှတ်: <strong>${u12Best}%</strong>)
             </p>
           </div>
           <div class="u12-btns">
-            <button class="u12-btn" id="openU12StudyBtn">📖 တွဲလုံး ၆၀ လေ့လာရန်</button>
-            <button class="u12-btn primary" id="openU12QuizBtn">✍️ Unit 12 Quiz ဖြေရန်</button>
+            <button class="u12-btn" id="openU12StudyBtn">📖 တွဲလုံး ${JUKUGO_UNIT12.length} လေ့လာရန်</button>
+            <button class="u12-btn primary" id="openU12QuizBtn">✍️ Unit 12 Quiz (25 Qs)</button>
           </div>
         </div>
       </div>
 
-      <!-- GRAND REVIEW: 110 KANJI + 60 JUKUGO (UNLOCKED WHEN ALL 110 MASTERED) -->
+      <!-- GRAND REVIEW: 110 KANJI + 120 JUKUGO -->
       <div class="u12-card" style="border-color:${isGrandUnlocked ? '#10b981' : 'var(--border)'};">
         <div class="u12-header">
           <div>
             <span class="u12-badge" style="color:${isGrandUnlocked ? '#10b981' : 'var(--muted)'};">
               ${isGrandUnlocked ? '🏆 FINAL EXAM • UNLOCKED' : `🔒 LOCKED (${masteredKanji}/${totalKanji || 110} Kanji Mastered)`}
             </span>
-            <h3 style="margin:6px 0 4px;font-size:18px;">N5 ခန်းဂျိ ၁၁၀ + တွဲလုံး ၆၀ အပြီးသတ် စာမေးပွဲကြီး (Grand Review)</h3>
+            <h3 style="margin:6px 0 4px;font-size:18px;">N5 ခန်းဂျိ ၁၁၀ + တွဲလုံး ${JUKUGO_UNIT12.length} အပြီးသတ် စာမေးပွဲကြီး (Grand Review)</h3>
             <p style="margin:0;font-size:13px;color:var(--muted);">
               ${isGrandUnlocked
                 ? `ဂုဏ်ယူပါတယ်! ခန်းဂျိ ${totalKanji} လုံးလုံး ပြီးမြောက်ပြီဖြစ်လို့ အားလုံးပေါင်းစပ် မေးခွန်း ၃၀ စာမေးပွဲကြီးကို ဖြေဆိုနိုင်ပါပြီ (အမြင့်ဆုံးရမှတ်: <strong>${grBest}%</strong>)`
@@ -1663,35 +1731,48 @@ window.speechSynthesis && window.speechSynthesis.getVoices();
     }
   }
 
-  // Study Modal for Unit 12 (60 Compound Kanji)
+  // Study Modal with Search filter for all 120 Jukugo
   function openUnit12StudyModal() {
     const body = document.getElementById("u12ModalBody");
     body.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--border);padding-bottom:12px;">
         <div>
-          <h3 style="margin:0;font-size:18px;">📖 Unit 12: ခန်းဂျိပေါင်းစည်းမှု ၆၀ (熟語 Study Cards)</h3>
+          <h3 style="margin:0;font-size:18px;">📖 Unit 12: N5 ခန်းဂျိတွဲလုံး ${JUKUGO_UNIT12.length} လုံး (熟語 Study Cards)</h3>
           <div style="font-size:12.5px;color:var(--muted);margin-top:3px;">🔊 နှိပ်ပြီး ဂျပန်အသံထွက် နားထောင်နိုင်ပါသည်</div>
         </div>
         <button class="u12-btn" onclick="document.getElementById('u12ModalBg').classList.remove('open')">✕ ပိတ်မည်</button>
       </div>
-      <div class="jukugo-grid">
-        ${JUKUGO_UNIT12.map(item => `
-          <div class="jukugo-item">
-            <div class="jukugo-top">
-              <span class="jukugo-word">${item.w}</span>
-              <button class="u12-btn" style="padding:5px 10px;font-size:12px;" onclick="speakJukugo('${item.w}')">🔊 ${item.r}</button>
-            </div>
-            <div><span class="jukugo-formula">${item.f}</span></div>
-            <div style="font-weight:700;font-size:14px;">${item.m}</div>
-            <div class="jukugo-tip">💡 ${item.tip}</div>
-          </div>
-        `).join("")}
+      <div style="margin-top:12px;">
+        <input id="jukugoSearchInp" type="text" placeholder="🔍 ခန်းဂျိ၊ အသံထွက် သို့မဟုတ် မြန်မာအဓိပ္ပာယ် ရှာရန်..."
+          style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:13.5px;outline:none;" />
       </div>
+      <div class="jukugo-grid" id="jukugoGridList"></div>
     `;
+
+    function renderGrid(filter = "") {
+      const q = filter.trim().toLowerCase();
+      const filtered = JUKUGO_UNIT12.filter(item =>
+        !q || item.w.includes(q) || item.r.includes(q) || item.m.toLowerCase().includes(q) || item.f.includes(q)
+      );
+      document.getElementById("jukugoGridList").innerHTML = filtered.map(item => `
+        <div class="jukugo-item">
+          <div class="jukugo-top">
+            <span class="jukugo-word">${item.w}</span>
+            <button class="u12-btn" style="padding:5px 10px;font-size:12px;" onclick="speakJukugo('${item.w}')">🔊 ${item.r}</button>
+          </div>
+          <div><span class="jukugo-formula">${item.f}</span></div>
+          <div style="font-weight:700;font-size:14px;">${item.m}</div>
+          <div class="jukugo-tip">💡 ${item.tip}</div>
+        </div>
+      `).join("");
+    }
+
+    renderGrid();
+    document.getElementById("jukugoSearchInp").oninput = (e) => renderGrid(e.target.value);
     document.getElementById("u12ModalBg").classList.add("open");
   }
 
-  // Quiz Engine (Mode 'unit12': 20 Qs mixed Reading + Meaning/Formula | Mode 'grand': 30 Qs mixed 110 Kanji + 60 Jukugo)
+  // Quiz Engine: NO audio button before answering, NO reading/kanji hints in prompt or options
   function startSpecialQuiz(mode, customPool = null) {
     let questions = [];
     const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
@@ -1699,7 +1780,6 @@ window.speechSynthesis && window.speechSynthesis.getVoices();
     if (customPool) {
       questions = shuffle(customPool);
     } else {
-      // Build Jukugo questions (both Reading & Meaning/Formula)
       const jukugoQs = JUKUGO_UNIT12.map((item, idx) => {
         const askReading = idx % 2 === 0;
         if (askReading) {
@@ -1707,48 +1787,43 @@ window.speechSynthesis && window.speechSynthesis.getVoices();
           const opts = shuffle([item.r, ...wrongOpts]);
           return {
             tag: "熟語・読み方 (အသံထွက်ရွေးပါ)",
-            prompt: `${item.w}  (${item.f})`,
+            prompt: item.w,
             say: item.w,
             opts,
             ans: opts.indexOf(item.r),
-            explain: `${item.w} (${item.r}) = ${item.m}`
+            explain: `${item.w} (${item.r}) [${item.f}] = ${item.m}`
           };
         } else {
-          const correctStr = `${item.m} [${item.f}]`;
-          const wrongOpts = shuffle(JUKUGO_UNIT12.filter(x => x.w !== item.w)).slice(0, 3).map(x => `${x.m} [${x.f}]`);
-          const opts = shuffle([correctStr, ...wrongOpts]);
+          const wrongOpts = shuffle(JUKUGO_UNIT12.filter(x => x.m !== item.m)).slice(0, 3).map(x => x.m);
+          const opts = shuffle([item.m, ...wrongOpts]);
           return {
-            tag: "熟語・意味と合体 (အဓိပ္ပာယ်နှင့် ပေါင်းစပ်ပုံရွေးပါ)",
-            prompt: `${item.w} (${item.r})`,
+            tag: "熟語・意味 (အဓိပ္ပာယ်ရွေးပါ)",
+            prompt: item.w,
             say: item.w,
             opts,
-            ans: opts.indexOf(correctStr),
-            explain: `${item.w} = ${correctStr}`
+            ans: opts.indexOf(item.m),
+            explain: `${item.w} (${item.r}) [${item.f}] = ${item.m}`
           };
         }
       });
 
       if (mode === "unit12") {
-        questions = shuffle(jukugoQs).slice(0, 20);
+        questions = shuffle(jukugoQs).slice(0, 25);
       } else {
-        // Grand Review: Mix 15 from 110 Single Kanji + 15 from 60 Jukugo = 30 Questions
         const allSingle = [];
         (UNITS || []).forEach(u => (u.items || []).forEach(it => allSingle.push(it)));
         const singleQs = shuffle(allSingle).slice(0, 15).map(it => {
           const reading = (it.on && it.on !== "-") ? it.on : (it.kun || "");
-          const correctStr = `${it.meaning || ""} (${reading})`;
-          const wrongOpts = shuffle(allSingle.filter(x => x.char !== it.char)).slice(0, 3).map(x => {
-            const r2 = (x.on && x.on !== "-") ? x.on : (x.kun || "");
-            return `${x.meaning || ""} (${r2})`;
-          });
+          const correctStr = it.meaning || "";
+          const wrongOpts = shuffle(allSingle.filter(x => x.char !== it.char && x.meaning !== correctStr)).slice(0, 3).map(x => x.meaning || "");
           const opts = shuffle([correctStr, ...wrongOpts]);
           return {
-            tag: "単漢字 (N5 ခန်းဂျိ ၁၁၀ မှ)",
+            tag: "単漢字・意味 (N5 ခန်းဂျိ ၁၁၀ မှ)",
             prompt: it.char,
             say: it.char,
             opts,
             ans: opts.indexOf(correctStr),
-            explain: `${it.char} → ${correctStr}`
+            explain: `${it.char} (${reading}) = ${correctStr}`
           };
         });
         questions = shuffle([...singleQs, ...shuffle(jukugoQs).slice(0, 15)]);
@@ -1768,10 +1843,9 @@ window.speechSynthesis && window.speechSynthesis.getVoices();
           <span class="u12-badge">${mode === "unit12" ? "UNIT 12 QUIZ" : "🏆 GRAND REVIEW"} • မေးခွန်း ${step + 1} / ${questions.length}</span>
           <button class="u12-btn" style="padding:5px 10px;" onclick="document.getElementById('u12ModalBg').classList.remove('open')">✕ ထွက်မည်</button>
         </div>
-        <div style="margin-top:16px;text-align:center;">
+        <div style="margin-top:18px;text-align:center;">
           <div style="font-size:12.5px;color:var(--accent);font-weight:700;">${q.tag}</div>
-          <div style="font-size:36px;font-weight:800;margin:10px 0;color:var(--primary);">${q.prompt}</div>
-          <button class="u12-btn" style="padding:5px 12px;font-size:12px;" onclick="speakJukugo('${q.say}')">🔊 အသံနားထောင်ရန်</button>
+          <div style="font-size:44px;font-weight:800;margin:14px 0 8px;color:var(--primary);letter-spacing:3px;">${q.prompt}</div>
         </div>
         <div style="margin-top:14px;">
           ${q.opts.map((opt, idx) => `<button class="gr-opt" data-i="${idx}">${idx + 1}. ${opt}</button>`).join("")}
@@ -1803,6 +1877,7 @@ window.speechSynthesis && window.speechSynthesis.getVoices();
             fb.textContent = `❌ မှားသွားပါတယ် — အဖြေမှန်: ${q.explain}`;
             mistakes.push(q);
           }
+          // Speak pronunciation ONLY AFTER user selects an answer
           speakJukugo(q.say);
           document.getElementById("grNextBtn").style.display = "inline-block";
         };
@@ -1850,7 +1925,6 @@ window.speechSynthesis && window.speechSynthesis.getVoices();
     renderStep();
   }
 
-  // Hook into existing render() so Unit 12 & Grand Review stay synced whenever Kanji mastery updates
   if (typeof render === "function") {
     const _origRender = render;
     window.render = function() {
