@@ -1928,28 +1928,21 @@ window.speechSynthesis && window.speechSynthesis.getVoices();
 
   document.getElementById("tcCloseBtn").onclick = () => win.classList.remove("open");
 
-  // Bind click event directly to the existing Tanuki Mascot image/avatar
-  function bindExistingTanukiMascot() {
-    const mascotImg = document.querySelector('#tanukiMascot img, .tanuki-mascot img, img[src*="logo.png"]');
-    const mascotBox = document.getElementById("tanukiMascot") || document.querySelector(".tanuki-mascot") || (mascotImg && mascotImg.parentElement);
-    const target = mascotImg || mascotBox;
+// Global click handler: ညာဘက်အောက်ထောင့်က Tanuki Mascot ပုံ သို့မဟုတ် Box ကို နှိပ်လိုက်တာနဲ့ Chat Box ဖွင့်ပေးရန်
+  document.addEventListener("click", (e) => {
+    const clickedMascot = e.target.closest("#tanukiMascot, .tanuki-mascot, #mascotBox, .mascot-box, .mascot-avatar")
+      || (e.target.tagName === "IMG" && e.target.src && e.target.src.includes("logo.png") && !e.target.closest("header"));
 
-    if (target && !target.dataset.aiBound) {
-      target.dataset.aiBound = "1";
-      target.classList.add("tanuki-ai-clickable");
-      target.title = "နှိပ်ပြီး Tanuki Sensei AI နှင့် စကားပြောပါ";
-      target.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-        win.classList.toggle("open");
-        if (win.classList.contains("open")) {
-          setTimeout(() => document.getElementById("tcInput").focus(), 100);
-        }
-      }, true);
+    if (clickedMascot) {
+      e.preventDefault();
+      e.stopPropagation();
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      win.classList.toggle("open");
+      if (win.classList.contains("open")) {
+        setTimeout(() => document.getElementById("tcInput").focus(), 100);
+      }
     }
-  }
-  bindExistingTanukiMascot();
-  setTimeout(bindExistingTanukiMascot, 800);
+  }, true);
 
   function appendMsg(role, text) {
     const box = document.getElementById("tcMsgs");
