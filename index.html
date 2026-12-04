@@ -1861,24 +1861,16 @@ window.speechSynthesis && window.speechSynthesis.getVoices();
   mountSpecialUnits();
 })();
   // =========================================================================
-// TANUKI SENSEI AI CHAT (PUBLIC PROXY + PERSONAL WEAKNESS ANALYZER)
+// TANUKI SENSEI AI CHAT (MERGED WITH EXISTING TANUKI MASCOT)
 // =========================================================================
 (function initTanukiAIChat() {
-  const WORKER_URL = "https://tanuki-ai-proxy.shwemyokoaung.workers.dev"; 
+  const WORKER_URL = "https://tanuki-ai-proxy.shwemyokoaung.workers.dev";
 
   const style = document.createElement("style");
   style.textContent = `
-    #tanukiChatFab {
-      position: fixed; right: 16px; bottom: 16px; z-index: 980;
-      display: flex; align-items: center; gap: 8px; padding: 8px 14px 8px 8px;
-      border-radius: 999px; background: var(--card, #0f1d36);
-      border: 2px solid var(--primary, #22d3ee); color: var(--text, #f0f7ff);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.4); cursor: pointer; font-weight: 700; font-size: 13px;
-    }
-    #tanukiChatFab img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; }
     #tanukiChatWin {
-      position: fixed; right: 16px; bottom: 78px; z-index: 985;
-      width: 370px; max-width: calc(100vw - 32px); height: 490px; max-height: 75vh;
+      position: fixed; right: 16px; bottom: 88px; z-index: 985;
+      width: 370px; max-width: calc(100vw - 32px); height: 480px; max-height: 74vh;
       background: var(--bg, #091326); border: 1.5px solid var(--primary, #22d3ee);
       border-radius: 18px; display: none; flex-direction: column; overflow: hidden;
       box-shadow: 0 14px 40px rgba(0,0,0,0.55);
@@ -1906,14 +1898,12 @@ window.speechSynthesis && window.speechSynthesis.getVoices();
       padding: 8px 13px; border-radius: 10px; border: none; background: var(--primary);
       color: #050914; font-weight: 700; cursor: pointer;
     }
+    .tanuki-ai-clickable { cursor: pointer !important; transition: transform 0.15s; }
+    .tanuki-ai-clickable:hover { transform: scale(1.06); }
   `;
   document.head.appendChild(style);
 
-  const fab = document.createElement("button");
-  fab.id = "tanukiChatFab";
-  fab.innerHTML = `<img src="logo.png" alt="Tanuki"/><span>🍃 Tanuki AI 先生</span>`;
-  document.body.appendChild(fab);
-
+  // Create Chat Window (No extra floating button)
   const win = document.createElement("div");
   win.id = "tanukiChatWin";
   win.innerHTML = `
@@ -1936,8 +1926,30 @@ window.speechSynthesis && window.speechSynthesis.getVoices();
   `;
   document.body.appendChild(win);
 
-  fab.onclick = () => win.classList.toggle("open");
   document.getElementById("tcCloseBtn").onclick = () => win.classList.remove("open");
+
+  // Bind click event directly to the existing Tanuki Mascot image/avatar
+  function bindExistingTanukiMascot() {
+    const mascotImg = document.querySelector('#tanukiMascot img, .tanuki-mascot img, img[src*="logo.png"]');
+    const mascotBox = document.getElementById("tanukiMascot") || document.querySelector(".tanuki-mascot") || (mascotImg && mascotImg.parentElement);
+    const target = mascotImg || mascotBox;
+
+    if (target && !target.dataset.aiBound) {
+      target.dataset.aiBound = "1";
+      target.classList.add("tanuki-ai-clickable");
+      target.title = "နှိပ်ပြီး Tanuki Sensei AI နှင့် စကားပြောပါ";
+      target.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        win.classList.toggle("open");
+        if (win.classList.contains("open")) {
+          setTimeout(() => document.getElementById("tcInput").focus(), 100);
+        }
+      }, true);
+    }
+  }
+  bindExistingTanukiMascot();
+  setTimeout(bindExistingTanukiMascot, 800);
 
   function appendMsg(role, text) {
     const box = document.getElementById("tcMsgs");
@@ -2026,6 +2038,6 @@ window.speechSynthesis && window.speechSynthesis.getVoices();
     ch.onclick = () => askTanukiAI(ch.dataset.q);
   });
 })();
-</script>
+  </script>
 </body>
 </html>
