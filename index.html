@@ -2305,7 +2305,16 @@ window.speakJukugo = function(txt) {
     document.getElementById("tgBackMenuBtn").onclick = openGameSelector;
     document.getElementById("tgExitGameBtn").onclick = closeGameModal;
   }
-
+// Listen for XP rewards sent from mini-games (game.html & tanuki_forest_quest.html)
+  window.addEventListener("message", async (e) => {
+    if (e.data && e.data.type === "TANUKI_GAME_XP" && typeof e.data.xp === "number") {
+      if (typeof state !== "undefined") {
+        state.xp = (state.xp || 0) + e.data.xp;
+        if (typeof saveState === "function") await saveState();
+        if (typeof render === "function") render();
+      }
+    }
+  });
   gameBtn.onclick = openGameSelector;
 })();
   </script>
