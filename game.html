@@ -668,7 +668,8 @@
   ];
 
   // --- State ---
-  let gold = 0;
+  let gold = parseInt(localStorage.getItem('tanuki_potion_gold') || '0', 10);
+document.getElementById('gold-display').textContent = gold;
   let currentCustomer = null;
   let currentOrder = null;
   let selectedHerbs = [];
@@ -694,7 +695,7 @@
   const brewedPotionDisplay = document.getElementById('brewed-potion-display');
 
   function startGame() {
-    gold = 0;
+    
     document.getElementById('gold-display').textContent = gold;
     document.getElementById('start-modal').style.display = 'none';
     spawnNextCustomer();
@@ -878,6 +879,8 @@
 
       if (resultPotion === currentOrder.potion) {
         gold += 100;
+        localStorage.setItem('tanuki_potion_gold', gold.toString());
+window.parent.postMessage({ type: 'TANUKI_GAME_XP', xp: 15 }, '*');
         document.getElementById('gold-display').textContent = gold;
         playWelcomeChime();
         welcomeBubble.textContent = 'ありがとうございました！';
