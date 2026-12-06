@@ -2105,6 +2105,209 @@ window.speakJukugo = function(txt) {
     ch.onclick = () => askTanukiAI(ch.dataset.q);
   });
 })();
+  // =========================================================================
+// TANUKI MINI-GAME HUB (FLOATING SIDE ICON + GAME SELECTOR & PLAYER)
+// =========================================================================
+(function initTanukiGameHub() {
+  const style = document.createElement("style");
+  style.textContent = `
+    /* ညာဘက်ဘေးဘောင် (Tanuki Mascot အပေါ်တည့်တည့်) ဂိမ်းအိုင်ကွန်လေး */
+    #tanukiGameFab {
+      position: fixed;
+      right: 16px;
+      bottom: 96px;
+      z-index: 975;
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--card, rgba(16, 28, 50, 0.94));
+      border: 2px solid var(--accent, #a855f7);
+      color: #fff;
+      font-size: 21px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      transition: transform 0.18s, border-color 0.18s;
+    }
+    #tanukiGameFab:hover {
+      transform: scale(1.08);
+      border-color: var(--primary, #22d3ee);
+    }
+    #tanukiGameFab::after {
+      content: "GAME";
+      position: absolute;
+      bottom: -7px;
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: var(--accent, #a855f7);
+      color: #fff;
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+
+    /* Game Selector & Game Player Modal */
+    #tanukiGameModalBg {
+      position: fixed;
+      inset: 0;
+      z-index: 1005;
+      background: rgba(3, 7, 18, 0.86);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    #tanukiGameModalBg.open {
+      display: flex;
+    }
+    .tg-picker-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg, #091326);
+      border: 1.5px solid var(--accent, #a855f7);
+      border-radius: 18px;
+      padding: 20px;
+      color: var(--text, #f0f7ff);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+    }
+    .tg-game-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      margin-top: 12px;
+      border-radius: 14px;
+      background: var(--card, rgba(16, 28, 50, 0.95));
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      transition: 0.15s;
+      text-align: left;
+      width: 100%;
+      color: var(--text, #f0f7ff);
+    }
+    .tg-game-card:hover {
+      border-color: var(--primary, #22d3ee);
+      transform: translateY(-2px);
+    }
+    .tg-game-icon {
+      font-size: 32px;
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background: rgba(168, 85, 247, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .tg-player-box {
+      width: 100%;
+      max-width: 720px;
+      height: 88vh;
+      max-height: 860px;
+      background: #0b110d;
+      border: 2px solid var(--primary, #22d3ee);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .tg-player-head {
+      padding: 8px 14px;
+      background: var(--card, #101c32);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tg-iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #16101a;
+    }
+  `;
+  document.head.appendChild(style);
+
+  // 1. Create Side Floating Game Button
+  const gameBtn = document.createElement("button");
+  gameBtn.id = "tanukiGameFab";
+  gameBtn.title = "စာကျက်ရင်း အပန်းဖြေ ဂိမ်းဆော့ရန်";
+  gameBtn.innerHTML = "🎮";
+  document.body.appendChild(gameBtn);
+
+  // 2. Create Modal Container
+  const modalBg = document.createElement("div");
+  modalBg.id = "tanukiGameModalBg";
+  modalBg.onclick = (e) => {
+    if (e.target === modalBg) closeGameModal();
+  };
+  document.body.appendChild(modalBg);
+
+  function closeGameModal() {
+    modalBg.classList.remove("open");
+    modalBg.innerHTML = "";
+  }
+
+  // Show Game Selection Menu (2 Games)
+  function openGameSelector() {
+    modalBg.innerHTML = `
+      <div class="tg-picker-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:10px;">
+          <div>
+            <h3 style="margin:0;font-size:17px;">🎮 အပန်းဖြေ ဂိမ်းကစားကွင်း</h3>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">စာကျက်ရတာ ပင်ပန်းရင် ခဏနားပြီး ဂိမ်းဆော့ပါ!</div>
+          </div>
+          <button id="tgClosePickerBtn" style="padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;">✕</button>
+        </div>
+
+        <button class="tg-game-card" id="launchPotionShop">
+          <div class="tg-game-icon">🧪</div>
+          <div>
+            <div style="font-weight:800;font-size:15px;color:var(--primary);">狸の魔法薬屋 (Magic Potion Shop)</div>
+            <div style="font-size:12.5px;color:var(--muted);margin-top:3px;">ဂျပန်စာ အမှာစာလေးတွေ ဖတ်ပြီး မှော်ဆေးရည် ဖော်စပ်ပေးရတဲ့ Cozy ဂိမ်း</div>
+          </div>
+        </button>
+
+        <button class="tg-game-card" id="launchForestQuest">
+          <div class="tg-game-icon">🌲</div>
+          <div>
+            <div style="font-weight:800;font-size:15px;color:#34d399;">Tanuki Forest Quest</div>
+            <div style="font-size:12.5px;color:var(--muted);margin-top:3px;">မှော်သစ်တောထဲမှာ အဆိပ်မှိုတွေကို ရှောင်ရင်း ရတနာလိုက်ကောက်ရတဲ့ ဂိမ်း</div>
+          </div>
+        </button>
+      </div>
+    `;
+    modalBg.classList.add("open");
+
+    document.getElementById("tgClosePickerBtn").onclick = closeGameModal;
+    document.getElementById("launchPotionShop").onclick = () => launchGame("game.html", "🧪 狸の魔法薬屋 (Magic Potion Shop)");
+    document.getElementById("launchForestQuest").onclick = () => launchGame("tanuki_forest_quest.html", "🌲 Tanuki Forest Quest");
+  }
+
+  // Launch Selected Game inside Embedded Player
+  function launchGame(fileUrl, title) {
+    modalBg.innerHTML = `
+      <div class="tg-player-box">
+        <div class="tg-player-head">
+          <div style="font-weight:800;font-size:13.5px;color:var(--primary);">${title}</div>
+          <div style="display:flex;gap:8px;">
+            <button id="tgBackMenuBtn" style="font-size:12px;padding:5px 10px;border-radius:7px;border:1px solid var(--border);background:var(--tile);color:var(--text);cursor:pointer;">🔙 ဂိမ်းရွေးမည်</button>
+            <button id="tgExitGameBtn" style="font-size:12px;padding:5px 10px;border-radius:7px;border:1px solid #ef4444;background:rgba(239,68,68,0.18);color:#fca5a5;cursor:pointer;">✕ စာပြန်ကျက်မည်</button>
+          </div>
+        </div>
+        <iframe class="tg-iframe" src="${fileUrl}" allow="autoplay"></iframe>
+      </div>
+    `;
+    document.getElementById("tgBackMenuBtn").onclick = openGameSelector;
+    document.getElementById("tgExitGameBtn").onclick = closeGameModal;
+  }
+
+  gameBtn.onclick = openGameSelector;
+})();
   </script>
 </body>
 </html>
