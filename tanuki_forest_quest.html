@@ -1130,12 +1130,15 @@
                 }
             }
 
-            triggerGameOver() {
+triggerGameOver() {
                 this.state = 'GAMEOVER';
                 this.sound.playGameOver();
                 document.getElementById('final-score').textContent = this.score;
                 document.getElementById('final-best').textContent = this.bestScore;
                 document.getElementById('gameover-screen').classList.remove('hidden');
+
+                const earnedXP = Math.max(5, Math.floor(this.score / 10));
+                window.parent.postMessage({ type: 'TANUKI_GAME_XP', xp: earnedXP }, '*');
             }
 
             updateHUD() {
