@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tanuki Forest Quest - Pixel Fantasy Mini-Game</title>
+    <!-- Load Retro Pixel Font & Clean UI Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Padauk:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* ==========================================================================
+           CSS VARIABLES & RETRO FANTASY THEME
+           ========================================================================== */
+        :root {
+            --bg-dark: #0f1712;
+            --panel-bg: #1b2820;
+            --panel-border: #6b8e78;
+            --panel-highlight: #a3c9b2;
+            --gold: #facc15;
+            --emerald: #34d399;
+            --crimson: #f87171;
+            --text-light: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 50% 20%, #1e3528 0%, #0b110d 100%);
+            color: var(--text-light);
+            font-family: 'Press Start 2P', 'Padauk', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ==========================================================================
+           RETRO RPG FRAME & LAYOUT
+           ========================================================================== */
+        .game-wrapper {
+            width: 100%;
+            max-width: 680px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .rpg-box {
+            background-color: var(--panel-bg);
+            border: 4px solid var(--panel-border);
+            box-shadow: 
+                inset 0 0 0 3px #111a14,
+                0 6px 0 #080d0a,
+                0 10px 20px rgba(0, 0, 0, 0.6);
+            border-radius: 6px;
+            position: relative;
+        }
+
+        /* Header / HUD Bar */
+        .hud-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .hud-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .hud-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .hud-label {
+            font-size: 9px;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        .hud-value {
+            font-size: 13px;
+            color: var(--gold);
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        .hearts-container {
+            display: flex;
+            gap: 4px;
+            font-size: 16px;
+            filter: drop-shadow(2px 2px 0 #000);
+        }
+
+        .combo-badge {
+            background: #2e1065;
+            border: 2px solid #c084fc;
+            color: #f3e8ff;
+            padding: 4px 8px;
+            font-size: 10px;
+            border-radius: 4px;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.15s ease-out;
+        }
+
+        .combo-badge.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .icon-btn {
+            background: #26382d;
+            border: 3px solid var(--panel-border);
+            color: var(--text-light);
+            font-family: inherit;
+            font-size: 10px;
+            padding: 8px 10px;
+            cursor: pointer;
+            border-radius: 4px;
+            box-shadow: 0 3px 0 #0d1410;
+            transition: transform 0.08s;
+        }
+
+        .icon-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 0 0 #0d1410;
+        }
+
+        /* ==========================================================================
+           CANVAS CONTAINER & OVERLAY SCREENS
+           ========================================================================== */
+        .canvas-container {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            background-color: #16261b;
+            overflow: hidden;
+            position: relative;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: -webkit-crisp-edges;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        .overlay-screen {
+            position: absolute;
+            inset: 0;
+            background: rgba(11, 18, 14, 0.86);
+            backdrop-filter: blur(2px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            z-index: 10;
+            transition: opacity 0.25s ease;
+        }
+
+        .overlay-screen.hidden {
+            display: none;
+        }
+
+        .title-tanuki {
+            width: 56px;
+            height: 56px;
+            object-fit: contain;
+            image-rendering: pixelated;
+            margin-bottom: 6px;
+        }
+
+        .game-title {
+            font-size: clamp(18px, 4.5vw, 28px);
+            color: var(--gold);
+            text-shadow: 3px 3px 0 #78350f, 5px 5px 0 #000;
+            margin: 0 0 8px 0;
+            line-height: 1.4;
+        }
+
+        .game-subtitle {
+            font-family: 'Padauk', sans-serif;
+            font-size: clamp(13px, 3vw, 16px);
+            color: var(--emerald);
+            margin: 0 0 14px 0;
+            font-weight: 700;
+        }
+
+        .instructions-box {
+            background: rgba(27, 40, 32, 0.9);
+            border: 2px solid var(--panel-border);
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+            max-width: 440px;
+            font-family: 'Padauk', sans-serif;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #e2e8f0;
+        }
+
+        .instructions-box span.highlight {
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        .instructions-box span.danger {
+            color: var(--crimson);
+            font-weight: bold;
+        }
+
+        .rpg-btn {
+            background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+            border: 3px solid #a7f3d0;
+            color: #022c22;
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(12px, 3vw, 15px);
+            padding: 14px 24px;
+            cursor: pointer;
+            border-radius: 6px;
+            box-shadow: 0 5px 0 #064e3b, 0 8px 15px rgba(0,0,0,0.5);
+            transition: transform 0.1s, filter 0.1s;
+            text-transform: uppercase;
+        }
+
+        .rpg-btn:hover {
+            filter: brightness(1.1);
+        }
+
+        .rpg-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #064e3b;
+        }
+
+        .stats-summary {
+            display: flex;
+            gap: 20px;
+            margin: 14px 0 22px 0;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 12px 20px;
+            border-radius: 6px;
+            border: 2px solid #334155;
+        }
+
+        /* ==========================================================================
+           TOUCH / ON-SCREEN CONTROLS (MOBILE & MOUSE FRIENDLY)
+           ========================================================================== */
+        .controls-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 16px;
+            gap: 12px;
+        }
+
+        .dpad {
+            display: grid;
+            grid-template-columns: repeat(3, 48px);
+            grid-template-rows: repeat(3, 44px);
+            gap: 4px;
+        }
+
+        .dpad-btn {
+            background: linear-gradient(180deg, #334a3d 0%, #223329 100%);
+            border: 3px solid var(--panel-border);
+            border-radius: 6px;
+            color: var(--text-light);
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0e1712;
+            touch-action: none;
+        }
+
+        .dpad-btn:active, .dpad-btn.pressed {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #0e1712;
+            background: #3f5c4c;
+            border-color: var(--gold);
+        }
+
+        .dpad-up { grid-column: 2; grid-row: 1; }
+        .dpad-left { grid-column: 1; grid-row: 2; }
+        .dpad-right { grid-column: 3; grid-row: 2; }
+        .dpad-down { grid-column: 2; grid-row: 3; }
+
+        .action-pad {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+        }
+
+        .dash-btn {
+            background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+            border: 3px solid #fde68a;
+            color: #451a03;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 11px;
+            padding: 16px 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #78350f;
+            touch-action: none;
+        }
+
+        .dash-btn:active, .dash-btn.pressed {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #78350f;
+        }
+
+        .dash-btn.cooldown {
+            opacity: 0.5;
+            filter: grayscale(0.7);
+        }
+
+        .control-hint {
+            font-family: 'Padauk', sans-serif;
+            font-size: 11px;
+            color: var(--text-muted);
+            text-align: right;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-family: 'Padauk', sans-serif;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-wrapper">
+        <!-- TOP HUD BAR -->
+        <header class="rpg-box hud-bar">
+            <div class="hud-group">
+                <div class="hud-item">
+                    <span class="hud-label">LIFE / အသက်</span>
+                    <div class="hearts-container" id="hud-hearts">❤️❤️❤️</div>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">WAVE / အဆင့်</span>
+                    <span class="hud-value" id="hud-wave" style="color: #34d399;">1</span>
+                </div>
+            </div>
+
+            <div class="combo-badge" id="hud-combo">x2 COMBO!</div>
+
+            <div class="hud-group">
+                <div class="hud-item" style="text-align: right;">
+                    <span class="hud-label">SCORE / ရမှတ်</span>
+                    <span class="hud-value" id="hud-score">0</span>
+                </div>
+                <div class="hud-item" style="text-align: right;">
+                    <span class="hud-label">BEST</span>
+                    <span class="hud-value" id="hud-best" style="color: #cbd5e1;">0</span>
+                </div>
+                <button class="icon-btn" id="btn-mute" title="Toggle Sound">🔊</button>
+            </div>
+        </header>
+
+        <!-- MAIN GAME CANVAS VIEWPORT -->
+        <main class="rpg-box canvas-container">
+            <canvas id="gameCanvas" width="320" height="240"></canvas>
+
+            <!-- START / TITLE SCREEN -->
+            <div class="overlay-screen" id="start-screen">
+                <img src="tanuki.png" alt="Tanuki" class="title-tanuki" />
+                <h1 class="game-title">TANUKI<br>FOREST QUEST</h1>
+                <p class="game-subtitle">မှော်သစ်တောထဲက တာနူကီလေးရဲ့ စွန့်စားခန်း</p>
+                
+                <div class="instructions-box">
+                    🍂 <span class="highlight">Spirit Acorns & Crystals</span> တွေကို လိုက်ကောက်ပါ။<br>
+                    🍄 အဆိပ်မှို (<span class="danger">Slimes</span>) တွေကို ရှောင်ရှားပါ။<br>
+                    ⚡ <span class="highlight">Space / Shift</span> (သို့) <span class="highlight">DASH</span> ခလုတ်နဲ့ အမြန်ရှောင်တိမ်းနိုင်ပါတယ်။
+                </div>
+
+                <button class="rpg-btn" id="btn-start">▶ START QUEST</button>
+            </div>
+
+            <!-- GAME OVER SCREEN -->
+            <div class="overlay-screen hidden" id="gameover-screen">
+                <img src="tanuki.png" alt="Tanuki" class="title-tanuki" />
+                <h2 class="game-title" style="color: var(--crimson);">QUEST ENDED</h2>
+                <p class="game-subtitle">တာနူကီလေး အနားယူဖို့ အချိန်တန်ပါပြီ</p>
+
+                <div class="stats-summary">
+                    <div class="hud-item">
+                        <span class="hud-label">FINAL SCORE</span>
+                        <span class="hud-value" id="final-score" style="font-size: 18px;">0</span>
+                    </div>
+                    <div class="hud-item">
+                        <span class="hud-label">HIGH SCORE</span>
+                        <span class="hud-value" id="final-best" style="font-size: 18px; color: var(--emerald);">0</span>
+                    </div>
+                </div>
+
+                <button class="rpg-btn" id="btn-restart">↻ PLAY AGAIN</button>
+            </div>
+        </main>
+
+        <!-- ON-SCREEN TOUCH / MOUSE CONTROLS -->
+        <section class="rpg-box controls-area">
+            <div class="dpad">
+                <button class="dpad-btn dpad-up" data-key="ArrowUp" aria-label="Up">▲</button>
+                <button class="dpad-btn dpad-left" data-key="ArrowLeft" aria-label="Left">◀</button>
+                <button class="dpad-btn dpad-right" data-key="ArrowRight" aria-label="Right">▶</button>
+                <button class="dpad-btn dpad-down" data-key="ArrowDown" aria-label="Down">▼</button>
+            </div>
+
+            <div class="action-pad">
+                <button class="dash-btn" id="btn-dash">⚡ DASH</button>
+                <div class="control-hint">
+                    Keyboard: WASD / Arrows + Space<br>
+                    Touch / Click buttons to move
+                </div>
+            </div>
+        </section>
+
+        <div class="footer-note">
+            Study with Tanuki Mini-Game Prototype • Ready for GitHub Pages & Firebase Hosting
+        </div>
+    </div>
+
+    <script>
+        // ==========================================================================
+        // 1. RETRO 8-BIT AUDIO SYNTHESIZER (WEB AUDIO API)
+        // ==========================================================================
+        class RetroSoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                return this.muted;
+            }
+
+            playTone(freq, type, duration, vol = 0.12, slideFreq = null) {
+                if (this.muted) return;
+                try {
+                    this.init();
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    if (slideFreq) {
+                        osc.frequency.exponentialRampToValueAtTime(slideFreq, this.ctx.currentTime + duration);
+                    }
+                    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch (e) {}
+            }
+
+            playCollect(combo = 1) {
+                const baseFreq = 520 + Math.min(combo * 45, 450);
+                this.playTone(baseFreq, 'square', 0.08, 0.09);
+                setTimeout(() => this.playTone(baseFreq * 1.5, 'square', 0.12, 0.09), 55);
+            }
+
+            playCrystal() {
+                this.playTone(660, 'triangle', 0.08, 0.14);
+                setTimeout(() => this.playTone(880, 'triangle', 0.08, 0.14), 60);
+                setTimeout(() => this.playTone(1320, 'square', 0.18, 0.12), 120);
+            }
+
+            playDash() {
+                this.playTone(320, 'triangle', 0.14, 0.14, 110);
+            }
+
+            playHurt() {
+                this.playTone(190, 'sawtooth', 0.15, 0.16, 75);
+                setTimeout(() => this.playTone(130, 'sawtooth', 0.2, 0.16, 55), 90);
+            }
+
+            playWaveUp() {
+                const notes = [440, 554, 659, 880];
+                notes.forEach((n, i) => {
+                    setTimeout(() => this.playTone(n, 'square', 0.12, 0.1), i * 80);
+                });
+            }
+
+            playGameOver() {
+                const notes = [392, 349, 311, 261];
+                notes.forEach((n, i) => {
+                    setTimeout(() => this.playTone(n, 'sawtooth', 0.22, 0.12), i * 160);
+                });
+            }
+        }
+
+        // ==========================================================================
+        // 2. PROCEDURAL PIXEL-ART SPRITE GENERATOR (Environment & Items)
+        // ==========================================================================
+        class SpriteAtlas {
+            constructor() {
+                this.sprites = {};
+                this.palette = {
+                    '.': null,
+                    'K': '#181414',
+                    'C': '#f1c27d',
+                    'W': '#ffffff',
+                    'G': '#10b981',
+                    'Y': '#facc15',
+                    'O': '#d97706',
+                    'R': '#ef4444',
+                    'P': '#a855f7',
+                    'p': '#e9d5ff',
+                    'S': '#64748b',
+                    's': '#475569',
+                    'T': '#14532d',
+                    't': '#166534'
+                };
+                this.buildAllSprites();
+            }
+
+            createSprite(matrix) {
+                const h = matrix.length;
+                const w = matrix[0].length;
+                const offCanvas = document.createElement('canvas');
+                offCanvas.width = w;
+                offCanvas.height = h;
+                const octx = offCanvas.getContext('2d');
+
+                for (let y = 0; y < h; y++) {
+                    for (let x = 0; x < w; x++) {
+                        const char = matrix[y][x];
+                        const color = this.palette[char];
+                        if (color) {
+                            octx.fillStyle = color;
+                            octx.fillRect(x, y, 1, 1);
+                        }
+                    }
+                }
+                return offCanvas;
+            }
+
+            buildAllSprites() {
+                // Golden Spirit Acorn (12x12)
+                const acorn = [
+                    ".....KK.....",
+                    "....KOOK....",
+                    "...KOOOOOK..",
+                    "..KOOOOOOOK.",
+                    "..KKKKKKKKK.",
+                    "...KYYYYYK..",
+                    "...KYYWYYK..",
+                    "...KYYYYYK..",
+                    "....KYYYK...",
+                    ".....KYK....",
+                    "......K.....",
+                    "............"
+                ];
+                this.sprites.acorn = this.createSprite(acorn);
+
+                // Mana Crystal (12x12)
+                const crystal = [
+                    ".....KK.....",
+                    "....KppK....",
+                    "...KpPPpK...",
+                    "..KpPPPPpK..",
+                    "..KpPWPPpK..",
+                    "..KpPPPPpK..",
+                    "...KpPPpK...",
+                    "....KppK....",
+                    ".....KK.....",
+                    "............",
+                    "............",
+                    "............"
+                ];
+                this.sprites.crystal = this.createSprite(crystal);
+
+                // Enchanted Poison Mushroom Slime (14x14)
+                const slimeA = [
+                    "....KKKKKK....",
+                    "..KKRRRRRRKK..",
+                    ".KRRWWRRRRWWRK",
+                    ".KRRRRRRRRRRRK",
+                    "KRRWWRRRRRRWRK",
+                    "KRRRRRRRRRRRRK",
+                    ".KKKKKKKKKKKK.",
+                    "..KCCCCCCCCK..",
+                    "..KCCKCCKCCK..",
+                    "..KCCCCCCCCK..",
+                    "...KKKKKKKK...",
+                    "..............",
+                    "..............",
+                    ".............."
+                ];
+                const slimeB = [
+                    "..............",
+                    "...KKKKKKKK...",
+                    ".KKRRRRRRRRKK.",
+                    "KRRWWRRRRRWWRK",
+                    "KRRRRRRRRRRRRK",
+                    "KRRWWRRRRRRWRK",
+                    "KKKKKKKKKKKKKK",
+                    ".KCCCCCCCCCCK.",
+                    ".KCCKCCCCKCCK.",
+                    "..KKKKKKKKKK..",
+                    "..............",
+                    "..............",
+                    "..............",
+                    ".............."
+                ];
+                this.sprites.slimeA = this.createSprite(slimeA);
+                this.sprites.slimeB = this.createSprite(slimeB);
+
+                // Ancient Forest Shrine / Lantern (16x18)
+                const shrine = [
+                    "......KKKK......",
+                    ".....KSSSSK.....",
+                    "....KSSSSSSK....",
+                    "..KKKKKKKKKKKK..",
+                    ".KSSSSSSSSSSSSK.",
+                    "..KKKKKKKKKKKK..",
+                    "....KSSYYSSK....",
+                    "....KSYYYYsK....",
+                    "....KSSYYsSK....",
+                    "....KKKKKKKK....",
+                    ".....KSSSSK.....",
+                    ".....KSssSK.....",
+                    ".....KSSSSK.....",
+                    "....KSSSSSSK....",
+                    "...KSSSSSSSSK...",
+                    "..KKKKKKKKKKKK..",
+                    "................",
+                    "................"
+                ];
+                this.sprites.shrine = this.createSprite(shrine);
+
+                // Forest Tree Top (20x20)
+                const tree = [
+                    "......KKKKKKKK......",
+                    "....KKttttttttKK....",
+                    "...KttttGGGGttttK...",
+                    "..KtttGGGGGGGGtttK..",
+                    ".KtttGGGGGGGGGGtttK.",
+                    ".KttGGGGGGGGGGGGttK.",
+                    "KttGGGGGGGGGGGGGGttK",
+                    "KttGGGGGGGGGGGGGGttK",
+                    "KtttGGGGGGGGGGGGtttK",
+                    ".KtttGGGGGGGGGGtttK.",
+                    ".KTTTTttttttttTTTTK.",
+                    "..KTTTTTTTTTTTTTTK..",
+                    "...KKKKKKKKKKKKKK...",
+                    ".......KOOOOOK......",
+                    ".......KOOtOOK......",
+                    ".......KOOOOOK......",
+                    "......KOOOOOOOK.....",
+                    ".....KKKKKKKKKKK....",
+                    "....................",
+                    "...................."
+                ];
+                this.sprites.tree = this.createSprite(tree);
+            }
+        }
+
+        // ==========================================================================
+        // 3. MAIN GAME ENGINE & STATE MANAGEMENT
+        // ==========================================================================
+        class TanukiGame {
+            constructor() {
+                this.canvas = document.getElementById('gameCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.ctx.imageSmoothingEnabled = false;
+
+                this.width = this.canvas.width;   // 320
+                this.height = this.canvas.height; // 240
+
+                this.sound = new RetroSoundEngine();
+                this.atlas = new SpriteAtlas();
+
+                // Load User's Custom Tanuki Sprite (tanuki.png)
+                this.tanukiImg = new Image();
+                this.tanukiImg.src = 'tanuki.png';
+
+                // Input State
+                this.keys = {};
+
+                // Persistent High Score
+                this.bestScore = parseInt(localStorage.getItem('tanuki_quest_best') || '0', 10);
+
+                // Game State
+                this.state = 'START';
+                this.score = 0;
+                this.wave = 1;
+                this.acornsCollected = 0;
+                this.combo = 1;
+                this.comboTimer = 0;
+                this.shakeTimer = 0;
+                this.frameTick = 0;
+
+                // Entities
+                this.player = null;
+                this.collectibles = [];
+                this.enemies = [];
+                this.obstacles = [];
+                this.particles = [];
+                this.floatingTexts = [];
+                this.fireflies = [];
+
+                this.initFireflies();
+                this.bindEvents();
+                this.updateHUD();
+
+                this.lastTime = performance.now();
+                requestAnimationFrame((t) => this.loop(t));
+            }
+
+            initFireflies() {
+                this.fireflies = [];
+                for (let i = 0; i < 18; i++) {
+                    this.fireflies.push({
+                        x: Math.random() * this.width,
+                        y: Math.random() * this.height,
+                        phase: Math.random() * Math.PI * 2,
+                        speedX: (Math.random() - 0.5) * 0.25,
+                        speedY: (Math.random() - 0.5) * 0.25
+                    });
+                }
+            }
+
+            startNewGame() {
+                this.sound.init();
+                this.score = 0;
+                this.wave = 1;
+                this.acornsCollected = 0;
+                this.combo = 1;
+                this.comboTimer = 0;
+                this.shakeTimer = 0;
+                this.particles = [];
+                this.floatingTexts = [];
+
+                // Initialize Player at center clearing
+                this.player = {
+                    x: this.width / 2 - 8,
+                    y: this.height / 2 + 12,
+                    w: 15,
+                    h: 15,
+                    speed: 1.5,
+                    facing: 'right',
+                    moving: false,
+                    hp: 3,
+                    maxHp: 3,
+                    invulnTimer: 0,
+                    dashTimer: 0,
+                    dashCooldown: 0,
+                    dashDirX: 0,
+                    dashDirY: 0
+                };
+
+                // Decorative & Solid Forest Obstacles (Shrine + Corner Trees)
+                this.obstacles = [
+                    { type: 'shrine', x: this.width / 2 - 8, y: this.height / 2 - 26, w: 14, h: 14 },
+                    { type: 'tree', x: 14, y: 14, w: 16, h: 16 },
+                    { type: 'tree', x: this.width - 34, y: 16, w: 16, h: 16 },
+                    { type: 'tree', x: 16, y: this.height - 34, w: 16, h: 16 },
+                    { type: 'tree', x: this.width - 34, y: this.height - 34, w: 16, h: 16 }
+                ];
+
+                this.collectibles = [];
+                this.enemies = [];
+
+                for (let i = 0; i < 4; i++) this.spawnCollectible('acorn');
+                this.spawnEnemy();
+                this.spawnEnemy();
+
+                this.state = 'PLAYING';
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('gameover-screen').classList.add('hidden');
+                this.updateHUD();
+            }
+
+            findSafeSpawnPosition(size = 12, minDistanceFromPlayer = 45) {
+                for (let attempt = 0; attempt < 40; attempt++) {
+                    const margin = 22;
+                    const x = margin + Math.random() * (this.width - margin * 2 - size);
+                    const y = margin + Math.random() * (this.height - margin * 2 - size);
+
+                    if (this.player) {
+                        const dx = x - this.player.x;
+                        const dy = y - this.player.y;
+                        if (Math.hypot(dx, dy) < minDistanceFromPlayer) continue;
+                    }
+
+                    const rect = { x, y, w: size, h: size };
+                    const hitsObstacle = this.obstacles.some(obs => this.rectsOverlap(rect, obs));
+                    if (!hitsObstacle) {
+                        return { x, y };
+                    }
+                }
+                return { x: 40, y: 40 };
+            }
+
+            spawnCollectible(type = 'acorn') {
+                const pos = this.findSafeSpawnPosition(12, 30);
+                this.collectibles.push({
+                    type,
+                    x: pos.x,
+                    y: pos.y,
+                    w: 10,
+                    h: 10,
+                    bobOffset: Math.random() * Math.PI * 2
+                });
+            }
+
+            spawnEnemy() {
+                const pos = this.findSafeSpawnPosition(12, 65);
+                const angle = Math.random() * Math.PI * 2;
+                const baseSpeed = 0.55 + Math.min(this.wave * 0.08, 0.85);
+                this.enemies.push({
+                    x: pos.x,
+                    y: pos.y,
+                    w: 12,
+                    h: 10,
+                    vx: Math.cos(angle) * baseSpeed,
+                    vy: Math.sin(angle) * baseSpeed,
+                    speed: baseSpeed,
+                    aiTimer: 60 + Math.random() * 90
+                });
+            }
+
+            triggerDash() {
+                if (this.state !== 'PLAYING' || !this.player) return;
+                if (this.player.dashCooldown > 0 || this.player.dashTimer > 0) return;
+
+                let dx = 0;
+                let dy = 0;
+                if (this.keys['ArrowLeft'] || this.keys['KeyA']) dx -= 1;
+                if (this.keys['ArrowRight'] || this.keys['KeyD']) dx += 1;
+                if (this.keys['ArrowUp'] || this.keys['KeyW']) dy -= 1;
+                if (this.keys['ArrowDown'] || this.keys['KeyS']) dy += 1;
+
+                if (dx === 0 && dy === 0) {
+                    dx = this.player.facing === 'right' ? 1 : -1;
+                } else {
+                    const len = Math.hypot(dx, dy);
+                    dx /= len;
+                    dy /= len;
+                }
+
+                this.player.dashDirX = dx;
+                this.player.dashDirY = dy;
+                this.player.dashTimer = 10;
+                this.player.dashCooldown = 75;
+                this.sound.playDash();
+
+                for (let i = 0; i < 8; i++) {
+                    this.spawnParticle(this.player.x + 7, this.player.y + 7, '#a7f3d0');
+                }
+            }
+
+            spawnParticle(x, y, color) {
+                this.particles.push({
+                    x,
+                    y,
+                    vx: (Math.random() - 0.5) * 2.2,
+                    vy: (Math.random() - 0.5) * 2.2 - 0.5,
+                    life: 18 + Math.random() * 12,
+                    maxLife: 30,
+                    color
+                });
+            }
+
+            spawnFloatingText(x, y, text, color = '#facc15') {
+                this.floatingTexts.push({
+                    x,
+                    y,
+                    text,
+                    color,
+                    life: 38
+                });
+            }
+
+            rectsOverlap(a, b) {
+                return (
+                    a.x < b.x + b.w &&
+                    a.x + a.w > b.x &&
+                    a.y < b.y + b.h &&
+                    a.y + a.h > b.y
+                );
+            }
+
+            // ======================================================================
+            // UPDATE LOGIC (60 FPS)
+            // ======================================================================
+            update() {
+                this.frameTick++;
+
+                for (const f of this.fireflies) {
+                    f.x += f.speedX;
+                    f.y += f.speedY;
+                    f.phase += 0.05;
+                    if (f.x < 0) f.x = this.width;
+                    if (f.x > this.width) f.x = 0;
+                    if (f.y < 0) f.y = this.height;
+                    if (f.y > this.height) f.y = 0;
+                }
+
+                if (this.state !== 'PLAYING') return;
+
+                if (this.shakeTimer > 0) this.shakeTimer--;
+
+                if (this.combo > 1) {
+                    this.comboTimer--;
+                    if (this.comboTimer <= 0) {
+                        this.combo = 1;
+                        this.updateHUD();
+                    }
+                }
+
+                const p = this.player;
+                if (p.invulnTimer > 0) p.invulnTimer--;
+                if (p.dashCooldown > 0) {
+                    p.dashCooldown--;
+                    document.getElementById('btn-dash').classList.add('cooldown');
+                } else {
+                    document.getElementById('btn-dash').classList.remove('cooldown');
+                }
+
+                let moveX = 0;
+                let moveY = 0;
+
+                if (p.dashTimer > 0) {
+                    p.dashTimer--;
+                    moveX = p.dashDirX * 3.8;
+                    moveY = p.dashDirY * 3.8;
+                    if (this.frameTick % 2 === 0) {
+                        this.spawnParticle(p.x + 7, p.y + 10, '#34d399');
+                    }
+                } else {
+                    if (this.keys['ArrowLeft'] || this.keys['KeyA']) moveX -= 1;
+                    if (this.keys['ArrowRight'] || this.keys['KeyD']) moveX += 1;
+                    if (this.keys['ArrowUp'] || this.keys['KeyW']) moveY -= 1;
+                    if (this.keys['ArrowDown'] || this.keys['KeyS']) moveY += 1;
+
+                    if (moveX !== 0 || moveY !== 0) {
+                        const len = Math.hypot(moveX, moveY);
+                        moveX = (moveX / len) * p.speed;
+                        moveY = (moveY / len) * p.speed;
+                        p.moving = true;
+                        if (moveX < 0) p.facing = 'left';
+                        if (moveX > 0) p.facing = 'right';
+                    } else {
+                        p.moving = false;
+                    }
+                }
+
+                p.x = Math.max(8, Math.min(this.width - 8 - p.w, p.x + moveX));
+                for (const obs of this.obstacles) {
+                    if (this.rectsOverlap(p, obs)) {
+                        p.x -= moveX;
+                    }
+                }
+
+                p.y = Math.max(8, Math.min(this.height - 8 - p.h, p.y + moveY));
+                for (const obs of this.obstacles) {
+                    if (this.rectsOverlap(p, obs)) {
+                        p.y -= moveY;
+                    }
+                }
+
+                // Collectibles
+                for (let i = this.collectibles.length - 1; i >= 0; i--) {
+                    const item = this.collectibles[i];
+                    if (this.rectsOverlap(p, item)) {
+                        this.collectibles.splice(i, 1);
+
+                        if (item.type === 'crystal') {
+                            const pts = 50 * this.combo;
+                            this.score += pts;
+                            this.sound.playCrystal();
+                            this.spawnFloatingText(item.x, item.y - 4, `+${pts}!`, '#e879f9');
+                            for (let k = 0; k < 12; k++) this.spawnParticle(item.x + 5, item.y + 5, '#e879f9');
+
+                            if (p.hp < p.maxHp) {
+                                p.hp++;
+                                this.spawnFloatingText(p.x, p.y - 12, '+1 HEART', '#34d399');
+                            }
+                            this.spawnCollectible('acorn');
+                        } else {
+                            this.acornsCollected++;
+                            const pts = 10 * this.combo;
+                            this.score += pts;
+                            this.sound.playCollect(this.combo);
+                            this.spawnFloatingText(item.x, item.y - 4, `+${pts}`, '#facc15');
+                            for (let k = 0; k < 8; k++) this.spawnParticle(item.x + 5, item.y + 5, '#facc15');
+
+                            this.combo = Math.min(this.combo + 1, 8);
+                            this.comboTimer = 190;
+
+                            if (this.acornsCollected % 6 === 0) {
+                                this.spawnCollectible('crystal');
+                            } else {
+                                this.spawnCollectible('acorn');
+                            }
+
+                            if (this.acornsCollected % 5 === 0) {
+                                this.wave++;
+                                this.sound.playWaveUp();
+                                this.spawnFloatingText(this.width / 2 - 24, this.height / 2, `WAVE ${this.wave}!`, '#34d399');
+                                if (this.enemies.length < 7) {
+                                    this.spawnEnemy();
+                                }
+                            }
+                        }
+
+                        if (this.score > this.bestScore) {
+                            this.bestScore = this.score;
+                            localStorage.setItem('tanuki_quest_best', this.bestScore.toString());
+                        }
+                        this.updateHUD();
+                    }
+                }
+
+                // Enemies
+                for (const enemy of this.enemies) {
+                    enemy.aiTimer--;
+                    if (enemy.aiTimer <= 0) {
+                        enemy.aiTimer = 70 + Math.random() * 80;
+                        if (Math.random() < 0.55) {
+                            const angle = Math.atan2(p.y - enemy.y, p.x - enemy.x) + (Math.random() - 0.5) * 0.8;
+                            enemy.vx = Math.cos(angle) * enemy.speed;
+                            enemy.vy = Math.sin(angle) * enemy.speed;
+                        } else {
+                            const angle = Math.random() * Math.PI * 2;
+                            enemy.vx = Math.cos(angle) * enemy.speed;
+                            enemy.vy = Math.sin(angle) * enemy.speed;
+                        }
+                    }
+
+                    enemy.x += enemy.vx;
+                    if (enemy.x < 10 || enemy.x > this.width - 10 - enemy.w) {
+                        enemy.vx *= -1;
+                        enemy.x = Math.max(10, Math.min(this.width - 10 - enemy.w, enemy.x));
+                    }
+                    for (const obs of this.obstacles) {
+                        if (this.rectsOverlap(enemy, obs)) {
+                            enemy.x -= enemy.vx;
+                            enemy.vx *= -1;
+                        }
+                    }
+
+                    enemy.y += enemy.vy;
+                    if (enemy.y < 10 || enemy.y > this.height - 10 - enemy.h) {
+                        enemy.vy *= -1;
+                        enemy.y = Math.max(10, Math.min(this.height - 10 - enemy.h, enemy.y));
+                    }
+                    for (const obs of this.obstacles) {
+                        if (this.rectsOverlap(enemy, obs)) {
+                            enemy.y -= enemy.vy;
+                            enemy.vy *= -1;
+                        }
+                    }
+
+                    if (p.invulnTimer <= 0 && p.dashTimer <= 0 && this.rectsOverlap(p, enemy)) {
+                        p.hp--;
+                        p.invulnTimer = 85;
+                        this.combo = 1;
+                        this.shakeTimer = 14;
+                        this.sound.playHurt();
+                        this.spawnFloatingText(p.x, p.y - 6, '-1 HEART!', '#f87171');
+                        for (let k = 0; k < 14; k++) this.spawnParticle(p.x + 7, p.y + 7, '#ef4444');
+                        this.updateHUD();
+
+                        if (p.hp <= 0) {
+                            this.triggerGameOver();
+                            return;
+                        }
+                    }
+                }
+
+                for (let i = this.particles.length - 1; i >= 0; i--) {
+                    const pt = this.particles[i];
+                    pt.x += pt.vx;
+                    pt.y += pt.vy;
+                    pt.life--;
+                    if (pt.life <= 0) this.particles.splice(i, 1);
+                }
+
+                for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+                    const ft = this.floatingTexts[i];
+                    ft.y -= 0.35;
+                    ft.life--;
+                    if (ft.life <= 0) this.floatingTexts.splice(i, 1);
+                }
+            }
+
+            triggerGameOver() {
+                this.state = 'GAMEOVER';
+                this.sound.playGameOver();
+                document.getElementById('final-score').textContent = this.score;
+                document.getElementById('final-best').textContent = this.bestScore;
+                document.getElementById('gameover-screen').classList.remove('hidden');
+            }
+
+            updateHUD() {
+                document.getElementById('hud-score').textContent = this.score;
+                document.getElementById('hud-best').textContent = this.bestScore;
+                document.getElementById('hud-wave').textContent = this.wave;
+
+                const hp = this.player ? Math.max(0, this.player.hp) : 3;
+                const maxHp = this.player ? this.player.maxHp : 3;
+                document.getElementById('hud-hearts').textContent = '❤️'.repeat(hp) + '🖤'.repeat(maxHp - hp);
+
+                const comboEl = document.getElementById('hud-combo');
+                if (this.combo > 1 && this.state === 'PLAYING') {
+                    comboEl.textContent = `x${this.combo} COMBO!`;
+                    comboEl.classList.add('active');
+                } else {
+                    comboEl.classList.remove('active');
+                }
+            }
+
+            // ======================================================================
+            // PIXEL RENDERING PIPELINE
+            // ======================================================================
+            drawForestBackground() {
+                this.ctx.fillStyle = '#1b3022';
+                this.ctx.fillRect(0, 0, this.width, this.height);
+
+                for (let y = 0; y < this.height; y += 16) {
+                    for (let x = 0; x < this.width; x += 16) {
+                        if (((x + y) / 16) % 2 === 0) {
+                            this.ctx.fillStyle = '#1f3626';
+                            this.ctx.fillRect(x, y, 16, 16);
+                        }
+                        const seed = (x * 31 + y * 17) % 19;
+                        if (seed === 0) {
+                            this.ctx.fillStyle = '#2d4f38';
+                            this.ctx.fillRect(x + 4, y + 6, 2, 3);
+                            this.ctx.fillRect(x + 7, y + 5, 2, 4);
+                        } else if (seed === 5) {
+                            this.ctx.fillStyle = '#fef08a';
+                            this.ctx.fillRect(x + 10, y + 10, 2, 2);
+                        } else if (seed === 11) {
+                            this.ctx.fillStyle = '#93c5fd';
+                            this.ctx.fillRect(x + 5, y + 12, 2, 2);
+                        }
+                    }
+                }
+
+                // Enchanted Dirt Clearing Path around center shrine
+                this.ctx.fillStyle = '#2c261d';
+                this.ctx.fillRect(this.width / 2 - 44, this.height / 2 - 34, 88, 72);
+                this.ctx.fillStyle = '#383024';
+                this.ctx.fillRect(this.width / 2 - 40, this.height / 2 - 30, 80, 64);
+
+                // Outer Forest Border Hedge
+                this.ctx.strokeStyle = '#0f1c14';
+                this.ctx.lineWidth = 8;
+                this.ctx.strokeRect(4, 4, this.width - 8, this.height - 8);
+            }
+
+            drawShadow(x, y, w) {
+                this.ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+                this.ctx.fillRect(Math.round(x + 2), Math.round(y), Math.round(w - 4), 3);
+            }
+
+            render() {
+                this.ctx.save();
+
+                if (this.shakeTimer > 0) {
+                    const sx = (Math.random() - 0.5) * 4;
+                    const sy = (Math.random() - 0.5) * 4;
+                    this.ctx.translate(Math.round(sx), Math.round(sy));
+                }
+
+                this.drawForestBackground();
+
+                // Draw Obstacles (Shrine & Trees)
+                for (const obs of this.obstacles) {
+                    if (obs.type === 'shrine') {
+                        this.drawShadow(obs.x, obs.y + 13, 16);
+                        this.ctx.drawImage(this.atlas.sprites.shrine, Math.round(obs.x - 1), Math.round(obs.y - 3));
+                        const glowRadius = 16 + Math.sin(this.frameTick * 0.08) * 3;
+                        const grad = this.ctx.createRadialGradient(
+                            obs.x + 7, obs.y + 4, 1,
+                            obs.x + 7, obs.y + 4, glowRadius
+                        );
+                        grad.addColorStop(0, 'rgba(250, 204, 21, 0.32)');
+                        grad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+                        this.ctx.fillStyle = grad;
+                        this.ctx.fillRect(obs.x - 12, obs.y - 14, 38, 38);
+                    } else if (obs.type === 'tree') {
+                        this.drawShadow(obs.x, obs.y + 15, 20);
+                        this.ctx.drawImage(this.atlas.sprites.tree, Math.round(obs.x - 2), Math.round(obs.y - 3));
+                    }
+                }
+
+                // Draw Collectibles
+                for (const item of this.collectibles) {
+                    const bobY = Math.sin(this.frameTick * 0.1 + item.bobOffset) * 2;
+                    this.drawShadow(item.x, item.y + 10, 12);
+                    const sprite = item.type === 'crystal' ? this.atlas.sprites.crystal : this.atlas.sprites.acorn;
+                    this.ctx.drawImage(sprite, Math.round(item.x - 1), Math.round(item.y + bobY));
+                }
+
+                // Draw Enemies
+                const slimeFrame = Math.floor(this.frameTick / 14) % 2 === 0
+                    ? this.atlas.sprites.slimeA
+                    : this.atlas.sprites.slimeB;
+                for (const enemy of this.enemies) {
+                    this.drawShadow(enemy.x, enemy.y + 9, 14);
+                    this.ctx.drawImage(slimeFrame, Math.round(enemy.x - 1), Math.round(enemy.y - 1));
+                }
+
+                // Draw Player using Custom tanuki.png Sprite
+                if (this.player) {
+                    const p = this.player;
+                    const visible = p.invulnTimer <= 0 || Math.floor(this.frameTick / 3) % 2 === 0;
+                    if (visible) {
+                        this.drawShadow(p.x, p.y + 14, 16);
+
+                        // Cute walking hop & tilt animation
+                        const walkBounce = p.moving ? Math.abs(Math.sin(this.frameTick * 0.35)) * -2.5 : 0;
+                        const walkTilt = p.moving ? Math.sin(this.frameTick * 0.35) * 0.1 : 0;
+                        const drawSize = 22; // Crisp visual size for tanuki.png
+
+                        this.ctx.save();
+                        this.ctx.translate(Math.round(p.x + p.w / 2), Math.round(p.y + p.h / 2 + walkBounce - 2));
+                        if (p.facing === 'left') {
+                            this.ctx.scale(-1, 1);
+                        }
+                        this.ctx.rotate(walkTilt);
+
+                        if (this.tanukiImg.complete && this.tanukiImg.naturalWidth > 0) {
+                            this.ctx.drawImage(
+                                this.tanukiImg,
+                                -drawSize / 2,
+                                -drawSize / 2,
+                                drawSize,
+                                drawSize
+                            );
+                        }
+                        this.ctx.restore();
+                    }
+                }
+
+                // Draw Particles
+                for (const pt of this.particles) {
+                    this.ctx.fillStyle = pt.color;
+                    this.ctx.fillRect(Math.round(pt.x), Math.round(pt.y), 2, 2);
+                }
+
+                // Draw Ambient Forest Fireflies
+                for (const f of this.fireflies) {
+                    const alpha = 0.35 + Math.sin(f.phase) * 0.35;
+                    this.ctx.fillStyle = `rgba(190, 242, 100, ${alpha.toFixed(2)})`;
+                    this.ctx.fillRect(Math.round(f.x), Math.round(f.y), 2, 2);
+                }
+
+                // Draw Floating Pixel Score Texts
+                this.ctx.font = '8px "Press Start 2P", monospace';
+                for (const ft of this.floatingTexts) {
+                    this.ctx.fillStyle = '#000000';
+                    this.ctx.fillText(ft.text, Math.round(ft.x) + 1, Math.round(ft.y) + 1);
+                    this.ctx.fillStyle = ft.color;
+                    this.ctx.fillText(ft.text, Math.round(ft.x), Math.round(ft.y));
+                }
+
+                this.ctx.restore();
+            }
+
+            loop(timestamp) {
+                const elapsed = timestamp - this.lastTime;
+                if (elapsed >= 16.6) {
+                    this.lastTime = timestamp;
+                    this.update();
+                    this.render();
+                }
+                requestAnimationFrame((t) => this.loop(t));
+            }
+
+            // ======================================================================
+            // INPUT BINDINGS
+            // ======================================================================
+            bindEvents() {
+                window.addEventListener('keydown', (e) => {
+                    this.keys[e.code] = true;
+                    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+                        e.preventDefault();
+                    }
+                    if (e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+                        this.triggerDash();
+                    }
+                    if (e.code === 'Enter' && this.state !== 'PLAYING') {
+                        this.startNewGame();
+                    }
+                });
+
+                window.addEventListener('keyup', (e) => {
+                    this.keys[e.code] = false;
+                });
+
+                document.getElementById('btn-start').addEventListener('click', () => this.startNewGame());
+                document.getElementById('btn-restart').addEventListener('click', () => this.startNewGame());
+
+                const muteBtn = document.getElementById('btn-mute');
+                muteBtn.addEventListener('click', () => {
+                    const isMuted = this.sound.toggleMute();
+                    muteBtn.textContent = isMuted ? '🔇' : '🔊';
+                });
+
+                const dpadButtons = document.querySelectorAll('.dpad-btn');
+                dpadButtons.forEach((btn) => {
+                    const keyCode = btn.getAttribute('data-key');
+
+                    const press = (e) => {
+                        e.preventDefault();
+                        this.sound.init();
+                        this.keys[keyCode] = true;
+                        btn.classList.add('pressed');
+                    };
+
+                    const release = (e) => {
+                        e.preventDefault();
+                        this.keys[keyCode] = false;
+                        btn.classList.remove('pressed');
+                    };
+
+                    btn.addEventListener('pointerdown', press);
+                    btn.addEventListener('pointerup', release);
+                    btn.addEventListener('pointerleave', release);
+                    btn.addEventListener('pointercancel', release);
+                });
+
+                const dashBtn = document.getElementById('btn-dash');
+                dashBtn.addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    this.sound.init();
+                    dashBtn.classList.add('pressed');
+                    this.triggerDash();
+                });
+                dashBtn.addEventListener('pointerup', () => dashBtn.classList.remove('pressed'));
+                dashBtn.addEventListener('pointerleave', () => dashBtn.classList.remove('pressed'));
+            }
+        }
+
+        window.addEventListener('load', () => {
+            window.tanukiGame = new TanukiGame();
+        });
+    </script>
+</body>
+</html>
