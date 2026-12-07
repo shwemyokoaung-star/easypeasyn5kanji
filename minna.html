@@ -2388,5 +2388,100 @@ onAuthStateChanged(auth, async (user) => {
 });
 renderAll();
 </script>
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  // 1. index.html မှ firebaseConfig အတိုင်း အစားထိုးပါ
+  const firebaseConfig = {
+  apiKey: "AIzaSyBbdHZCoElbnQWskSUMypSEHIAquGKnRE4",
+  authDomain: "jlpt-n5-hub.firebaseapp.com",
+  projectId: "jlpt-n5-hub",
+  storageBucket: "jlpt-n5-hub.firebasestorage.app",
+  messagingSenderId: "464919417926",
+  appId: "1:464919417926:web:e95c6cb3b8463cd966e647",
+  measurementId: "G-E4H31LKNEW"
+};
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const MINNA_KEY = "minna_n5_complete_mastery_v1";
+  let currentUser = null;
+  let syncTimer = null;
+  let isApplyingCloud = false;
+
+  // Minna localStorage နှင့် Cloud ဒေတာများကို ပေါင်းစပ်ခြင်း (အမှတ်အများဆုံးကို ယူမည်)
+  function mergeMinnaData(localObj, cloudObj) {
+    const merged = { ...(cloudObj || {}), ...(localObj || {}) };
+    for (const key of Object.keys(cloudObj || {})) {
+      if (typeof cloudObj[key] === "number" && typeof localObj?.[key] === "number") {
+        merged[key] = Math.max(cloudObj[key], localObj[key]);
+      }
+    }
+    return merged;
+  }
+
+  // Cloud သို့ ၈ စက္ကန့်ခြားမှ တစ်ကြိမ်သာ ပို့ပေးမည့် Debounce Save
+  function scheduleMinnaCloudSave() {
+    if (!currentUser || isApplyingCloud) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(flushMinnaCloudSave, 8000);
+  }
+
+  async function flushMinnaCloudSave() {
+    if (!currentUser) return;
+    try {
+      const raw = localStorage.getItem(MINNA_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      await setDoc(doc(db, "users", currentUser.uid), { minna: parsed }, { merge: true });
+    } catch (e) {
+      console.warn("Minna cloud sync delayed:", e.message);
+    }
+  }
+
+  // minna.html ၏ localStorage.setItem ကို အလိုအလျောက် စောင့်ကြည့်ခြင်း
+  const origSetItem = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function(key, value) {
+    origSetItem(key, value);
+    if (key === MINNA_KEY) {
+      scheduleMinnaCloudSave();
+    }
+  };
+
+  // Tab ပိတ်ချိန်တွင် မသိမ်းရသေးသော ဒေတာကို ချက်ချင်း Cloud ပို့ရန်
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      clearTimeout(syncTimer);
+      flushMinnaCloudSave();
+    }
+  });
+
+  // Login ဝင်ထားပါက Cloud မှ Minna ဒေတာကို ဆွဲယူပြီး Sync လုပ်ခြင်း
+  onAuthStateChanged(auth, async (user) => {
+    currentUser = user;
+    if (!user) return;
+    try {
+      const snap = await getDoc(doc(db, "users", user.uid));
+      const cloudMinna = snap.exists() ? snap.data().minna : null;
+      const localMinna = JSON.parse(localStorage.getItem(MINNA_KEY) || "null");
+
+      if (cloudMinna || localMinna) {
+        const merged = mergeMinnaData(localMinna, cloudMinna);
+        isApplyingCloud = true;
+        origSetItem(MINNA_KEY, JSON.stringify(merged));
+        isApplyingCloud = false;
+
+        // UI ပြန်လည် Update ဖြစ်စေရန် storage event လွှတ်ပေးခြင်း
+        window.dispatchEvent(new Event("storage"));
+        await flushMinnaCloudSave();
+      }
+    } catch (e) {
+      console.warn("Minna cloud load error:", e.message);
+    }
+  });
+</script>
 </body>
 </html>
