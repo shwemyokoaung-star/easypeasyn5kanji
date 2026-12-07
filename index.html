@@ -439,6 +439,9 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch((err) => console.log('SW reg failed:', err));
   });
+  navigator.serviceWorker.ready.then((reg) => {
+  if (navigator.onLine && reg.active) reg.active.postMessage('CACHE_SVGS');
+});
 }
 
 let deferredPrompt;
@@ -646,19 +649,34 @@ function updateStreak() {
   }
 }
 
+let cloudSaveTimer = null;
+
 async function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  if (currentUser) {
-    document.getElementById("syncStatus").textContent = "Saving to cloud...";
-    try {
-      await setDoc(doc(db, "users", currentUser.uid), state, { merge: true });
-      document.getElementById("syncStatus").textContent = `☁️ Synced (${currentUser.email})`;
-    } catch (err) {
-      console.error("Cloud save failed:", err);
-      document.getElementById("syncStatus").textContent = "⚠️ Cloud sync error (saved locally)";
-    }
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer = setTimeout(() => {
+    flushCloudSave();
+  }, 8000);
+}
+
+async function flushCloudSave() {
+  if (!currentUser || !db) return;
+  try {
+    await setDoc(doc(db, "users", currentUser.uid), state, { merge: true });
+  } catch (err) {
+    console.warn("Cloud sync delayed:", err.message);
   }
 }
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") {
+    clearTimeout(cloudSaveTimer);
+    flushCloudSave();
+  }
+});
 
 onAuthStateChanged(auth, async (user) => {
   currentUser = user;
@@ -2316,6 +2334,41 @@ window.speakJukugo = function(txt) {
     }
   });
   gameBtn.onclick = openGameSelector;
+})();
+  (function initInAppGuardAndFont() {
+  const fontLink = document.createElement("link");
+  fontLink.rel = "stylesheet";
+  fontLink.href = "https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&display=swap";
+  document.head.appendChild(fontLink);
+
+  const fontStyle = document.createElement("style");
+  fontStyle.textContent = `
+    body, button, input, select, textarea {
+      font-family: 'Noto Sans Myanmar', system-ui, -apple-system, sans-serif;
+    }
+    #inAppBanner {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 2000;
+      background: linear-gradient(90deg, #b91c1c, #991b1b);
+      color: #fff; padding: 11px 14px; font-size: 13px; line-height: 1.5;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    }
+  `;
+  document.head.appendChild(fontStyle);
+
+  const ua = navigator.userAgent || navigator.vendor || "";
+  if (/FBAN|FBAV|Messenger|Instagram|Line|Viber/i.test(ua)) {
+    const banner = document.createElement("div");
+    banner.id = "inAppBanner";
+    banner.innerHTML = `
+      <div>
+        ⚠️ <strong>Messenger / Facebook Browser ဖြစ်နေပါသည်!</strong><br>
+        Google Account ဖြင့် Login ဝင်၍ရရန် ညာဘက်အပေါ်ထောင့် <strong>⋮ (သို့) ⋯</strong> ကို နှိပ်ပြီး <strong>"Open in Chrome / Safari"</strong> ဖြင့် ဖွင့်ပေးပါ။ (Login မဝင်ဘဲ Guest အနေဖြင့်လည်း စာကျက်နိုင်ပါသည်)
+      </div>
+      <button onclick="this.parentElement.remove()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;padding:5px 9px;border-radius:6px;cursor:pointer;font-weight:700;">✕</button>
+    `;
+    document.body.prepend(banner);
+  }
 })();
   </script>
 </body>
