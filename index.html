@@ -683,11 +683,12 @@ onAuthStateChanged(auth, async (user) => {
   const authBtn = document.getElementById("authBtn");
   const syncStatus = document.getElementById("syncStatus");
 
-  if (user) {
+if (user) {
     authBtn.textContent = "Sign out";
     syncStatus.textContent = "Loading cloud progress...";
-    const docRef = doc(db, "users", user.uid);
-    const snap = await getDoc(docRef);
+    try {
+      const docRef = doc(db, "users", user.uid);
+      const snap = await getDoc(docRef);
 
     if (snap.exists()) {
       const cloudData = snap.data();
@@ -712,7 +713,15 @@ onAuthStateChanged(auth, async (user) => {
     updateStreak();
     applyTheme(state.theme);
     await saveState();
-    if (UNITS.length > 0) render();
+if (UNITS.length > 0) render();
+      syncStatus.textContent = `Synced (${user.email})`;
+    } catch (err) {
+      console.error("Cloud load error:", err);
+      syncStatus.textContent = `Local mode (${user.email})`;
+      updateStreak();
+      applyTheme(state.theme);
+      if (UNITS.length > 0) render();
+    }
   } else {
     authBtn.textContent = "Sign in with Google";
     syncStatus.textContent = "Saved locally (Sign in to sync across devices)";
